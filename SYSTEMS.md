@@ -85,6 +85,7 @@
 **ปัญหาที่เจอจากการใช้จริง:** โหลดช้า และเข้าพร้อมกันเกิน ~30 คนแล้วระบบรวน (เพดานของ Apps Script ที่รันในนามบัญชีครูเดียว)
 
 **ทางที่เลือก:** ฐานข้อมูลกลาง **Supabase โปรเจ็กต์เดียว (แพ็กเกจฟรี)** ใช้ร่วมกันทุกระบบ — **ใช้โปรเจ็กต์ Supabase (Tokyo) ที่ครูสร้างไว้แล้วสำหรับ MathMentor เป็นฐานกลาง** (แพ็กเกจฟรีมีได้ 2 โปรเจ็กต์ ไม่ต้องสร้างใหม่) + หน้าเว็บบน GitHub Pages + โดเมนของครูเอง (ผูกกับ repo `aofnattakit.github.io` แล้วทุก repo จะอยู่ใต้โดเมนเดียว)
+- **ระบบส่งโค้ดฐานข้อมูลอัตโนมัติพร้อมแล้ว (14 ธ.ค. 69):** `supabase/` ใน repo นี้ + GitHub Actions `supabase.yml` · กุญแจ `SUPABASE_ACCESS_TOKEN` (สิทธิ์ Database read/write โปรเจ็กต์เดียว) · ตารางเดิมของ MathMentor: profiles, lessons, tests, questions, question_keys, attempts, chat_logs (+ฟังก์ชัน is_teacher, handle_new_user, protect_profile_fields, submit_attempt) — ตารางห้องเรียนกลางใช้ชื่อขึ้นต้น `cr_` ไม่แตะของ MathMentor · 14 ธ.ค. 69 โปรเจ็กต์ถูกพัก ครูกด Restore แล้ว
 - กันระบบหลับ (ฟรีจะพักเมื่อไม่ใช้ 7 วัน) + สำรองข้อมูลทุกคืนลง Google Drive/Sheet → ใช้ Apps Script ตั้งเวลา
 - งานที่ต้องปลอดภัย (ตรวจข้อสอบ, PIN, LINE, กุญแจ Gemini ของ MathMentor) → Supabase Edge Functions
 - ยังไม่ต้องเช่าแบบเสียเงิน · เปลี่ยนเป็น Pro ($25/เดือน) ได้ภายหลังโดยไม่แก้โค้ด เมื่อฐานข้อมูลใกล้ 400 MB หรือขยายให้ครูหลายคนใช้
