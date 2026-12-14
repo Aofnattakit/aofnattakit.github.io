@@ -3,6 +3,7 @@
    เรียงจากใช้บ่อยไปน้อย (ปุ่มท้ายแถวต้องปัดถึงจะเห็น)
    เพิ่มระบบใหม่: คัดลอกบรรทัด { ... }, มา 1 บรรทัด แล้วแก้ชื่อ/ลิงก์
    soon:true = ยังไม่เปิดใช้ (ปุ่มเป็นสีจาง)
+   pin:true = ปักหมุดไว้หน้าสุดของแถวบนเป็นค่าเริ่มต้น (ครูปักหมุด/จัดหมวดหมู่เองได้ในหน้าทางลัด › ✏️ จัดหมวดหมู่)
    color = สีปุ่ม: forest gold teal indigo sky rose orange brown plum */
 window.LINKS = {
   studentUrl: "https://aofnattakit.github.io/go/",
@@ -22,7 +23,7 @@ window.LINKS = {
   support: [
     { color: "orange", emoji: "🪑", name: "แบบสำรวจโต๊ะ–เก้าอี้", sub: "ภาคเรียนที่ 2/2569", url: "https://aofnattakit.github.io/desk2569" },
     { color: "rose", emoji: "🏆", name: "แข่งขันศิลปหัตถกรรม ครั้งที่ 74", sub: "สำรวจผู้รับผิดชอบ · คณิตศาสตร์", url: "https://claude.ai/artifact/HShQN8cofnen4tn1akRuDU" },
-    { color: "forest", emoji: "🏅", name: "แฟ้มผลงานครู", sub: "ผลงานวิชาชีพครู", url: "https://aofnattakit.github.io/" }
+    { color: "forest", emoji: "🏅", name: "แฟ้มผลงานครู", sub: "ผลงานวิชาชีพครู", url: "https://aofnattakit.github.io/", pin: true }
   ],
   occasional: [
     { color: "teal", emoji: "🗂️", name: "ScoreSnap เดิม (สำรอง)", sub: "รุ่น 3 · Google Sheet", url: "https://aofnattakit.github.io/scoresnap/" },

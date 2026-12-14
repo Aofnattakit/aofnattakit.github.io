@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../sc/sc.css?v=1797268448">
+<link rel="stylesheet" href="../sc/sc.css?v=1797268981">
 <style>
 .one{--big:clamp(128px,min(50vw,calc((100dvh - 340px)*.56)),220px);--tile:clamp(100px,min(33vw,calc((100dvh - 340px)*.42)),168px)}
 header{display:flex;flex-direction:column;gap:2px}
@@ -72,7 +72,30 @@ html[data-theme="dark"] .dock .t .o{background:#2a7351;border-color:#2a7351}
 
 /* แท็บหมวด */
 .tabs{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:-8px}
-.tabs .seg button{font-size:13.5px;padding:6px 12px}
+.tabs .seg button{font-size:13.5px;padding:6px 12px;white-space:nowrap}
+.catseg{min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}.catseg::-webkit-scrollbar{display:none}
+.tabs{justify-content:flex-start}.tabs .nav{margin-left:auto}
+.editbtn{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;display:grid;place-items:center;padding:0}
+.editbtn:hover{border-color:var(--gold)}
+.sheet-in.ed{max-height:86vh;overflow:auto;width:min(620px,100%)}
+.ed-tip{margin:0;font-size:13px;color:var(--muted)}
+.ed-cat{border:1.5px solid var(--line);border-radius:16px;padding:10px;margin-top:10px;background:var(--card)}
+.ed-cath{display:flex;gap:6px;align-items:center}
+.ed-cath input{font:600 15px Kanit,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--paper);color:var(--head);min-width:0}
+.ed-cath input.em{width:46px;text-align:center;flex:none}.ed-cath input.nm{flex:1}
+.ed-it{display:flex;align-items:center;gap:6px;padding:6px 2px;border-top:1px solid var(--line)}
+.ed-it:first-of-type{border-top:0}
+.ed-it .nm{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ed-it select{font:13px "IBM Plex Sans Thai",sans-serif;border:1.5px solid var(--line);border-radius:8px;padding:3px 4px;background:var(--paper);color:var(--ink);max-width:118px}
+.ib{width:30px;height:30px;flex:none;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--head);cursor:pointer;font-size:13px;padding:0;display:grid;place-items:center}
+.ib.on{background:#f2b21b;border-color:#f2b21b;color:#0f3b2a}
+.ib:disabled{opacity:.3;cursor:default}
+@media (max-width:520px){.ed-it{flex-wrap:wrap;row-gap:4px}.ed-it .nm{flex:1 1 100%}.ed-it select{max-width:none;flex:1}}
+.ed-empty{font-size:13px;color:var(--muted);padding:6px 2px}
+.ed-foot{display:flex;gap:8px;align-items:center;margin-top:12px;position:sticky;bottom:-16px;background:var(--paper);padding:10px 0 2px}
+.ed-foot button{border-radius:12px;padding:8px 14px;font:600 14px Kanit,sans-serif;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--head)}
+.ed-foot .ed-save{background:var(--forest);border-color:var(--forest);color:#fff}
+html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a7351}
 .tabs .seg .n{font-size:11px;margin-left:4px;background:var(--forest);color:#fff;border-radius:99px;padding:0 6px}
 .tabs .seg button:not(.on) .n{background:#cfc6ae}
 
@@ -124,13 +147,22 @@ html[data-theme="dark"] .dock .t .o{background:#2a7351;border-color:#2a7351}
   </div>
 
   <div class="tabs">
-    <div class="seg" id="catSeg"><button type="button" data-c="teach" class="on">📚 การสอน<span class="n" data-count="teach"></span></button><button type="button" data-c="support">🏫 งานโรงเรียน<span class="n" data-count="support"></span></button></div>
+    <div class="seg catseg" id="catSeg"></div>
+    <button type="button" class="editbtn" id="editBtn" aria-label="จัดหมวดหมู่ทางลัด" title="จัดหมวดหมู่ทางลัด">✏️</button>
     <span class="nav" data-nav="cat" hidden><button class="p" type="button" aria-label="ก่อนหน้า">‹</button><button class="n" type="button" aria-label="ถัดไป">›</button></span>
   </div>
   <div class="row" id="cat"></div>
   <div class="dots" data-dots="cat"></div>
 </div>
 
+<div class="sheet" id="edBox" hidden role="dialog" aria-label="จัดหมวดหมู่ทางลัด">
+  <div class="sheet-in ed"><div class="sheet-h"><b>✏️ จัดหมวดหมู่ทางลัด</b><button type="button" id="edClose">ปิด</button></div>
+    <p class="ed-tip">เลือกแท็บให้แต่ละปุ่ม · ⬆︎⬇︎ เรียงลำดับ · ★ ปักหมุดไว้หน้าสุดของแถวบน · จำไว้ในเครื่องนี้</p>
+    <div id="edBody"></div>
+    <div class="ed-foot"><button type="button" class="ed-add" id="edAddCat">＋ เพิ่มแท็บ</button><span style="flex:1"></span>
+      <button type="button" class="ed-reset" id="edReset">คืนค่าเริ่มต้น</button><button type="button" class="ed-save" id="edSave">บันทึก</button></div>
+  </div>
+</div>
 <div class="sheet" id="peekBox" hidden role="dialog" aria-label="หน้าที่นักเรียนเห็น">
   <div class="sheet-in"><div class="sheet-h"><b>👀 หน้าที่นักเรียนเห็น</b><button type="button" id="peekClose">ปิด</button></div><div class="grid" id="student"></div></div>
 </div>
@@ -150,14 +182,28 @@ html[data-theme="dark"] .dock .t .o{background:#2a7351;border-color:#2a7351}
   <div class="url" id="qrUrl"></div>
   <button type="button" id="qrClose">ปิด</button>
 </div>
-<script src="../sc/links.js?v=1797268448"></script>
-<script src="../sc/sc.js?v=1797268448"></script>
+<script src="../sc/links.js?v=1797268981"></script>
+<script src="../sc/sc.js?v=1797268981"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const L=window.LINKS||{};
-const CATS={teach:L.teach||[],support:[...(L.support||[]),...(L.occasional||[])]};
-const ALL=[...CATS.teach,...CATS.support].filter(x=>x.url&&!x.soon);
+/* ---------- หมวดหมู่ทางลัด (ครูจัดเองได้ · จำไว้ในเครื่อง) ---------- */
+const BASE=[...(L.teach||[]).map(x=>({...x,_def:"teach"})),...(L.support||[]).map(x=>({...x,_def:"support"})),...(L.occasional||[]).map(x=>({...x,_def:"support"}))];
+const keyOf=x=>x.url||("name:"+x.name);
+const ITEM={};BASE.forEach(x=>ITEM[keyOf(x)]=x);
+const LKEY="kruaof.layout";
+function defLayout(){return {cats:[{id:"teach",name:"การสอน",emoji:"📚",items:BASE.filter(x=>x._def==="teach").map(keyOf)},
+  {id:"support",name:"งานโรงเรียน",emoji:"🏫",items:BASE.filter(x=>x._def==="support").map(keyOf)}],hidden:[],pins:BASE.filter(x=>x.pin).map(keyOf)};}
+function loadLayout(){let l=null;try{l=JSON.parse(localStorage.getItem(LKEY)||"null");}catch(e){}
+  if(!l||!Array.isArray(l.cats)||!l.cats.length)return defLayout();
+  const seen=new Set();l.cats.forEach(c=>{c.items=(c.items||[]).filter(k=>ITEM[k]&&!seen.has(k)&&seen.add(k));});
+  l.hidden=(l.hidden||[]).filter(k=>ITEM[k]&&!seen.has(k)&&seen.add(k));l.pins=(l.pins||[]).filter(k=>ITEM[k]);
+  BASE.forEach(x=>{const k=keyOf(x);if(seen.has(k))return;const c=l.cats.find(c=>c.id===x._def)||l.cats[0];c.items.push(k);if(x.pin&&!l.pins.includes(k))l.pins.push(k);});
+  return l;}
+let LAY=loadLayout();
+const catItems=c=>c.items.map(k=>({...ITEM[k],_pin:LAY.pins.includes(k)}));
+const ALL=BASE.filter(x=>x.url&&!x.soon&&!LAY.hidden.includes(keyOf(x)));
 SC.track();
 
 /* ธีมมืด/สว่าง */
@@ -194,13 +240,14 @@ const d=SC.today();if(d)$("today").textContent=d;
 let sortBy="recent";
 function renderRecent(){
   const u=SC.usage();
-  const arr=ALL.map((x,i)=>({x,i,n:(u[x.url]||{}).n||0,t:(u[x.url]||{}).t||0}));
+  const pinned=LAY.pins.map(k=>ALL.find(x=>keyOf(x)===k)).filter(Boolean);
+  const arr=ALL.filter(x=>!pinned.includes(x)).map((x,i)=>({x,i,n:(u[x.url]||{}).n||0,t:(u[x.url]||{}).t||0}));
   arr.sort(sortBy==="often"?(a,b)=>b.n-a.n||b.t-a.t||a.i-b.i:(a,b)=>b.t-a.t||a.i-b.i);
-  const list=arr.slice(0,8);
+  const list=pinned.map((x,i)=>({x:{...x,_pin:true},i,n:(u[x.url]||{}).n||0,t:(u[x.url]||{}).t||0,pin:true})).concat(arr).slice(0,Math.max(8,pinned.length+4));
   SC.fill("recent",list.map(o=>o.x));
   const tiles=[...$("recent").children];
   const show=k=>{tiles.forEach((t,j)=>t.classList.toggle("sel",j===k));const o=list[k];if(!o)return;
-    $("focusName").innerHTML=SC.esc(o.x.name)+`<small>${sortBy==="often"&&o.n?`เปิดแล้ว ${o.n} ครั้ง`:SC.ago(o.t)}</small>`;};
+    $("focusName").innerHTML=SC.esc(o.x.name)+`<small>${o.pin?"★ ปักหมุดไว้ · ":""}${sortBy==="often"&&o.n?`เปิดแล้ว ${o.n} ครั้ง`:SC.ago(o.t)}</small>`;};
   tiles.forEach((t,j)=>{t.addEventListener("mouseenter",()=>show(j));t.addEventListener("focus",()=>show(j));});
   show(0);
 }
@@ -210,14 +257,54 @@ renderRecent();
 
 /* แท็บหมวด */
 let cat="teach";try{cat=localStorage.getItem("kruaof.cat")||"teach";}catch(e){}
-if(!CATS[cat])cat="teach";
-document.querySelector('[data-count="teach"]').textContent=CATS.teach.length;
-document.querySelector('[data-count="support"]').textContent=CATS.support.length;
-let rowInit=false;
-function renderCat(){SC.fill("cat",CATS[cat]);[...$("catSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.c===cat));
-  $("cat").scrollLeft=0;SC.row("cat");}
+function renderCat(){
+  if(!LAY.cats.some(c=>c.id===cat))cat=LAY.cats[0].id;
+  $("catSeg").innerHTML=LAY.cats.map(c=>`<button type="button" data-c="${SC.esc(c.id)}" class="${c.id===cat?"on":""}">${SC.esc(c.emoji||"")} ${SC.esc(c.name)}<span class="n">${c.items.length}</span></button>`).join("");
+  const c=LAY.cats.find(c=>c.id===cat);SC.fill("cat",catItems(c));$("cat").scrollLeft=0;SC.row("cat");
+  const on=$("catSeg").querySelector(".on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});}
 $("catSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;try{localStorage.setItem("kruaof.cat",cat);}catch(e2){}renderCat();};
 renderCat();
+
+/* ---------- หน้าต่างจัดหมวดหมู่ ---------- */
+let ED=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function edRender(){
+  const opts=c=>LAY_OPTS(c);
+  const row=(k,ci,ii,len)=>{const x=ITEM[k];const pin=ED.pins.includes(k);
+    return `<div class="ed-it"><span class="nm">${SC.esc(x.emoji)} ${SC.esc(x.name)}</span>
+      <button type="button" class="ib${pin?" on":""}" data-act="pin" data-k="${SC.esc(k)}" title="ปักหมุด">★</button>
+      <button type="button" class="ib" data-act="up" data-c="${ci}" data-i="${ii}" ${ii===0||ci<0?"disabled":""} title="เลื่อนขึ้น">⬆︎</button>
+      <button type="button" class="ib" data-act="down" data-c="${ci}" data-i="${ii}" ${ii===len-1||ci<0?"disabled":""} title="เลื่อนลง">⬇︎</button>
+      <select data-k="${SC.esc(k)}" aria-label="ย้ายไปแท็บ">${ED.cats.map((c,j)=>`<option value="${j}" ${j===ci?"selected":""}>${SC.esc(c.emoji||"")} ${SC.esc(c.name)}</option>`).join("")}<option value="-1" ${ci<0?"selected":""}>🙈 ซ่อน</option></select></div>`;};
+  $("edBody").innerHTML=ED.cats.map((c,ci)=>`<div class="ed-cat"><div class="ed-cath">
+      <input class="em" data-cat="${ci}" data-f="emoji" value="${SC.esc(c.emoji||"")}" maxlength="4" aria-label="อีโมจิแท็บ">
+      <input class="nm" data-cat="${ci}" data-f="name" value="${SC.esc(c.name)}" maxlength="24" aria-label="ชื่อแท็บ">
+      <button type="button" class="ib" data-act="cup" data-c="${ci}" ${ci===0?"disabled":""} title="เลื่อนแท็บขึ้น">⬆︎</button>
+      <button type="button" class="ib" data-act="cdel" data-c="${ci}" ${ED.cats.length<2?"disabled":""} title="ลบแท็บ">🗑</button></div>
+      ${c.items.length?c.items.map((k,ii)=>row(k,ci,ii,c.items.length)).join(""):'<div class="ed-empty">ยังไม่มีปุ่ม · เลือกแท็บนี้ให้ปุ่มด้านล่างได้</div>'}</div>`).join("")+
+    (ED.hidden.length?`<div class="ed-cat"><div class="ed-cath"><b style="font:600 15px Kanit,sans-serif;color:var(--muted)">🙈 ซ่อนไว้</b></div>${ED.hidden.map(k=>row(k,-1,0,1)).join("")}</div>`:"");
+}
+function LAY_OPTS(){return "";}
+function edMove(k,to){ED.cats.forEach(c=>c.items=c.items.filter(x=>x!==k));ED.hidden=ED.hidden.filter(x=>x!==k);
+  if(to<0){ED.hidden.push(k);ED.pins=ED.pins.filter(x=>x!==k);}else ED.cats[to].items.push(k);}
+$("editBtn").onclick=()=>{ED=clone(LAY);edRender();$("edBox").hidden=false;};
+$("edClose").onclick=()=>{$("edBox").hidden=true;};
+$("edBox").onclick=e=>{if(e.target.id==="edBox")e.target.hidden=true;};
+$("edBody").addEventListener("input",e=>{const t=e.target;if(t.dataset.cat==null)return;ED.cats[+t.dataset.cat][t.dataset.f]=t.value;});
+$("edBody").addEventListener("change",e=>{const t=e.target;if(t.tagName!=="SELECT")return;edMove(t.dataset.k,+t.value);edRender();});
+$("edBody").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;const a=b.dataset.act,ci=+b.dataset.c,ii=+b.dataset.i;
+  if(a==="pin"){const k=b.dataset.k;ED.pins=ED.pins.includes(k)?ED.pins.filter(x=>x!==k):ED.pins.concat(k);}
+  else if(a==="up"||a==="down"){const L2=ED.cats[ci].items;const j=a==="up"?ii-1:ii+1;[L2[ii],L2[j]]=[L2[j],L2[ii]];}
+  else if(a==="cup"){[ED.cats[ci-1],ED.cats[ci]]=[ED.cats[ci],ED.cats[ci-1]];}
+  else if(a==="cdel"){const gone=ED.cats.splice(ci,1)[0];ED.cats[0].items.push(...gone.items);}
+  edRender();});
+$("edAddCat").onclick=()=>{ED.cats.push({id:"c"+Date.now().toString(36),name:"แท็บใหม่",emoji:"⭐",items:[]});edRender();
+  const ins=$("edBody").querySelectorAll("input.nm");const last=ins[ins.length-1];if(last){last.focus();last.select();}};
+$("edReset").onclick=()=>{ED=defLayout();edRender();toast("คืนค่าเริ่มต้นแล้ว · กด บันทึก เพื่อใช้");};
+$("edSave").onclick=()=>{ED.cats.forEach(c=>{c.name=String(c.name||"").trim()||"ไม่มีชื่อ";});
+  LAY=ED;try{localStorage.setItem(LKEY,JSON.stringify(LAY));}catch(e){}
+  ALL.length=0;BASE.filter(x=>x.url&&!x.soon&&!LAY.hidden.includes(keyOf(x))).forEach(x=>ALL.push(x));
+  $("edBox").hidden=true;renderCat();renderRecent();toast("บันทึกการจัดหมวดหมู่แล้ว");};
 addEventListener("pageshow",e=>{if(e.persisted)renderRecent();});
 
 /* จำนวนงานที่ครูต้องทำ (จาก progress.json) */
@@ -265,7 +352,7 @@ $("qrOpen").onclick=()=>{
 let qrFs=false;
 function closeQr(){$("qrBox").hidden=true;if(qrFs&&fsOn())fsExit();qrFs=false;}
 $("qrClose").onclick=closeQr;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;$("invBox").hidden=true;}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;$("invBox").hidden=true;$("edBox").hidden=true;}});
 </script>
 </body>
 </html>

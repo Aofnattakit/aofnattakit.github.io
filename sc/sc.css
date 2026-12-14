@@ -94,3 +94,5 @@ html[data-theme="dark"] .dots i{background:#2c4236}
 html[data-theme="dark"] .dots i.on{background:var(--gold)}
 html[data-theme="dark"] h2 .n{background:var(--gold);color:#0f3b2a}
 @media (prefers-reduced-motion:no-preference){body{transition:background-color .25s}}
+
+.tile.pinned .arr{background:#f2b21b;color:#0f3b2a;font-size:calc(var(--tile,140px)*.1)}

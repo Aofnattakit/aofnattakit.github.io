@@ -5,7 +5,7 @@ window.SC=(function(){
     const cls="tile c-"+esc(x.color||"forest");
     const inner=t=>`<span class="top"><span class="ico">${esc(x.emoji)}</span>${t}</span><span class="txt"><b>${esc(x.name)}</b><small>${esc(x.hint||x.sub||"")}</small></span>`;
     if(x.soon||!x.url)return `<div class="${cls} soon" style="--i:${i}">${inner('<span class="arr">เร็ว ๆ นี้</span>')}</div>`;
-    return `<a class="${cls}" style="--i:${i}" href="${esc(x.url)}" data-k="${esc(x.url)}">${inner('<span class="arr">↗</span>')}</a>`;
+    return `<a class="${cls}${x._pin?' pinned':''}" style="--i:${i}" href="${esc(x.url)}" data-k="${esc(x.url)}">${inner('<span class="arr">'+(x._pin?'★':'↗')+'</span>')}</a>`;
   }
   function fill(id,arr){const el=document.getElementById(id);if(el)el.innerHTML=(arr||[]).map(tile).join("");
     const n=document.querySelector(`[data-count="${id}"]`);if(n)n.textContent=(arr||[]).length;}
