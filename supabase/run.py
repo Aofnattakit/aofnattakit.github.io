@@ -18,7 +18,7 @@ def status():
     try:
         with urllib.request.urlopen(req, timeout=30) as r: j = json.loads(r.read()); print('สถานะโปรเจ็กต์:', j.get('status'), '·', j.get('name'), '·', j.get('region'))
     except urllib.error.HTTPError as e: print('ดูสถานะโปรเจ็กต์ไม่ได้ (HTTP', e.code, ')', e.read().decode()[:300])
-status()
+# status()  # ต้องมีสิทธิ์ project_admin_read (กุญแจปัจจุบันไม่มี)
 
 ins = os.environ.get('INSPECT', '').strip()
 if ins:
