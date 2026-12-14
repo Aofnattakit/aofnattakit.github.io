@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
     paths: ['supabase/migrations/**']
+  schedule:
+    - cron: '17 23 * * *'   # ทุกวัน 06:17 น. (เวลาไทย) ปลุกฐานข้อมูลไม่ให้หลับ (ฟรีจะพักถ้าไม่ใช้ 7 วัน)
   workflow_dispatch:
     inputs:
       inspect:
@@ -30,5 +32,5 @@ jobs:
       - name: รันคำสั่ง
         env:
           TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}'
-          INSPECT: '${{ github.event.inputs.inspect }}'
+          INSPECT: "${{ github.event_name == 'schedule' && 'ping.sql' || github.event.inputs.inspect }}"
         run: python3 supabase/run.py
