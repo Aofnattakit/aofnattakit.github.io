@@ -16,7 +16,11 @@
 .card h2{margin:0 0 4px}
 .card p{margin:6px 0 0;color:var(--ink);font-size:15px;line-height:1.7}
 .card p.m{color:var(--muted);font-size:14px}
-svg{width:100%;height:auto;display:block;margin-top:10px}
+svg{width:100%;height:auto;display:block}
+.sc{overflow-x:auto;margin:10px -18px 0;padding:0 18px;-webkit-overflow-scrolling:touch}
+.sc svg{min-width:620px}
+.hint{display:none;font-size:12.5px;color:var(--muted);margin-top:4px}
+@media (max-width:640px){.hint{display:block}}
 svg text{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
 .t-h{font-size:14px;font-weight:600}.t-s{font-size:12px}
 .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
@@ -55,7 +59,7 @@ html[data-theme="dark"] .n-gold rect{fill:#3A2A00;stroke:#F2B21B}html[data-theme
   <section class="card">
     <h2>1. ระบบที่ครูและนักเรียนเห็น</h2>
     <p>ทุกหน้าเว็บใช้ฐานข้อมูลกลางก้อนเดียวกัน จึงเร็วและรองรับนักเรียนพร้อมกันทั้งห้อง ข้อมูลของแต่ละครูและข้อมูลวิจัยแยกกันชัดเจน</p>
-    <svg viewBox="0 20 680 440" role="img" aria-label="ครูและนักเรียน เข้าหน้าเว็บบน GitHub Pages ซึ่งเก็บข้อมูลในฐานข้อมูลกลาง Supabase">
+    <div class="sc"><svg viewBox="0 20 680 440" role="img" aria-label="ครูและนักเรียน เข้าหน้าเว็บบน GitHub Pages ซึ่งเก็บข้อมูลในฐานข้อมูลกลาง Supabase">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
       <g class="n-coral"><rect x="120" y="40" width="180" height="56" rx="10"/><text class="t-h" x="210" y="62" text-anchor="middle">ครู</text><text class="t-s" x="210" y="82" text-anchor="middle">เข้าด้วยบัญชี Google</text></g>
       <g class="n-coral"><rect x="380" y="40" width="180" height="56" rx="10"/><text class="t-h" x="470" y="62" text-anchor="middle">นักเรียน</text><text class="t-s" x="470" y="82" text-anchor="middle">เลขประจำตัว + PIN</text></g>
@@ -74,14 +78,15 @@ html[data-theme="dark"] .n-gold rect{fill:#3A2A00;stroke:#F2B21B}html[data-theme
       <text class="t-s sub" x="356" y="290" text-anchor="middle">ช่วงที่ 2</text>
       <g class="n-blue"><rect x="60" y="364" width="270" height="56" rx="10"/><text class="t-h" x="195" y="386" text-anchor="middle">ห้องเรียนกลาง</text><text class="t-s" x="195" y="406" text-anchor="middle">ครูหลายคน · คะแนนแยกครู</text></g>
       <g class="n-blue"><rect x="350" y="364" width="270" height="56" rx="10"/><text class="t-h" x="485" y="386" text-anchor="middle">ข้อมูล MathMentor</text><text class="t-s" x="485" y="406" text-anchor="middle">แยกตาราง · งานวิจัย</text></g>
-    </svg>
+    </svg></div>
+    <div class="hint">↔ ปัดซ้าย-ขวาเพื่อดูผังเต็ม</div>
     <p class="m">เส้นประ = ProofQuiz จะย้ายมาใช้ฐานข้อมูลกลางในช่วงที่ 2</p>
   </section>
 
   <section class="card">
     <h2>2. เบื้องหลัง: อัปเดตอัตโนมัติและสำรองข้อมูล</h2>
     <p>ครูพิมพ์ "เริ่มได้" → Claude แก้โค้ดขึ้น GitHub → ระบบอัตโนมัติขึ้นหน้าเว็บและส่งโค้ดเข้าฐานข้อมูลเอง · ทุกคืนสำเนาข้อมูลไปเก็บใน Drive ของครู</p>
-    <svg viewBox="0 20 680 306" role="img" aria-label="Claude เขียนโค้ดขึ้น GitHub แล้ว GitHub Pages ขึ้นเว็บ GitHub Actions ส่งโค้ดเข้า Supabase Apps Script สำรองข้อมูลลง Google Drive ทุกคืน">
+    <div class="sc"><svg viewBox="0 20 680 306" role="img" aria-label="Claude เขียนโค้ดขึ้น GitHub แล้ว GitHub Pages ขึ้นเว็บ GitHub Actions ส่งโค้ดเข้า Supabase Apps Script สำรองข้อมูลลง Google Drive ทุกคืน">
       <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
       <g class="n-gold"><rect x="40" y="40" width="130" height="56" rx="10"/><text class="t-h" x="105" y="62" text-anchor="middle">Claude</text><text class="t-s" x="105" y="82" text-anchor="middle">เขียน · ทดสอบ</text></g>
       <g class="n-gray"><rect x="190" y="40" width="130" height="56" rx="10"/><text class="t-h" x="255" y="62" text-anchor="middle">GitHub</text><text class="t-s" x="255" y="82" text-anchor="middle">เก็บโค้ดทุกระบบ</text></g>
@@ -96,7 +101,8 @@ html[data-theme="dark"] .n-gold rect{fill:#3A2A00;stroke:#F2B21B}html[data-theme
       <line x1="565" y1="96" x2="565" y2="148" class="arr" marker-end="url(#ar2)"/>
       <g class="n-teal"><rect x="490" y="250" width="150" height="56" rx="10"/><text class="t-h" x="565" y="272" text-anchor="middle">Google Drive</text><text class="t-s" x="565" y="292" text-anchor="middle">เก็บย้อนหลัง 14 คืน</text></g>
       <line x1="565" y1="206" x2="565" y2="248" class="arr" marker-end="url(#ar2)"/>
-    </svg>
+    </svg></div>
+    <div class="hint">↔ ปัดซ้าย-ขวาเพื่อดูผังเต็ม</div>
   </section>
 
   <section class="card">
