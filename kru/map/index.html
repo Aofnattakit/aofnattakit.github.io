@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ผังระบบ · BJ1 Smart Classroom</title>
+<meta name="theme-color" content="#0f3b2a">
+<script>try{var t=localStorage.getItem("kruaof.theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../sc/sc.css">
+<style>
+.wrap{max-width:860px;gap:18px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--forest-2);text-decoration:none;font-weight:600;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px}
+.card h2{margin:0 0 4px}
+.card p{margin:6px 0 0;color:var(--ink);font-size:15px;line-height:1.7}
+.card p.m{color:var(--muted);font-size:14px}
+svg{width:100%;height:auto;display:block;margin-top:10px}
+svg text{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+.t-h{font-size:14px;font-weight:600}.t-s{font-size:12px}
+.arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+.dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}
+.frame{fill:none;stroke:var(--muted);stroke-width:.8;stroke-dasharray:4 4}
+.lbl{fill:var(--head)}.sub{fill:var(--muted)}
+/* กล่องสี (สว่าง) */
+.n-coral rect{fill:#FAECE7;stroke:#993C1D}.n-coral .t-h{fill:#712B13}.n-coral .t-s{fill:#993C1D}
+.n-teal rect{fill:#E1F5EE;stroke:#0F6E56}.n-teal .t-h{fill:#085041}.n-teal .t-s{fill:#0F6E56}
+.n-blue rect{fill:#E6F1FB;stroke:#185FA5}.n-blue .t-h{fill:#0C447C}.n-blue .t-s{fill:#185FA5}
+.n-gray rect{fill:#EFEFEF;stroke:#5E5E5E}.n-gray .t-h{fill:#2C2C2C}.n-gray .t-s{fill:#5E5E5E}
+.n-purple rect{fill:#EEEDFE;stroke:#534AB7}.n-purple .t-h{fill:#3C3489}.n-purple .t-s{fill:#534AB7}
+.n-gold rect{fill:#FDF3D7;stroke:#B07C00}.n-gold .t-h{fill:#6B4B00}.n-gold .t-s{fill:#8A6200}
+g[class^="n-"] rect{stroke-width:.6}
+/* ธีมมืด */
+html[data-theme="dark"] .n-coral rect{fill:#4A1B0C;stroke:#F0997B}html[data-theme="dark"] .n-coral .t-h{fill:#FAECE7}html[data-theme="dark"] .n-coral .t-s{fill:#F5C4B3}
+html[data-theme="dark"] .n-teal rect{fill:#04342C;stroke:#5DCAA5}html[data-theme="dark"] .n-teal .t-h{fill:#E1F5EE}html[data-theme="dark"] .n-teal .t-s{fill:#9FE1CB}
+html[data-theme="dark"] .n-blue rect{fill:#042C53;stroke:#85B7EB}html[data-theme="dark"] .n-blue .t-h{fill:#E6F1FB}html[data-theme="dark"] .n-blue .t-s{fill:#B5D4F4}
+html[data-theme="dark"] .n-gray rect{fill:#2C2C2C;stroke:#B3B3B3}html[data-theme="dark"] .n-gray .t-h{fill:#EFEFEF}html[data-theme="dark"] .n-gray .t-s{fill:#D1D1D1}
+html[data-theme="dark"] .n-purple rect{fill:#26215C;stroke:#AFA9EC}html[data-theme="dark"] .n-purple .t-h{fill:#EEEDFE}html[data-theme="dark"] .n-purple .t-s{fill:#CECBF6}
+html[data-theme="dark"] .n-gold rect{fill:#3A2A00;stroke:#F2B21B}html[data-theme="dark"] .n-gold .t-h{fill:#FDF3D7}html[data-theme="dark"] .n-gold .t-s{fill:#F5D77A}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:4px}
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.fact b{display:block;font:600 22px Kanit,sans-serif;color:var(--head)}
+.fact span{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">‹ กลับหน้าทางลัด</a>
+  <header>
+    <div class="eyebrow">ผังการทำงาน</div>
+    <h1>BJ1 <span>Smart Classroom</span></h1>
+  </header>
+
+  <section class="card">
+    <h2>1. ระบบที่ครูและนักเรียนเห็น</h2>
+    <p>ทุกหน้าเว็บใช้ฐานข้อมูลกลางก้อนเดียวกัน จึงเร็วและรองรับนักเรียนพร้อมกันทั้งห้อง ข้อมูลของแต่ละครูและข้อมูลวิจัยแยกกันชัดเจน</p>
+    <svg viewBox="0 20 680 440" role="img" aria-label="ครูและนักเรียน เข้าหน้าเว็บบน GitHub Pages ซึ่งเก็บข้อมูลในฐานข้อมูลกลาง Supabase">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <g class="n-coral"><rect x="120" y="40" width="180" height="56" rx="10"/><text class="t-h" x="210" y="62" text-anchor="middle">ครู</text><text class="t-s" x="210" y="82" text-anchor="middle">เข้าด้วยบัญชี Google</text></g>
+      <g class="n-coral"><rect x="380" y="40" width="180" height="56" rx="10"/><text class="t-h" x="470" y="62" text-anchor="middle">นักเรียน</text><text class="t-s" x="470" y="82" text-anchor="middle">เลขประจำตัว + PIN</text></g>
+      <line x1="210" y1="96" x2="210" y2="138" class="arr" marker-end="url(#ar)"/>
+      <line x1="470" y1="96" x2="470" y2="138" class="arr" marker-end="url(#ar)"/>
+      <rect x="40" y="140" width="600" height="120" rx="16" class="frame"/>
+      <text class="t-h lbl" x="60" y="164">หน้าเว็บ · GitHub Pages</text>
+      <g class="n-teal"><rect x="60" y="184" width="128" height="56" rx="10"/><text class="t-h" x="124" y="206" text-anchor="middle">SmartApps</text><text class="t-s" x="124" y="226" text-anchor="middle">ทางเข้ารวม</text></g>
+      <g class="n-teal"><rect x="204" y="184" width="128" height="56" rx="10"/><text class="t-h" x="268" y="206" text-anchor="middle">ScoreSnap 4</text><text class="t-s" x="268" y="226" text-anchor="middle">ตรวจงาน · คะแนน</text></g>
+      <g class="n-teal"><rect x="348" y="184" width="128" height="56" rx="10"/><text class="t-h" x="412" y="206" text-anchor="middle">ProofQuiz</text><text class="t-s" x="412" y="226" text-anchor="middle">สอบหลังเรียน</text></g>
+      <g class="n-teal"><rect x="492" y="184" width="128" height="56" rx="10"/><text class="t-h" x="556" y="206" text-anchor="middle">MathMentor</text><text class="t-s" x="556" y="226" text-anchor="middle">ผู้ช่วยเรียน AI</text></g>
+      <g class="n-purple"><rect x="40" y="320" width="600" height="120" rx="20"/><text class="t-h" x="60" y="344">ฐานข้อมูลกลาง · Supabase (โตเกียว)</text></g>
+      <line x1="268" y1="240" x2="268" y2="362" class="arr" marker-end="url(#ar)"/>
+      <line x1="556" y1="240" x2="556" y2="362" class="arr" marker-end="url(#ar)"/>
+      <path d="M412 240 L412 298 L300 298 L300 362" class="dash" marker-end="url(#ar)"/>
+      <text class="t-s sub" x="356" y="290" text-anchor="middle">ช่วงที่ 2</text>
+      <g class="n-blue"><rect x="60" y="364" width="270" height="56" rx="10"/><text class="t-h" x="195" y="386" text-anchor="middle">ห้องเรียนกลาง</text><text class="t-s" x="195" y="406" text-anchor="middle">ครูหลายคน · คะแนนแยกครู</text></g>
+      <g class="n-blue"><rect x="350" y="364" width="270" height="56" rx="10"/><text class="t-h" x="485" y="386" text-anchor="middle">ข้อมูล MathMentor</text><text class="t-s" x="485" y="406" text-anchor="middle">แยกตาราง · งานวิจัย</text></g>
+    </svg>
+    <p class="m">เส้นประ = ProofQuiz จะย้ายมาใช้ฐานข้อมูลกลางในช่วงที่ 2</p>
+  </section>
+
+  <section class="card">
+    <h2>2. เบื้องหลัง: อัปเดตอัตโนมัติและสำรองข้อมูล</h2>
+    <p>ครูพิมพ์ "เริ่มได้" → Claude แก้โค้ดขึ้น GitHub → ระบบอัตโนมัติขึ้นหน้าเว็บและส่งโค้ดเข้าฐานข้อมูลเอง · ทุกคืนสำเนาข้อมูลไปเก็บใน Drive ของครู</p>
+    <svg viewBox="0 20 680 306" role="img" aria-label="Claude เขียนโค้ดขึ้น GitHub แล้ว GitHub Pages ขึ้นเว็บ GitHub Actions ส่งโค้ดเข้า Supabase Apps Script สำรองข้อมูลลง Google Drive ทุกคืน">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <g class="n-gold"><rect x="40" y="40" width="130" height="56" rx="10"/><text class="t-h" x="105" y="62" text-anchor="middle">Claude</text><text class="t-s" x="105" y="82" text-anchor="middle">เขียน · ทดสอบ</text></g>
+      <g class="n-gray"><rect x="190" y="40" width="130" height="56" rx="10"/><text class="t-h" x="255" y="62" text-anchor="middle">GitHub</text><text class="t-s" x="255" y="82" text-anchor="middle">เก็บโค้ดทุกระบบ</text></g>
+      <g class="n-gray"><rect x="340" y="40" width="130" height="56" rx="10"/><text class="t-h" x="405" y="62" text-anchor="middle">GitHub Actions</text><text class="t-s" x="405" y="82" text-anchor="middle">ส่งโค้ด · ปลุกเช้า</text></g>
+      <g class="n-purple"><rect x="490" y="40" width="150" height="56" rx="10"/><text class="t-h" x="565" y="62" text-anchor="middle">Supabase</text><text class="t-s" x="565" y="82" text-anchor="middle">ฐานข้อมูลกลาง</text></g>
+      <line x1="170" y1="68" x2="188" y2="68" class="arr" marker-end="url(#ar2)"/>
+      <line x1="320" y1="68" x2="338" y2="68" class="arr" marker-end="url(#ar2)"/>
+      <line x1="470" y1="68" x2="488" y2="68" class="arr" marker-end="url(#ar2)"/>
+      <g class="n-gray"><rect x="180" y="150" width="150" height="56" rx="10"/><text class="t-h" x="255" y="172" text-anchor="middle">GitHub Pages</text><text class="t-s" x="255" y="192" text-anchor="middle">ขึ้นเว็บใน 1–2 นาที</text></g>
+      <line x1="255" y1="96" x2="255" y2="148" class="arr" marker-end="url(#ar2)"/>
+      <g class="n-teal"><rect x="490" y="150" width="150" height="56" rx="10"/><text class="t-h" x="565" y="172" text-anchor="middle">Apps Script ครู</text><text class="t-s" x="565" y="192" text-anchor="middle">สำรองทุกคืนตี 1</text></g>
+      <line x1="565" y1="96" x2="565" y2="148" class="arr" marker-end="url(#ar2)"/>
+      <g class="n-teal"><rect x="490" y="250" width="150" height="56" rx="10"/><text class="t-h" x="565" y="272" text-anchor="middle">Google Drive</text><text class="t-s" x="565" y="292" text-anchor="middle">เก็บย้อนหลัง 14 คืน</text></g>
+      <line x1="565" y1="206" x2="565" y2="248" class="arr" marker-end="url(#ar2)"/>
+    </svg>
+  </section>
+
+  <section class="card">
+    <h2>3. ข้อมูลอยู่ที่ไหนบ้าง</h2>
+    <div class="facts">
+      <div class="fact"><b>GitHub</b><span>โค้ด (สูตรการทำงาน) + สมุดแผนผังระบบ · ไม่มีข้อมูลนักเรียน</span></div>
+      <div class="fact"><b>Supabase</b><span>รายชื่อ คะแนน เช็กชื่อ · มีกฎกันสิทธิ์รายคน</span></div>
+      <div class="fact"><b>Google Drive ครู</b><span>สำเนาสำรองทุกคืน · ครูถือไว้เอง</span></div>
+      <div class="fact"><b>0 บาท</b><span>ทุกส่วนใช้แบบฟรี</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
