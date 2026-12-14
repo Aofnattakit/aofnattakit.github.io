@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KruAof SmartApps</title>
+<meta name="theme-color" content="#0f3b2a">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../sc/sc.css">
+<style>
+.one{--big:clamp(128px,min(50vw,calc((100dvh - 340px)*.56)),220px);--tile:clamp(100px,min(33vw,calc((100dvh - 340px)*.42)),168px)}
+header{flex-direction:row;justify-content:space-between;align-items:flex-end;gap:12px}
+.clock{font:700 clamp(22px,6vw,30px) Kanit,sans-serif;color:var(--forest);line-height:1;letter-spacing:.02em;flex:none}
+
+/* แถวล่าสุดแบบ Switch */
+.recent-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:-8px;min-height:30px}
+.focus-name{font:600 16px Kanit,sans-serif;color:var(--forest);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus-name small{display:block;font:500 12px "IBM Plex Sans Thai",sans-serif;color:var(--muted);line-height:1.2}
+.focus-name{line-height:1.25}
+.seg{display:flex;background:#ebe3cf;border-radius:99px;padding:3px;flex:none}
+.seg button{border:0;background:transparent;border-radius:99px;padding:4px 11px;font:600 12.5px "IBM Plex Sans Thai",sans-serif;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--forest);box-shadow:0 2px 6px -3px rgba(15,59,42,.4)}
+#recent{padding-top:10px;padding-bottom:16px}
+#recent .tile{--tile:var(--big);border-radius:calc(var(--big)*.13)}
+#recent .tile.sel{outline:3px solid var(--gold);outline-offset:4px}
+@media (prefers-reduced-motion:no-preference){#recent .tile.sel{animation:rise .45s both,glow 1.6s ease-in-out .5s infinite}
+  @keyframes glow{50%{outline-color:#ffe08a;outline-offset:6px}}}
+
+/* ปุ่มกลมสำหรับนักเรียน */
+.dock{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dock-row{display:flex;justify-content:center;gap:clamp(14px,5vw,28px)}
+.dock-row>*{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;text-decoration:none;color:var(--forest);font:600 12px "IBM Plex Sans Thai",sans-serif}
+.dock .o{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 8px 16px -12px rgba(15,59,42,.6)}
+.dock .q .o{background:var(--gold);border-color:var(--gold);color:var(--forest)}
+.dock .l .o{background:#06c755;border-color:#06c755;color:#fff}
+.dock-cap{font-size:12px;color:var(--muted)}
+.dock-cap b{color:var(--forest-2);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.dock .o{transition:transform .15s}.dock-row>*:hover .o{transform:translateY(-3px) scale(1.05)}.dock-row>*:active .o{transform:scale(.94)}}
+
+/* แท็บหมวด */
+.tabs{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:-8px}
+.tabs .seg button{font-size:13.5px;padding:6px 12px}
+.tabs .seg .n{font-size:11px;margin-left:4px;background:var(--forest);color:#fff;border-radius:99px;padding:0 6px}
+.tabs .seg button:not(.on) .n{background:#cfc6ae}
+
+.sheet{position:fixed;inset:0;background:rgba(15,59,42,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--paper);border-radius:24px;padding:16px;width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;font-family:Kanit,sans-serif;color:var(--forest)}
+.sheet-h button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:4px 14px;font:inherit;cursor:pointer}
+.sheet .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet .tile{padding:10px}.sheet .tile .ico{width:40px;height:40px;font-size:22px;border-radius:12px}.sheet .tile b{font-size:14px}.sheet .tile small{font-size:11px}.sheet .tile .arr{width:22px;height:22px;font-size:11px}.sheet .tile.soon .arr{display:none}
+@media (min-width:640px){.sheet{align-items:center}}
+.overlay{position:fixed;inset:0;background:var(--forest);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:10;padding:24px;text-align:center}
+.overlay[hidden]{display:none}
+.overlay h3{font:700 clamp(26px,5vw,44px) Kanit,sans-serif;margin:0}
+.overlay .qr{background:#fff;padding:18px;border-radius:24px;line-height:0}
+.overlay .qr img,.overlay .qr canvas{width:min(62vh,78vw)!important;height:auto!important;image-rendering:pixelated}
+.overlay .url{font:600 clamp(20px,4vw,34px) Kanit,sans-serif;color:var(--gold);word-break:break-all}
+.overlay button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 18px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap one">
+  <header>
+    <div><div class="eyebrow" id="today">ทางลัดสำหรับครู</div><h1>KruAof <span>SmartApps</span></h1></div>
+    <div class="clock" id="clock"></div>
+  </header>
+
+  <div class="recent-h">
+    <div class="focus-name" id="focusName"></div>
+    <div class="seg" id="sortSeg"><button type="button" data-s="recent" class="on">ล่าสุด</button><button type="button" data-s="often">ใช้บ่อย</button></div>
+  </div>
+  <div class="row" id="recent"></div>
+
+  <div class="dock">
+    <div class="dock-row">
+      <button class="q" id="qrOpen" type="button"><span class="o">▣</span>ฉาย QR</button>
+      <button id="copyBtn" type="button"><span class="o">⧉</span><span id="copyTxt">คัดลอกลิงก์</span></button>
+      <a class="l" id="lineBtn" href="#" target="_blank" rel="noopener"><span class="o">💬</span>ส่ง LINE</a>
+      <button id="peekBtn" type="button"><span class="o">👀</span>ตัวอย่าง</button>
+    </div>
+    <div class="dock-cap">ส่งนักเรียนเข้าห้องเรียน · <b id="stuShort"></b></div>
+  </div>
+
+  <div class="tabs">
+    <div class="seg" id="catSeg"><button type="button" data-c="teach" class="on">📚 การสอน<span class="n" data-count="teach"></span></button><button type="button" data-c="support">🏫 งานโรงเรียน<span class="n" data-count="support"></span></button></div>
+    <span class="nav" data-nav="cat" hidden><button class="p" type="button" aria-label="ก่อนหน้า">‹</button><button class="n" type="button" aria-label="ถัดไป">›</button></span>
+  </div>
+  <div class="row" id="cat"></div>
+  <div class="dots" data-dots="cat"></div>
+</div>
+
+<div class="sheet" id="peekBox" hidden role="dialog" aria-label="หน้าที่นักเรียนเห็น">
+  <div class="sheet-in"><div class="sheet-h"><b>👀 หน้าที่นักเรียนเห็น</b><button type="button" id="peekClose">ปิด</button></div><div class="grid" id="student"></div></div>
+</div>
+<div class="overlay" id="qrBox" hidden role="dialog" aria-label="QR สำหรับนักเรียน">
+  <h3>สแกนเข้าห้องเรียน</h3>
+  <div class="qr" id="qr"></div>
+  <div class="url" id="qrUrl"></div>
+  <button type="button" id="qrClose">ปิด</button>
+</div>
+<script src="../sc/links.js"></script>
+<script src="../sc/sc.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const L=window.LINKS||{};
+const CATS={teach:L.teach||[],support:[...(L.support||[]),...(L.occasional||[])]};
+const ALL=[...CATS.teach,...CATS.support].filter(x=>x.url&&!x.soon);
+SC.track();
+
+/* นาฬิกา + วันที่ */
+const tick=()=>{const n=new Date();$("clock").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");};
+tick();setInterval(tick,15000);
+const d=SC.today();if(d)$("today").textContent=d;
+
+/* แถวล่าสุด / ใช้บ่อย */
+let sortBy="recent";
+function renderRecent(){
+  const u=SC.usage();
+  const arr=ALL.map((x,i)=>({x,i,n:(u[x.url]||{}).n||0,t:(u[x.url]||{}).t||0}));
+  arr.sort(sortBy==="often"?(a,b)=>b.n-a.n||b.t-a.t||a.i-b.i:(a,b)=>b.t-a.t||a.i-b.i);
+  const list=arr.slice(0,8);
+  SC.fill("recent",list.map(o=>o.x));
+  const tiles=[...$("recent").children];
+  const show=k=>{tiles.forEach((t,j)=>t.classList.toggle("sel",j===k));const o=list[k];if(!o)return;
+    $("focusName").innerHTML=SC.esc(o.x.name)+`<small>${sortBy==="often"&&o.n?`เปิดแล้ว ${o.n} ครั้ง`:SC.ago(o.t)}</small>`;};
+  tiles.forEach((t,j)=>{t.addEventListener("mouseenter",()=>show(j));t.addEventListener("focus",()=>show(j));});
+  show(0);
+}
+$("sortSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;sortBy=b.dataset.s;
+  [...$("sortSeg").children].forEach(x=>x.classList.toggle("on",x===b));renderRecent();$("recent").scrollLeft=0;};
+renderRecent();
+
+/* แท็บหมวด */
+let cat="teach";try{cat=localStorage.getItem("kruaof.cat")||"teach";}catch(e){}
+if(!CATS[cat])cat="teach";
+document.querySelector('[data-count="teach"]').textContent=CATS.teach.length;
+document.querySelector('[data-count="support"]').textContent=CATS.support.length;
+let rowInit=false;
+function renderCat(){SC.fill("cat",CATS[cat]);[...$("catSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.c===cat));
+  $("cat").scrollLeft=0;SC.row("cat");}
+$("catSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;try{localStorage.setItem("kruaof.cat",cat);}catch(e2){}renderCat();};
+renderCat();
+addEventListener("pageshow",e=>{if(e.persisted)renderRecent();});
+
+/* ส่วนนักเรียน */
+SC.fill("student",L.student);
+$("peekBtn").onclick=()=>$("peekBox").hidden=false;
+$("peekClose").onclick=()=>$("peekBox").hidden=true;
+$("peekBox").onclick=e=>{if(e.target.id==="peekBox")e.target.hidden=true;};
+const su=L.studentUrl||"";const short=su.replace(/^https:\/\//,"").replace(/\/$/,"");
+$("stuShort").textContent=short;
+const msg="เข้าห้องเรียนครูนัฎฐกิตติ์ (ดูคะแนน · สอบ) 👉 "+su;
+$("lineBtn").href="https://line.me/R/share?text="+encodeURIComponent(msg);
+const ct=$("copyTxt");
+$("copyBtn").onclick=async()=>{
+  try{await navigator.clipboard.writeText(msg);ct.textContent="คัดลอกแล้ว ✓";}
+  catch(e){const t=document.createElement("textarea");t.value=msg;document.body.appendChild(t);t.select();try{document.execCommand("copy");ct.textContent="คัดลอกแล้ว ✓";}catch(e2){prompt("คัดลอกข้อความนี้",msg);}t.remove();}
+  setTimeout(()=>ct.textContent="คัดลอกลิงก์",2000);};
+let made=false;
+$("qrOpen").onclick=()=>{
+  $("qrBox").hidden=false;$("qrUrl").textContent=short;
+  if(!made&&window.QRCode){new QRCode($("qr"),{text:su,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});made=true;}
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
+};
+function closeQr(){$("qrBox").hidden=true;try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
+$("qrClose").onclick=closeQr;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;}});
+</script>
+</body>
+</html>
