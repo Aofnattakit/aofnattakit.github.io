@@ -16,14 +16,18 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../sc/sc.css?v=1797268157">
+<link rel="stylesheet" href="../sc/sc.css?v=1797268448">
 <style>
 .one{--big:clamp(128px,min(50vw,calc((100dvh - 340px)*.56)),220px);--tile:clamp(100px,min(33vw,calc((100dvh - 340px)*.42)),168px)}
-header{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px;row-gap:2px}
+header{display:flex;flex-direction:column;gap:2px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.hrow h1{min-width:0;white-space:nowrap}
 header .eyebrow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tools{display:flex;gap:6px;justify-self:end}
 .tools button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--head);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-.tools button:hover{border-color:var(--gold)}
+.tools button:hover,.tools .pg:hover{border-color:var(--gold)}
+.tools .pg{position:relative;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:15px;text-decoration:none}
+.tools .bd{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;border-radius:99px;background:#e0533d;color:#fff;font:600 11px/18px "IBM Plex Sans Thai",sans-serif;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--paper)}
 .tools svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--head);color:var(--paper);padding:10px 16px;border-radius:14px;font-size:14px;z-index:20;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
 .toast[hidden]{display:none}
@@ -92,13 +96,14 @@ html[data-theme="dark"] .dock .t .o{background:#2a7351;border-color:#2a7351}
 <body>
 <div class="wrap one">
   <header>
-    <div class="eyebrow" id="today">ทางลัดสำหรับครู</div>
+    <div class="hrow"><div class="eyebrow" id="today">ทางลัดสำหรับครู</div>
     <div class="tools">
+      <a class="pg" id="pgBtn" href="progress/" aria-label="ความคืบหน้า" title="ความคืบหน้า · ครูต้องทำ">📍<span class="bd" id="pgBd" hidden></span></a>
       <button type="button" id="themeBtn" aria-label="สลับธีมมืด/สว่าง" title="ธีมมืด/สว่าง"></button>
       <button type="button" id="fsBtn" aria-label="โหมดเต็มจอ" title="โหมดเต็มจอ"></button>
-    </div>
-    <h1>KruAof <span>SmartApps</span></h1>
-    <div class="clock" id="clock"></div>
+    </div></div>
+    <div class="hrow"><h1>KruAof <span>SmartApps</span></h1>
+    <div class="clock" id="clock"></div></div>
   </header>
 
   <div class="recent-h">
@@ -145,8 +150,8 @@ html[data-theme="dark"] .dock .t .o{background:#2a7351;border-color:#2a7351}
   <div class="url" id="qrUrl"></div>
   <button type="button" id="qrClose">ปิด</button>
 </div>
-<script src="../sc/links.js?v=1797268157"></script>
-<script src="../sc/sc.js?v=1797268157"></script>
+<script src="../sc/links.js?v=1797268448"></script>
+<script src="../sc/sc.js?v=1797268448"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -214,6 +219,10 @@ function renderCat(){SC.fill("cat",CATS[cat]);[...$("catSeg").children].forEach(
 $("catSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;try{localStorage.setItem("kruaof.cat",cat);}catch(e2){}renderCat();};
 renderCat();
 addEventListener("pageshow",e=>{if(e.persisted)renderRecent();});
+
+/* จำนวนงานที่ครูต้องทำ (จาก progress.json) */
+fetch("progress.json?t="+Date.now()).then(r=>r.json()).then(P=>{let d={};try{d=JSON.parse(localStorage.getItem("kruaof.progress.done")||"{}")||{};}catch(e){}
+  const n=(P.teacher||[]).filter(t=>!d[t.id]).length;const b=$("pgBd");if(n){b.textContent=n;b.hidden=false;}}).catch(()=>{});
 
 /* ชวนครู */
 const INV=`สวัสดีครับ ขอชวนลองใช้ ScoreSnap ระบบตรวจงานและเก็บคะแนนใน BJ1 Smart Classroom ครับ 📷

@@ -17,7 +17,7 @@ window.LINKS = {
     { color: "sky", emoji: "🖥️", name: "ProofQuiz · จอหน้าห้อง", sub: "ฉายรหัสเริ่มสอบ", url: "https://aofnattakit.github.io/exam/#screen" },
     { color: "plum", emoji: "🤖", name: "MathMentor AI", sub: "ผู้ช่วยสอน AI · งานวิจัย", url: "", soon: true },
     { color: "gold", emoji: "💡", name: "ศูนย์ควบคุม", sub: "แผนงาน · ไอเดียทุกระบบ", url: "https://claude.ai/artifact/HMfYcNTZbGn6Mdd1BNjaMQ" },
-    { color: "plum", emoji: "🗺️", name: "ผังระบบ", sub: "BJ1 Smart Classroom", url: "https://aofnattakit.github.io/kru/map/" },
+    { color: "plum", emoji: "📍", name: "ความคืบหน้า", sub: "ถึงไหนแล้ว · ครูต้องทำ", url: "https://aofnattakit.github.io/kru/progress/" },
   ],
   support: [
     { color: "orange", emoji: "🪑", name: "แบบสำรวจโต๊ะ–เก้าอี้", sub: "ภาคเรียนที่ 2/2569", url: "https://aofnattakit.github.io/desk2569" },

@@ -1,0 +1,46 @@
+{
+  "updated": "2026-12-15T00:20:00+07:00",
+  "resume": "ทำต่อ BJ1 Smart Classroom",
+  "now": "ช่วงที่ 1 · ScoreSnap 4 ใช้จริงแล้ว รอครูทดลองกับห้องเรียน 1–2 สัปดาห์",
+  "teacher": [
+    {"id": "qr-pin", "text": "พิมพ์บัตร QR ใหม่ (มี PIN) จาก ScoreSnap 4 แท็บบัตร QR แล้วแจกนักเรียน"},
+    {"id": "backup-check", "text": "เปิด Google Drive ดูโฟลเดอร์ \"ScoreSnap 4 สำรองข้อมูล\" ว่ามีไฟล์สำรองแล้ว"},
+    {"id": "invite", "text": "ชวนเพื่อนครู 1–2 ท่านมาลองใช้ (หน้าทางลัด › 🤝 ชวนครู)"},
+    {"id": "proofquiz-code", "text": "ส่งไฟล์ Code.gs ของ ProofQuiz ให้ Claude (ใช้ตอนเริ่มช่วงที่ 2)"},
+    {"id": "mm-sql", "text": "MathMentor: รัน 02_update.sql และอัปโหลดเว็บขึ้น repo mathmentor"}
+  ],
+  "next": [
+    "หน้าสาธารณะ (ประกาศงาน) ของ ScoreSnap 4",
+    "ปฏิทินภาระงานรายห้อง ให้ครูเห็นงานซ้อนกัน",
+    "หน้า /classroom: นักเรียนเข้าที่เดียว เห็นงานทุกวิชา",
+    "คู่มือย่อ + แบบประเมินความพึงพอใจ สำหรับเผยแพร่นวัตกรรม"
+  ],
+  "phases": [
+    {"n": "0", "title": "แก้ด่วน ScoreSnap เดิม", "status": "done", "detail": "ลองใหม่อัตโนมัติ · จำคะแนนในเครื่อง · ไม่เด้งออก · เข้าระบบเร็วขึ้น"},
+    {"n": "1", "title": "ฐานข้อมูลกลาง + ScoreSnap 4", "status": "doing", "detail": "✅ ส่งโค้ดอัตโนมัติ · ตารางครูหลายคน · ScoreSnap 4 ใช้จริง · แอปมือถือ · สำรองทุกคืน · แตะชื่อจากรายชื่อห้อง  ⏳ หน้าสาธารณะ · ปฏิทินภาระงาน · /classroom"},
+    {"n": "2", "title": "ย้าย ProofQuiz", "status": "todo", "detail": "ตรวจข้อสอบที่เซิร์ฟเวอร์ · คะแนนเข้าสมุดคะแนนเอง · รอ Code.gs จากครู"},
+    {"n": "3", "title": "เช็กชื่อสแกนหน้า", "status": "todo", "detail": "กล้องมือถือครู · ไม่เก็บรูป · หนังสือยินยอมผู้ปกครอง"},
+    {"n": "4", "title": "แจ้งเตือน LINE", "status": "todo", "detail": "สรุปให้ครูทุกเช้า · นักเรียนถามงานค้างเอง"},
+    {"n": "5", "title": "เชื่อม MathMentor", "status": "doing", "detail": "ตัวระบบกำลังสร้าง · เปิดให้หมวดหลังจบปีเก็บข้อมูลวิจัย"}
+  ],
+  "systems": [
+    {"name": "ScoreSnap 4", "status": "live", "note": "ตัวหลัก · ฐานข้อมูลกลาง", "url": "https://aofnattakit.github.io/scoresnap/v4/"},
+    {"name": "KruAof SmartApps", "status": "live", "note": "หน้าทางลัด", "url": "https://aofnattakit.github.io/kru/"},
+    {"name": "ProofQuiz", "status": "live", "note": "ยังใช้ Apps Script", "url": "https://aofnattakit.github.io/exam/"},
+    {"name": "สำรองข้อมูลทุกคืน", "status": "live", "note": "ตี 1 · Google Drive", "url": ""},
+    {"name": "แฟ้มผลงานครู", "status": "live", "note": "", "url": "https://aofnattakit.github.io/"},
+    {"name": "MathMentor AI", "status": "building", "note": "งานวิจัย คศ.4", "url": ""},
+    {"name": "ScoreSnap 3", "status": "backup", "note": "สำรอง · Google Sheet", "url": "https://aofnattakit.github.io/scoresnap/"}
+  ],
+  "log": [
+    {"date": "2026-12-14", "title": "คืนที่สร้าง BJ1 Smart Classroom", "items": [
+      "หน้าทางลัด KruAof SmartApps แบบ Switch + ธีมมืด + เต็มจอ + ปุ่มชวนครู",
+      "ScoreSnap เดิม: ไม่รวน · คะแนนไม่หาย · เข้าระบบเร็วขึ้น (หลังบ้านรุ่น 3.1)",
+      "ระบบส่งโค้ดฐานข้อมูลอัตโนมัติ (GitHub Actions) + ปลุกฐานข้อมูลทุกเช้า",
+      "ตารางห้องเรียนกลาง: ครูหลายคน · PIN นักเรียน · ปฏิทินภาระงาน (ฝั่งฐานข้อมูล)",
+      "ScoreSnap 4 ใช้จริง: เข้าด้วย Google · ย้ายข้อมูล 4 วิชา 179 คน · แอปมือถือ · สำรองทุกคืน",
+      "หน้าตรวจงาน: ค้นหาด้วยชื่อ + แตะชื่อจากรายชื่อห้อง",
+      "ตั้งชื่อระบบรวม BJ1 Smart Classroom · หน้านโยบายความเป็นส่วนตัว · Publish แอป Google"
+    ]}
+  ]
+}
