@@ -13,6 +13,13 @@ def q(sql):
     except urllib.error.HTTPError as e:
         print('::error::' + e.read().decode()[:2000]); sys.exit(1)
 
+def status():
+    req = urllib.request.Request(f'https://api.supabase.com/v1/projects/{REF}', headers={'Authorization': 'Bearer ' + TOKEN, 'User-Agent': 'kruaof-ci'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r: j = json.loads(r.read()); print('สถานะโปรเจ็กต์:', j.get('status'), '·', j.get('name'), '·', j.get('region'))
+    except urllib.error.HTTPError as e: print('ดูสถานะโปรเจ็กต์ไม่ได้ (HTTP', e.code, ')', e.read().decode()[:300])
+status()
+
 ins = os.environ.get('INSPECT', '').strip()
 if ins:
     path = os.path.join('supabase/inspect', os.path.basename(ins))
