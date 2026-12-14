@@ -1,0 +1,34 @@
+# ส่งโค้ดฐานข้อมูลเข้า Supabase อัตโนมัติ (ช่วงที่ 1)
+# - push ไฟล์ใหม่ใน supabase/migrations/ → รันเฉพาะไฟล์ที่ยังไม่เคยรัน (จดไว้ในตาราง kruaof_migrations)
+# - กดรันเอง (workflow_dispatch) พร้อมชื่อไฟล์ใน supabase/inspect/ → รันคำสั่งดูข้อมูล แล้วพิมพ์ผลใน log
+# ต้องมี secret: SUPABASE_ACCESS_TOKEN (สร้างที่ supabase.com/dashboard/account/tokens)
+name: supabase
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+    inputs:
+      inspect:
+        description: 'ไฟล์ใน supabase/inspect/ ที่จะรัน (เว้นว่าง = รัน migrations)'
+        required: false
+        default: ''
+concurrency: supabase
+permissions:
+  contents: read
+env:
+  REF: owwrfnqrvjxpaidphwcp
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: ตรวจว่ามีกุญแจ
+        env: { TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}' }
+        run: test -n "$TOKEN" || { echo "::error::ยังไม่ได้ใส่ SUPABASE_ACCESS_TOKEN ใน Settings › Secrets › Actions"; exit 1; }
+      - name: รันคำสั่ง
+        env:
+          TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}'
+          INSPECT: '${{ github.event.inputs.inspect }}'
+        run: python3 supabase/run.py
