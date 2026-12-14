@@ -55,6 +55,13 @@ html[data-theme="dark"] .sheet{background:rgba(0,0,0,.6)}
 .dock .o{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 8px 16px -12px rgba(15,59,42,.6)}
 .dock .q .o{background:var(--gold);border-color:var(--gold);color:var(--forest)}
 .dock .l .o{background:#06c755;border-color:#06c755;color:#fff}
+.dock .t .o{background:var(--forest);border-color:var(--forest);color:#fff}
+html[data-theme="dark"] .dock .t .o{background:#2a7351;border-color:#2a7351}
+.inv-steps{margin:0;padding-left:20px;font-size:14.5px;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.inv-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.inv-acts>*{border:0;border-radius:16px;padding:12px 6px;font:600 14px Kanit,sans-serif;cursor:pointer;text-decoration:none;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2}
+.inv-acts .big{font-size:22px}
+.inv-acts .go{background:var(--forest);color:#fff}.inv-acts .cp{background:var(--card);color:var(--head);box-shadow:inset 0 0 0 1.5px var(--line)}.inv-acts .ln{background:#06c755;color:#fff}
 .dock-cap{font-size:12px;color:var(--muted)}
 .dock-cap b{color:var(--forest-2);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.dock .o{transition:transform .15s}.dock-row>*:hover .o{transform:translateY(-3px) scale(1.05)}.dock-row>*:active .o{transform:scale(.94)}}
@@ -106,6 +113,7 @@ html[data-theme="dark"] .sheet{background:rgba(0,0,0,.6)}
       <button id="copyBtn" type="button"><span class="o">⧉</span><span id="copyTxt">คัดลอกลิงก์</span></button>
       <a class="l" id="lineBtn" href="#" target="_blank" rel="noopener"><span class="o">💬</span>ส่ง LINE</a>
       <button id="peekBtn" type="button"><span class="o">👀</span>ตัวอย่าง</button>
+      <button class="t" id="inviteBtn" type="button"><span class="o">🤝</span>ชวนครู</button>
     </div>
     <div class="dock-cap">ส่งนักเรียนเข้าห้องเรียน · <b id="stuShort"></b></div>
   </div>
@@ -120,6 +128,15 @@ html[data-theme="dark"] .sheet{background:rgba(0,0,0,.6)}
 
 <div class="sheet" id="peekBox" hidden role="dialog" aria-label="หน้าที่นักเรียนเห็น">
   <div class="sheet-in"><div class="sheet-h"><b>👀 หน้าที่นักเรียนเห็น</b><button type="button" id="peekClose">ปิด</button></div><div class="grid" id="student"></div></div>
+</div>
+<div class="sheet" id="invBox" hidden role="dialog" aria-label="ชวนครูมาใช้ BJ1 Smart Classroom">
+  <div class="sheet-in"><div class="sheet-h"><b>🤝 ชวนครูมาใช้ ScoreSnap</b><button type="button" id="invClose">ปิด</button></div>
+    <ol class="inv-steps"><li>กด <b>เปิดหน้าเชิญ</b> แล้วใส่อีเมล Gmail ของครูท่านนั้น › กด เชิญ</li><li>ส่งข้อความชวนให้ครูท่านนั้นทาง LINE</li></ol>
+    <div class="inv-acts">
+      <a class="go" href="https://aofnattakit.github.io/scoresnap/v4/#invite" target="_blank" rel="noopener"><span class="big">✉️</span>เปิดหน้าเชิญ</a>
+      <button type="button" class="cp" id="invCopy"><span class="big">⧉</span><span id="invCopyTxt">คัดลอกข้อความ</span></button>
+      <a class="ln" id="invLine" href="#" target="_blank" rel="noopener"><span class="big">💬</span>ส่งเข้า LINE</a>
+    </div></div>
 </div>
 <div class="toast" id="toast" hidden></div>
 <div class="overlay" id="qrBox" hidden role="dialog" aria-label="QR สำหรับนักเรียน">
@@ -198,6 +215,24 @@ $("catSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.da
 renderCat();
 addEventListener("pageshow",e=>{if(e.persisted)renderRecent();});
 
+/* ชวนครู */
+const INV=`สวัสดีครับ ขอชวนลองใช้ ScoreSnap ระบบตรวจงานและเก็บคะแนนใน BJ1 Smart Classroom ครับ 📷
+✅ สแกน QR หรือแตะชื่อนักเรียน ให้คะแนนเสร็จในวินาทีเดียว
+✅ คิดคะแนนเก็บ กลางภาค ปลายภาค และตัดเกรดให้อัตโนมัติ
+✅ นักเรียนเช็กคะแนนและงานค้างได้เอง (ใช้ PIN)
+✅ ข้อมูลของแต่ละครูแยกกัน คนอื่นมองไม่เห็น
+
+👉 เปิด https://aofnattakit.github.io/scoresnap/v4/
+กด "เข้าสู่ระบบ" › ครู › เข้าสู่ระบบด้วย Google (ใช้อีเมลที่แจ้งไว้)
+ถ้าขึ้นว่า Google ยังไม่ได้ตรวจแอป ให้กด ขั้นสูง › ไปที่ BJ1 Smart Classroom ได้เลยครับ 🙏`;
+$("inviteBtn").onclick=()=>$("invBox").hidden=false;
+$("invClose").onclick=()=>$("invBox").hidden=true;
+$("invBox").onclick=e=>{if(e.target.id==="invBox")e.target.hidden=true;};
+$("invLine").href="https://line.me/R/share?text="+encodeURIComponent(INV);
+$("invCopy").onclick=async()=>{const t=$("invCopyTxt");
+  try{await navigator.clipboard.writeText(INV);}catch(e){const x=document.createElement("textarea");x.value=INV;document.body.appendChild(x);x.select();try{document.execCommand("copy");}catch(e2){}x.remove();}
+  t.textContent="คัดลอกแล้ว ✓";setTimeout(()=>t.textContent="คัดลอกข้อความ",2000);};
+
 /* ส่วนนักเรียน */
 SC.fill("student",L.student);
 $("peekBtn").onclick=()=>$("peekBox").hidden=false;
@@ -221,7 +256,7 @@ $("qrOpen").onclick=()=>{
 let qrFs=false;
 function closeQr(){$("qrBox").hidden=true;if(qrFs&&fsOn())fsExit();qrFs=false;}
 $("qrClose").onclick=closeQr;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;$("invBox").hidden=true;}});
 </script>
 </body>
 </html>
