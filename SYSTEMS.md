@@ -14,6 +14,7 @@
 5. ทุกโปรแกรมที่สร้าง/แก้ → อัปเดต "คลังไอเดียครูนัฎฐกิตติ์" https://claude.ai/artifact/HMfYcNTZbGn6Mdd1BNjaMQ (db collection `ideas`, 26 รายการ ณ 14 ธ.ค. 69 · id ของระบบหลัก: `grading-app` = ScoreSnap, `post-lesson-quiz-anticheat` = ProofQuiz, `mathmentor-ai`, `portfolio-site`) — ยกเว้นระบบของครูปราณี
 6. อัปเดตขึ้น GitHub ของครูได้เฉพาะเมื่อครูอนุญาต · ถ้าแก้โค้ด Apps Script ต้องบอกครูให้วางโค้ด แล้ว ทำให้ใช้งานได้ › จัดการการทำให้ใช้งานได้ › ✏️ › เวอร์ชันใหม่ (ห้ามสร้างรายการใหม่ เพราะลิงก์ /exec จะเปลี่ยน)
 7. อัปเดตไฟล์นี้ทุกครั้งที่มีการตัดสินใจใหม่ หรือระบบเปลี่ยน
+8. **ศูนย์ควบคุม = แท็บ "ห้องเรียนออนไลน์" ในคลังไอเดีย** (artifact slug `8474d920-e5f5-4241-8d9f-4f36a2e29d63`) อ่าน/เขียนผ่าน db: `systems/{id}` (ข้อมูลระบบ ลิงก์ สถานะ live/building/planned), `sysideas/{id}` (`sys`, `text`, `state` new/planned/done — ครูพิมพ์ไอเดียเองได้ **อ่านทุกครั้งก่อนวางแผน** แล้วเปลี่ยน state เป็น planned/done), `hub/roadmap` (ช่วง 0–5, status todo/doing/done/wait), `hub/flows` · อัปเดตให้ตรงกับไฟล์นี้เสมอ
 
 ---
 
