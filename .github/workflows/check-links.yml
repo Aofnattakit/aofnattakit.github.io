@@ -1,0 +1,13 @@
+# ตรวจไฟล์ลิงก์หน้าทางลัดก่อนใช้งานจริง (กันพิมพ์ผิดแล้วหน้าทางลัดพังทั้งหน้า)
+name: check-links
+on:
+  push:
+    paths: ['sc/**', 'kru/**', 'go/**']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node -e "global.window={};eval(require('fs').readFileSync('sc/links.js','utf8'));const L=window.LINKS;['student','teach','support'].forEach(k=>{if(!Array.isArray(L[k]))throw new Error('ไม่มีรายการ '+k);L[k].forEach(x=>{if(!x.name)throw new Error('ปุ่มไม่มีชื่อใน '+k);});});console.log('links.js ok')"
+          node -e "new Function(require('fs').readFileSync('sc/sc.js','utf8'));console.log('sc.js ok')"
