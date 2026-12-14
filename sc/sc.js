@@ -30,5 +30,11 @@ window.SC=(function(){
   function ago(t){if(!t)return "ยังไม่เคยเปิด";const m=Math.round((Date.now()-t)/60000);
     if(m<1)return "เปิดเมื่อสักครู่";if(m<60)return `เปิดเมื่อ ${m} นาทีที่แล้ว`;const h=Math.round(m/60);if(h<24)return `เปิดเมื่อ ${h} ชั่วโมงที่แล้ว`;
     const d=Math.round(h/24);return d===1?"เปิดเมื่อวาน":`เปิดเมื่อ ${d} วันที่แล้ว`;}
-  return{fill,today,esc,row,usage,track,ago};
+  /* ธีม: dark / light / ไม่ตั้ง = ตามเครื่อง */
+  function theme(){let t=null;try{t=localStorage.getItem("kruaof.theme");}catch(e){}
+    if(t!=="dark"&&t!=="light")t=matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";return t;}
+  function applyTheme(t){document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0b1611":"#0f3b2a";}
+  function setTheme(t){try{localStorage.setItem("kruaof.theme",t);}catch(e){}applyTheme(t);}
+  applyTheme(theme());
+  return{fill,today,esc,row,usage,track,ago,theme,setTheme};
 })();
