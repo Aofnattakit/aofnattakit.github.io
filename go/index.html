@@ -31,9 +31,9 @@ const d=SC.today();if(d)document.getElementById("today").textContent=d;
 const T=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"");
 const SS={color:"teal",emoji:"📷",name:"ScoreSnap",sub:"ดูคะแนน · งานค้าง (ใช้ PIN)",url:"https://aofnattakit.github.io/scoresnap/v4/?mode=student"};
 function show(p){
-  const e=SC.esc,name=(p.name||"").trim()||"ครู";
-  document.getElementById("h1").innerHTML=e(p.title||"ห้องเรียน")+"<br><span>"+e(name)+"</span>";
-  document.title=(p.title||"ห้องเรียน")+" "+name+" · นักเรียน";
+  const e=SC.esc,tt=String(p.title||"").split("|"),top=tt[0].trim()||"ห้องเรียน",name=(tt.slice(1).join(" ").trim())||(p.name||"").trim()||"ครู";
+  document.getElementById("h1").innerHTML=e(top)+"<br><span>"+e(name)+"</span>";
+  document.title=top+" "+name+" · นักเรียน";
   const subs=(p.subjects||[]).map(x=>"<span>"+e(x.name)+((x.classes||[]).length?" · "+e(x.classes.join(" ")):"")+"</span>").join("");
   document.getElementById("subs").innerHTML=subs;
   let L=(p.links||[]).slice();
