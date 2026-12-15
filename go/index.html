@@ -23,13 +23,13 @@
   <div class="grid" id="student"></div>
   <footer>กด "เพิ่มไปยังหน้าจอหลัก" เพื่อเก็บหน้านี้ไว้บนมือถือ</footer>
 </div>
-<script src="../sc/links.js?v=1797310442"></script>
-<script src="../sc/sc.js?v=1797310442"></script>
+<script src="../sc/links.js?v=1797339469"></script>
+<script src="../sc/sc.js?v=1797339469"></script>
 <script>
 const d=SC.today();if(d)document.getElementById("today").textContent=d;
-/* ?t=ชื่อลิงก์ = หน้าทางลัดของครูแต่ละท่าน (แก้ได้ใน ScoreSnap 4 › ตั้งค่า › ทางลัดของฉัน) */
+/* ?t=ชื่อลิงก์ = หน้าทางลัดของครูแต่ละท่าน (แก้ได้ใน BJ1 Smart Score › ตั้งค่า › ทางลัดของฉัน) */
 const T=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"");
-const SS={color:"teal",emoji:"📷",name:"ScoreSnap",sub:"ดูคะแนน · งานค้าง (ใช้ PIN)",url:"https://aofnattakit.github.io/scoresnap/v4/?mode=student"};
+const SS={color:"teal",emoji:"📷",name:"Smart Score",sub:"ดูคะแนน · งานค้าง (ใช้ PIN)",url:"https://aofnattakit.github.io/smartscore/?mode=student"};
 function show(p){
   const e=SC.esc,tt=String(p.title||"").split("|"),top=tt[0].trim()||"ห้องเรียน",name=(tt.slice(1).join(" ").trim())||(p.name||"").trim()||"ครู";
   document.getElementById("h1").innerHTML=e(top)+"<br><span>"+e(name)+"</span>";

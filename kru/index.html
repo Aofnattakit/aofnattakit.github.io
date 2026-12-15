@@ -168,10 +168,10 @@ html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a735
   <div class="sheet-in"><div class="sheet-h"><b>👀 หน้าที่นักเรียนเห็น</b><button type="button" id="peekClose">ปิด</button></div><div class="grid" id="student"></div></div>
 </div>
 <div class="sheet" id="invBox" hidden role="dialog" aria-label="ชวนครูมาใช้ BJ1 Smart Classroom">
-  <div class="sheet-in"><div class="sheet-h"><b>🤝 ชวนครูมาใช้ ScoreSnap</b><button type="button" id="invClose">ปิด</button></div>
+  <div class="sheet-in"><div class="sheet-h"><b>🤝 ชวนครูมาใช้ BJ1 Smart Score</b><button type="button" id="invClose">ปิด</button></div>
     <ol class="inv-steps"><li>ส่งข้อความชวนให้ครูท่านนั้นทาง LINE</li><li>ครูท่านนั้นเข้าสู่ระบบด้วย Google แล้วกด <b>ขอเข้าใช้</b></li><li>กด <b>เปิดหน้าอนุมัติ</b> › <b>อนุมัติ</b> (มีคำขอใหม่ ปุ่ม 🤝 จะมีตัวเลขแดง)</li></ol>
     <div class="inv-acts">
-      <a class="go" href="https://aofnattakit.github.io/scoresnap/v4/#invite" target="_blank" rel="noopener"><span class="big">✅</span>เปิดหน้าอนุมัติ</a>
+      <a class="go" href="https://aofnattakit.github.io/smartscore/#invite" target="_blank" rel="noopener"><span class="big">✅</span>เปิดหน้าอนุมัติ</a>
       <button type="button" class="cp" id="invCopy"><span class="big">⧉</span><span id="invCopyTxt">คัดลอกข้อความ</span></button>
       <a class="ln" id="invLine" href="#" target="_blank" rel="noopener"><span class="big">💬</span>ส่งเข้า LINE</a>
     </div></div>
@@ -183,8 +183,8 @@ html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a735
   <div class="url" id="qrUrl"></div>
   <button type="button" id="qrClose">ปิด</button>
 </div>
-<script src="../sc/links.js?v=1797310442"></script>
-<script src="../sc/sc.js?v=1797310442"></script>
+<script src="../sc/links.js?v=1797339469"></script>
+<script src="../sc/sc.js?v=1797339469"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -317,13 +317,13 @@ fetch("https://owwrfnqrvjxpaidphwcp.supabase.co/rest/v1/rpc/cr_pending_count",{m
   .then(r=>r.json()).then(n=>{n=+n||0;if(n>0){const b=$("reqBd");b.textContent=n;b.hidden=false;toast("มีครูขอเข้าใช้ "+n+" คน · กด 🤝 ชวนครู › เปิดหน้าอนุมัติ");}}).catch(()=>{});
 
 /* ชวนครู */
-const INV=`สวัสดีครับ ขอชวนลองใช้ ScoreSnap ระบบตรวจงานและเก็บคะแนนใน BJ1 Smart Classroom ครับ 📷
+const INV=`สวัสดีครับ ขอชวนลองใช้ BJ1 Smart Score ระบบสแกนส่งงานและเก็บคะแนนใน BJ1 Smart Classroom ครับ 📷
 ✅ สแกน QR หรือแตะชื่อนักเรียน ให้คะแนนเสร็จในวินาทีเดียว
 ✅ คิดคะแนนเก็บ กลางภาค ปลายภาค และตัดเกรดให้อัตโนมัติ
 ✅ นักเรียนเช็กคะแนนและงานค้างได้เอง (ใช้ PIN)
 ✅ ข้อมูลของแต่ละครูแยกกัน คนอื่นมองไม่เห็น
 
-👉 เปิด https://aofnattakit.github.io/scoresnap/v4/
+👉 เปิด https://aofnattakit.github.io/smartscore/
 กด "เข้าสู่ระบบ" › ครู › เข้าสู่ระบบด้วย Google › กด "ขอเข้าใช้" แล้วรอผมกดอนุมัติ (ไม่นาน)
 ถ้าขึ้นว่า Google ยังไม่ได้ตรวจแอป ให้กด ขั้นสูง › ไปที่ BJ1 Smart Classroom ได้เลยครับ 🙏`;
 $("inviteBtn").onclick=()=>$("invBox").hidden=false;

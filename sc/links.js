@@ -8,12 +8,12 @@
 window.LINKS = {
   studentUrl: "https://aofnattakit.github.io/go/",
   student: [
-    { color: "teal", emoji: "📷", name: "ScoreSnap", sub: "ดูคะแนน · งานค้าง (ใช้ PIN)", url: "https://aofnattakit.github.io/scoresnap/v4/?mode=student" },
+    { color: "teal", emoji: "📷", name: "Smart Score", sub: "ดูคะแนน · งานค้าง (ใช้ PIN)", url: "https://aofnattakit.github.io/smartscore/?mode=student" },
     { color: "indigo", emoji: "📝", name: "ProofQuiz", sub: "สอบหลังเรียน", url: "https://aofnattakit.github.io/exam/" },
     { color: "plum", emoji: "🤖", name: "MathMentor AI", sub: "ผู้ช่วยเรียน AI", url: "", soon: true }
   ],
   teach: [
-    { color: "teal", emoji: "📷", name: "ScoreSnap", sub: "ตรวจงาน · สมุดคะแนน", url: "https://aofnattakit.github.io/scoresnap/v4/", hint: "เข้าสู่ระบบด้วย Google" },
+    { color: "teal", emoji: "📷", name: "BJ1 Smart Score", sub: "ตรวจงาน · สมุดคะแนน", url: "https://aofnattakit.github.io/smartscore/", hint: "เข้าสู่ระบบด้วย Google" },
     { color: "indigo", emoji: "📝", name: "ProofQuiz · หน้าครู", sub: "จัดรอบสอบ · ดูผล", url: "https://aofnattakit.github.io/exam/#teacher" },
     { color: "sky", emoji: "🖥️", name: "ProofQuiz · จอหน้าห้อง", sub: "ฉายรหัสเริ่มสอบ", url: "https://aofnattakit.github.io/exam/#screen" },
     { color: "plum", emoji: "🤖", name: "MathMentor AI", sub: "ผู้ช่วยสอน AI · งานวิจัย", url: "", soon: true },
@@ -26,7 +26,7 @@ window.LINKS = {
     { color: "forest", emoji: "🏅", name: "แฟ้มผลงานครู", sub: "ผลงานวิชาชีพครู", url: "https://aofnattakit.github.io/", pin: true }
   ],
   occasional: [
-    { color: "teal", emoji: "🗂️", name: "ScoreSnap เดิม (สำรอง)", sub: "รุ่น 3 · Google Sheet", url: "https://aofnattakit.github.io/scoresnap/" },
+    { color: "teal", emoji: "🗂️", name: "ระบบตรวจงานเดิม (สำรอง)", sub: "รุ่น 3 · Google Sheet", url: "https://aofnattakit.github.io/scoresnap/" },
     { color: "brown", emoji: "📋", name: "แบบประเมินรายวิชา", sub: "ยุวกาชาด รุ่น 757", url: "https://aofnattakit.github.io/eval757/" }
   ]
 };
