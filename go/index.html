@@ -14,6 +14,10 @@
 <style>.wrap{max-width:560px}.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.subs span{font-size:12.5px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--head);font-weight:600}.msg{text-align:center;color:var(--muted);padding:30px 10px;line-height:1.7}@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
 </head>
 <body>
+<script src="../sc/intro.js?v=1797735362"></script>
+<script>(function(){var t=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,""),a="ห้องเรียน",b="ครูนัฎฐกิตติ์";
+if(t){b="";try{var c=JSON.parse(localStorage.getItem("kruaof.page."+t)||"null");if(c){var tt=String(c.title||"").split("|");a=tt[0].trim()||"ห้องเรียน";b=tt.slice(1).join(" ").trim()||(c.name||"").trim();}}catch(e){}}
+SCIntro({a:a,b:b,sub:"สำหรับนักเรียน",key:"go"+(t?"."+t:"")})})()</script>
 <div class="wrap">
   <header>
     <div class="eyebrow" id="today">สำหรับนักเรียน</div>
