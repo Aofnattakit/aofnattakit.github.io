@@ -1,0 +1,16 @@
+# ตรวจว่าโค้ดที่คัดลอกมาใช้ร่วมกันยังตรงกับต้นฉบับ
+# - sc/grade-core.js (สูตรคะแนน Smart Learn) ต้องตรงกับ smartscore/index.html
+# - supabase/functions/proofquiz/pq-core.js (ตัวตรวจข้อสอบฝั่งเซิร์ฟเวอร์) ต้องตรงกับ exam/index.html
+# ถ้าไม่ตรง: รัน python3 tools/build_grade_core.py และ python3 tools/build_pq_core.py แล้ว push ใหม่
+name: sync-check
+on:
+  push:
+    paths: ['smartscore/index.html', 'exam/index.html', 'sc/grade-core.js', 'supabase/functions/**', 'tools/**']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/build_grade_core.py --check
+      - run: python3 tools/build_pq_core.py --check
+      - run: node --input-type=module -e "import('./supabase/functions/proofquiz/runner.js').then(()=>console.log('runner ok'))"
