@@ -21,7 +21,10 @@
               { id: 'm4', title: 'ใบงานอนุกรมเลขคณิต', type: 'pre', max: 5, scope: 'all', due: day(-6), dueTime: '', latePolicy: '' },
               { id: 'm5', title: 'สอบกลางภาค', type: 'mid', max: 20, scope: 'all', due: day(-14), dueTime: '', latePolicy: '' },
               { id: 'm6', title: 'โครงงานเซ้งปวย (ความน่าจะเป็น)', type: 'post', max: 10, scope: 'ม.5/7', due: day(2), dueTime: '16:00', latePolicy: '' },
-              { id: 'm7', title: 'แบบฝึกหัด 2.1 อนุกรมเรขาคณิต', type: 'post', max: 5, scope: 'all', due: day(9), dueTime: '', latePolicy: '' }
+              { id: 'm7', title: 'แบบฝึกหัด 2.1 อนุกรมเรขาคณิต', type: 'post', max: 5, scope: 'all', due: day(9), dueTime: '', latePolicy: '' },
+              { id: 'm8', title: 'ProofQuiz อนุกรมเลขคณิต', type: 'post', max: 5, scope: 'all', due: '', dueTime: '', latePolicy: '' },
+              { id: 'm9', title: 'ProofQuiz อนุกรมเรขาคณิต', type: 'post', max: 5, scope: 'all', due: '', dueTime: '', latePolicy: '' },
+              { id: 'm10', title: 'สอบปลายภาค', type: 'final', max: 20, scope: 'all', due: day(40), dueTime: '', latePolicy: '' }
             ],
             scores: {
               m1: { score: 5, st: 'ok', at: at(-31), note: '' },
@@ -38,7 +41,8 @@
               { id: 'p1', title: 'รายงานการทดลองการเคลื่อนที่', type: 'pre', max: 10, scope: 'all', due: day(-18), dueTime: '', latePolicy: '' },
               { id: 'p2', title: 'แบบฝึกหัดโมเมนตัม', type: 'pre', max: 10, scope: 'all', due: day(-9), dueTime: '', latePolicy: '' },
               { id: 'p3', title: 'สอบย่อยงานและพลังงาน', type: 'pre', max: 10, scope: 'all', due: day(-3), dueTime: '', latePolicy: '' },
-              { id: 'p4', title: 'สอบกลางภาค', type: 'mid', max: 30, scope: 'all', due: day(-12), dueTime: '', latePolicy: '' }
+              { id: 'p4', title: 'สอบกลางภาค', type: 'mid', max: 30, scope: 'all', due: day(-12), dueTime: '', latePolicy: '' },
+              { id: 'p5', title: 'ProofQuiz งานและพลังงาน', type: 'pre', max: 5, scope: 'all', due: '', dueTime: '', latePolicy: '' }
             ],
             scores: {
               p1: { score: 9, st: 'ok', at: at(-19), note: '' },
@@ -52,6 +56,12 @@
           { id: 'a1', title: 'สอบ ProofQuiz บทอนุกรม วันศุกร์นี้ คาบ 3', body: 'ทบทวนสูตรผลบวก n พจน์แรกของอนุกรมเลขคณิตและเรขาคณิตมาด้วยนะ\nเข้าสอบผ่านปุ่ม "ทำข้อสอบ" ในแอปนี้ได้เลย', link: '', pinned: true, at: day(-1) + ' 18:20', teacher: 'ครูนัฎฐกิตติ์ เพชรี', subject: 'คณิตศาสตร์เพิ่มเติม 3' },
           { id: 'a2', title: 'ส่งโครงงานเซ้งปวย ภายในวันพุธ 16:00', body: 'ส่งเป็นไฟล์ PDF กลุ่มละ 1 ไฟล์', link: 'https://aofnattakit.github.io/', pinned: false, at: day(0) + ' 07:45', teacher: 'ครูนัฎฐกิตติ์ เพชรี', subject: 'คณิตศาสตร์เพิ่มเติม 3' },
           { id: 'a3', title: 'งดเรียนฟิสิกส์วันจันทร์ (ประชุมครู)', body: '', link: '', pinned: false, at: day(-3) + ' 15:02', teacher: 'ครูตัวอย่าง วิทยา', subject: '' }
+        ],
+        exams: [
+          { assignment: 'm3', examId: 'M5SEQAP-57-1113', title: 'การหาพจน์ของลำดับเลขคณิต · ม.5/7', status: 'scheduled', openAt: Date.now() - 38 * 864e5, closeAt: Date.now() - 38 * 864e5 + 36e5, retake: false, grade: '5', done: true },
+          { assignment: 'm8', examId: 'M5SERAP-57-1221', title: 'อนุกรมเลขคณิต · ม.5/7', status: 'scheduled', openAt: Date.now() - 10 * 60e3, closeAt: Date.now() + 40 * 60e3, retake: false, grade: '5', done: false },
+          { assignment: 'm9', examId: 'M5SERGP-57-1224', title: 'อนุกรมเรขาคณิต · ม.5/7', status: 'scheduled', openAt: Date.now() + 3 * 864e5, closeAt: Date.now() + 3 * 864e5 + 36e5, retake: false, grade: '5', done: false },
+          { assignment: 'p5', examId: 'P5WORK-57-1215', title: 'งานและพลังงาน · ม.5/7', status: 'scheduled', openAt: Date.now() - 6 * 864e5, closeAt: Date.now() - 6 * 864e5 + 36e5, retake: false, grade: '5', done: false }
         ],
         pages: [
           { slug: 'kruaof', title: 'ห้องเรียน|ครูนัฎฐกิตติ์', teacher: 'ครูนัฎฐกิตติ์ เพชรี', links: [{ name: 'คลิปทบทวนลำดับ', sub: 'SnapLearn', emoji: '🎬', url: 'https://aofnattakit.github.io/', color: 'teal' }] }

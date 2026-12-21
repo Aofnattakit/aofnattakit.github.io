@@ -46,6 +46,16 @@ h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;color:var(--head);mar
 .pill.w{background:rgba(255,255,255,.16);color:#fff}
 .pill.o{background:var(--soft);color:var(--head)}
 
+/* ── ตัวเลขค้าง 2 ช่องในแถบบน ── */
+.hero .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero .stat{display:flex;flex-direction:column;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border-radius:18px;padding:10px 12px}
+.hero .stat .big{font-size:clamp(28px,8vw,36px);margin:2px 0 0}
+.hero .stats + p{margin-top:10px}
+.cd.go,.st.go{background:var(--gold);color:#0f3b2a;text-decoration:none}
+.chips.fl{margin:-2px 0 6px;padding-bottom:6px}
+.chip.sm{min-height:36px;padding:5px 12px;font-size:13.5px}
+html{scroll-padding-top:12px}
+
 /* ── รายการงาน ── */
 .todo{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .todo:first-of-type{border-top:0}

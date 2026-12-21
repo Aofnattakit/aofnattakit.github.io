@@ -1894,7 +1894,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var stopFns = [];
   function cleanup() { stopFns.forEach(function (f) { try { f(); } catch (e) {} }); stopFns = []; }
   function route() { cleanup(); Theme.floatOn(true); document.body.classList.remove('screen-mode'); if (location.hash === '#teacher' || location.hash === '#screen') Grade.set(''); if (location.hash === '#teacher') return Teacher.mount(); if (location.hash === '#screen') return Screen.mount();
-    var m = /^#m(\d+)$/.exec(location.hash); if (m) { ls('pq-grade', +m[1]); return Student.login('', +m[1]); }
+    var m = /^#m(\d+)(?:-x([A-Za-z0-9_-]+))?$/.exec(location.hash); if (m) { ls('pq-grade', +m[1]); if (m[2]) { ss('pq-autostart', m[2]); history.replaceState(null, '', location.pathname + location.search + '#m' + m[1]); } return Student.login('', +m[1]); } /* #m5-x<รหัสรอบ> = มาจากปุ่ม "ไปสอบเลย" ใน Smart Learn */
     if (location.hash === '#grades' || !ls('pq-grade')) return Student.landing();
     return Student.login(); }
   window.addEventListener('hashchange', route);
@@ -1986,14 +1986,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     /* ---------- หน้ารวมของชั้น (แดชบอร์ด) ---------- */
     var ME = null, HUBF = 'all';
-    function meSave(m) { ME = m; ss('pq-me', m ? { sid: m.sid, pin: m.pin } : null); }
+    function meSave(m) { ME = m; ss('pq-me', m ? JSON.stringify({ sid: m.sid, pin: m.pin }) : null); }
     function login(msg, gn) {
       gn = +(gn || ls('pq-grade') || 0);
-      var keep = ss('pq-me') || (DEMO ? null : bj1Me());
+      var keep = (function () { var k = ss('pq-me'); try { k = k ? JSON.parse(k) : null; } catch (e) { k = null; } return k && k.sid ? k : null; })() || (DEMO ? null : bj1Me());
       if (!ME && keep) { return call('login', keep).then(function (r) { if (r.ok) { ME = { sid: keep.sid, pin: keep.pin, d: r }; ls('pq-grade', gradeNum(r.student.room) || gn); return hub(gradeNum(r.student.room) || gn); } if (r.net) { var loc = Offline.find(keep.sid, keep.pin); if (loc) { toast('ไม่มีสัญญาณ ทำข้อสอบต่อจากที่บันทึกไว้ในเครื่อง', true); return exam(keep.sid, keep.pin, { offline: true, local: loc }); } } else meSave(null); hub(gn, msg); }); }
       hub(gn, msg);
     }
-    function home(sid, pin, d, quiet) { cleanup(); ME = { sid: sid, pin: pin, d: d }; ss('pq-me', { sid: sid, pin: pin }); hub(gradeNum(d.student.room) || ls('pq-grade'), '', quiet); }
+    function home(sid, pin, d, quiet) { cleanup(); ME = { sid: sid, pin: pin, d: d }; ss('pq-me', JSON.stringify({ sid: sid, pin: pin })); hub(gradeNum(d.student.room) || ls('pq-grade'), '', quiet); }
 
     function loginSheet(msg, g, then) {
       sheet('<h2>เข้าสู่ระบบ</h2><p class="note">' + (DEMO ? 'ใช้เลขประจำตัวกับ PIN ที่ตั้งไว้ตอนลงทะเบียน' : 'ใช้เลขประจำตัวและ PIN เดียวกับ BJ1 Smart Score / Smart Learn') + '</p><form id="lsf" autocomplete="off">' +
@@ -2010,7 +2010,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           call('login', { sid: sid, pin: pin }).then(function (r2) {
             go.disabled = false;
             if (!r2.ok) { var loc = r2.net && Offline.find(sid, pin); if (loc) { close(); toast('ไม่มีสัญญาณ ทำข้อสอบต่อจากที่บันทึกไว้ในเครื่อง', true); return exam(sid, pin, { offline: true, local: loc }); } q('le').textContent = r2.error; Fx.shake(q('lsf')); return; }
-            close(); ls('pq-sid', sid); ME = { sid: sid, pin: pin, d: r2 }; ss('pq-me', { sid: sid, pin: pin });
+            close(); ls('pq-sid', sid); ME = { sid: sid, pin: pin, d: r2 }; ss('pq-me', JSON.stringify({ sid: sid, pin: pin }));
             var n = gradeNum(r2.student.room);
             if (n) { if (g && g.n !== n) toast('คุณอยู่ ม.' + n + ' พาไปหน้า ม.' + n + ' ให้แล้ว'); ls('pq-grade', n); }
             if (then && (!g || g.n === n)) then(); else hub(n || (g && g.n));
@@ -2131,6 +2131,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function startExam(id) { need(g, function () { var r = ME.d.rounds.filter(function (x) { return x.examId === id; })[0]; if (!r) return toast('รอบนี้ไม่ได้เปิดให้ห้องของคุณ', true); if (r.state !== 'open') return toast('ยังไม่ถึงเวลาสอบ', true); if (!r.canStart && !r.doing) return toast('ทำครบ ' + r.maxAttempts + ' ครั้งแล้ว', true); cleanup(); Theme.floatOn(true); rules(ME.sid, ME.pin, r, ME.d); }); }
       function startPrac(id) { if (!id) return; need(g, function () { cleanup(); Theme.floatOn(true); practice(ME.sid, ME.pin, id, ME.d); }); }
       each('[data-start]', root, function (b) { b.onclick = function () { startExam(b.dataset.start); }; });
+      var auto0 = ss('pq-autostart'); if (auto0 && ME && ME.d) { ss('pq-autostart', null); setTimeout(function () { startExam(auto0); }, 300); }
       each('[data-prac]', root, function (b) { b.onclick = function () { startPrac(b.dataset.prac); }; });
       each('[data-res]', root, function (b) { b.onclick = function () { call('result', { sid: ME.sid, pin: ME.pin, examId: b.dataset.res }).then(function (x) { if (x.ok) { cleanup(); Theme.floatOn(true); result(ME.sid, ME.pin, x); } else toast(x.error, true); }); }; });
       each('[data-share]', root, function (b) { b.onclick = function () { var link = location.href.split('#')[0] + (g ? '#m' + g.n : ''), t = 'ProofQuiz · ' + b.dataset.share; try { if (navigator.share) return navigator.share({ title: t, url: link }).catch(function () {}); } catch (e) {} copyText(link, 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); }; });

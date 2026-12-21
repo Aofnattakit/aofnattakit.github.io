@@ -62,6 +62,7 @@ if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_stude
 </script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
+<script src="../sc/stumis-import.js"></script>
 <style>
 /* Layout: bright school-portal look — deep-blue hero band with wave and pill nav on top, frosted glass panels on a sky gradient, vivid colour tiles for the numbers */
 :root{
@@ -762,7 +763,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
       <button class="tab active" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>หน้าแรก</button>
       <button class="tab" data-view="checkin"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></svg>ตรวจงาน</button>
       <button class="tab" data-view="grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>ตารางคะแนน</button>
-      <button class="tab" data-view="att"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>เช็กชื่อ</button>
+      <button class="tab" data-view="att"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>เข้าเรียน</button>
       <button class="tab" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>นักเรียน</button>
       <button class="tab" data-view="assign"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 015.5 4H19v14H5.5A1.5 1.5 0 004 19.5zM4 19.5A1.5 1.5 0 005.5 21H19v-3M8 8h7M8 11h5"/></svg>ชิ้นงาน</button>
       <button class="tab" data-view="grades"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V10M12 16V5M17 16v-8"/></svg>คะแนนและเกรด</button>
@@ -936,19 +937,27 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 </section>
 
 <!-- ================= ATTENDANCE ================= -->
+<style>section[data-view="att"] [hidden]{display:none!important}</style>
 <section class="view" data-view="att">
   <div class="head">
-    <div><h1>เช็กชื่อ</h1><p>ค่าเริ่มต้นทุกคน "มา" แตะเฉพาะคนที่สาย ขาด หรือลา แล้วกดบันทึก คะแนนจิตพิสัยคิดให้อัตโนมัติ</p></div>
-    <button class="btn" onclick="attSave()">บันทึกการเช็กชื่อ</button>
+    <div><h1>การเข้าเรียน</h1><p>เช็คชื่อใน STUMIS ตามที่โรงเรียนกำหนด แล้วนำไฟล์รายงานมานำเข้าที่นี่ นักเรียนเห็นใน Smart Learn ทันที<span hidden>ค่าเริ่มต้นทุกคน "มา" แตะเฉพาะคนที่สาย ขาด หรือลา แล้วกดบันทึก คะแนนจิตพิสัยคิดให้อัตโนมัติ</span></p></div>
+    <button class="btn" onclick="attSave()" hidden>บันทึกการเช็กชื่อ</button>
+  </div>
+  <div class="panel stack" id="stmPanel">
+    <div class="ptitle"><span class="ico">📥</span><div><h2>นำเข้าจาก STUMIS</h2>
+    <p class="small muted">ใน STUMIS เปิด <b>รายงานการเช็คชื่อ</b> ของแต่ละห้อง › ดาวน์โหลดไฟล์ Excel แล้วเลือกที่นี่ (เลือกหลายห้องพร้อมกันได้) · ระบบจับคู่วิชาจากรหัสวิชา และนักเรียนจากรหัสนักเรียน · นำเข้าซ้ำได้ ข้อมูลของห้องนั้นจะถูกแทนที่ด้วยไฟล์ล่าสุด</p></div></div>
+    <div class="col"><label for="stmFile">ไฟล์รายงานจาก STUMIS (.xls)</label><input id="stmFile" type="file" accept=".xls,.xlsx,.html,.htm" multiple onchange="stmRead(this.files)"></div>
+    <div id="stmPrev"></div>
+    <div class="row"><button class="btn" id="stmGo" onclick="stmImport()" hidden>นำเข้าการเข้าเรียน</button><span class="small muted" id="stmMsg"></span></div>
   </div>
   <div class="panel stack">
     <div class="row">
-      <div class="col" style="flex:1 1 160px"><label for="atDate">วันที่</label><input id="atDate" type="date" onchange="renderAtt()"></div>
+      <div class="col" style="flex:1 1 160px" hidden><label for="atDate">วันที่</label><input id="atDate" type="date" onchange="renderAtt()"></div>
       <div class="col" style="flex:1 1 140px"><label for="atCls">ห้อง</label><select id="atCls" onchange="renderAtt()"></select></div>
-      <div class="col" style="flex:0 1 110px"><label for="atPeriod">คาบ</label><select id="atPeriod" onchange="renderAtt()"></select></div>
+      <div class="col" style="flex:0 1 110px" hidden><label for="atPeriod">คาบ</label><select id="atPeriod" onchange="renderAtt()"></select></div>
     </div>
-    <div class="row"><button class="btn quiet sm" onclick="attAll('p')">ทุกคนมา</button><span class="spacer"></span><span class="small muted" id="atSum"></span></div>
-    <div id="atList"></div>
+    <div class="row" hidden><button class="btn quiet sm" onclick="attAll('p')">ทุกคนมา</button><span class="spacer"></span><span class="small muted" id="atSum"></span></div>
+    <div id="atList" hidden></div>
   </div>
   <div class="panel">
     <div class="panel-h"><div class="ptitle"><span class="ico">📅</span><h2>สรุปการเข้าเรียนของห้อง</h2></div></div>
@@ -1218,7 +1227,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
   </div></main>
   <footer class="foot"><div class="foot-in">
     <div><b>BJ1 Smart <span style="color:#ffb36b">Score</span></b><small>Scan. Score. Succeed. · BJ1 Smart Classroom<br><span class="byline">By KruNattakit · โรงเรียนบรรหารแจ่มใสวิทยา ๑</span></small></div>
-    <div class="foot-col t-only"><span>เมนู</span><button onclick="showView('checkin')">ตรวจงาน</button><button onclick="showView('grid')">ตารางคะแนน</button><button onclick="showView('att')">เช็กชื่อ</button><button onclick="showView('students')">นักเรียน</button><button onclick="showView('assign')">ชิ้นงาน</button></div>
+    <div class="foot-col t-only"><span>เมนู</span><button onclick="showView('checkin')">ตรวจงาน</button><button onclick="showView('grid')">ตารางคะแนน</button><button onclick="showView('att')">เข้าเรียน</button><button onclick="showView('students')">นักเรียน</button><button onclick="showView('assign')">ชิ้นงาน</button></div>
     <div class="foot-col t-only"><span>สรุปผล</span><button onclick="showView('grades')">คะแนนและเกรด</button><button onclick="showView('reports')">รายงาน</button><button onclick="showView('qr')">บัตร QR</button></div>
     <div class="foot-col t-only"><span>ข้อมูล</span><button onclick="showView('settings')">ตั้งค่าและข้อมูล</button></div>
   </div></footer>
@@ -2207,6 +2216,41 @@ function attSave(){
   Object.entries(ATT.marks).forEach(([sid,v])=>{(DB.att[sid]=DB.att[sid]||{})[ATT.key]=v;});
   const sj=subjOf(DB).id;const ex=DB.allSes.find(x=>x.key===ATT.key);if(ex)ex.subj=sj;else DB.allSes.push({key:ATT.key,date,cls,period,subj:sj});
   save();op('saveAttendance',{date,cls,period,subj:sj,marks:ATT.marks});toast(`บันทึกเช็กชื่อ ${cls} ${dueLabel(date)} คาบ ${period} แล้ว`);renderAtt();
+}
+/* ---------- นำเข้าการเข้าเรียนจาก STUMIS (เช็คชื่อที่ STUMIS ที่เดียว · ปุ่มเช็คชื่อใน Smart Score ซ่อนไว้ 21 ธ.ค. 69) ---------- */
+let STM=[];
+async function stmRead(files){
+  const prev=document.getElementById('stmPrev'),go=document.getElementById('stmGo');STM=[];go.hidden=true;prev.innerHTML='<p class="small muted">กำลังอ่านไฟล์…</p>';
+  for(const f of [...files]){
+    let x;try{x=STUMIS.parse(await f.text(),f.name);}catch(e){x={file:f.name,problems:['อ่านไฟล์ไม่ได้'],students:[],rows:[],dates:[]};}
+    const sub=(DB.subjects||[]).find(s=>s.code&&x.code&&s.code.replace(/\s/g,'')===x.code.replace(/\s/g,''));
+    x.subj=sub||null;
+    if(x.code&&!sub)x.problems.push('ไม่พบวิชารหัส '+x.code+' ในรายวิชาของครู');
+    if(sub&&x.cls&&!inSubj(sub,{cls:x.cls,grade:gradeOf(x.cls)}))x.problems.push('ห้อง '+x.cls+' ไม่ได้อยู่ในรายวิชานี้ (ตั้งค่า › รายวิชา)');
+    const roster=new Set(DB.allS.map(s=>String(s.id)));
+    if(x.students.length){await ensureStudents(x.students.map(s=>s.code));}
+    x.missing=x.students.filter(s=>!roster.has(String(s.code))&&!SID[s.code]);
+    STM.push(x);
+  }
+  prev.innerHTML=STM.map(x=>{const ok=x.subj&&x.rows.length&&!x.problems.some(p=>/ไม่พบวิชา|ไม่พบตาราง|ไม่พบชื่อห้อง|ไม่ได้อยู่/.test(p));x.ok=ok;
+    const d=x.dates;return `<div class="pgrow" style="grid-template-columns:1fr"><div><b>${ok?'✅':'⚠️'} ${esc(x.code||'?')} ${esc(x.subj?x.subj.name:x.subject||'')} · ${esc(x.cls||'?')}</b>
+      <div class="small muted">${esc(x.file)} · นักเรียน ${x.students.length} คน · ${d.length} คาบ${d.length?` (${esc(dueLabel(d[0].date))} – ${esc(dueLabel(d[d.length-1].date))})`:''}</div>
+      ${x.missing&&x.missing.length?`<div class="small" style="color:var(--warn)">ไม่พบในรายชื่อ BJ1 ${x.missing.length} คน (ข้าม): ${x.missing.slice(0,8).map(s=>esc(s.code+' '+s.name)).join(', ')}${x.missing.length>8?' …':''}</div>`:''}
+      ${x.problems.length?`<div class="small" style="color:var(--bad)">${x.problems.map(esc).join('<br>')}</div>`:''}</div></div>`;}).join('');
+  go.hidden=!STM.some(x=>x.ok);
+}
+async function stmImport(){
+  const go=document.getElementById('stmGo'),msg=document.getElementById('stmMsg');go.disabled=true;msg.textContent='กำลังนำเข้า…';let done=[],fail=[];
+  for(const x of STM.filter(x=>x.ok)){
+    try{const r=ck(await sbc().rpc('cr_att_import',{p_subject:x.subj.id,p_cls:x.cls,p_rows:x.rows}));done.push(`${x.cls} ${r.n} รายการ`);}
+    catch(e){fail.push(`${x.cls}: ${errMsg(e)}`);}
+  }
+  go.disabled=false;msg.textContent='';
+  if(done.length)toast('นำเข้าการเข้าเรียนแล้ว: '+done.join(' · '));
+  if(fail.length)toast('นำเข้าไม่สำเร็จ: '+fail.join(' · '));
+  document.getElementById('stmPrev').innerHTML=`<p class="small">${done.length?'✅ '+esc(done.join(' · ')):''}${fail.length?'<br><span style="color:var(--bad)">'+esc(fail.join(' · '))+'</span>':''}</p>`;
+  document.getElementById('stmFile').value='';go.hidden=true;STM=[];
+  if(done.length){try{await reloadAll();}catch(e){}}
 }
 function renderAttSummary(cls){
   const kids=DB.students.filter(s=>s.cls===cls).sort((x,y)=>Number(x.no||0)-Number(y.no||0));
