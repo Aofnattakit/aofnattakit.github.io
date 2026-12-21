@@ -1,0 +1,190 @@
+/* BJ1 Smart Learn — แอปนักเรียน */
+:root{--paper:#f6f1e4;--card:#fffdf7;--ink:#1c2a22;--muted:#69756b;--line:#e4dbc6;--head:#0f3b2a;--forest:#0f3b2a;--forest-2:#1d5a40;--gold:#f2b21b;
+  --good:#12a58f;--warn:#e9962a;--bad:#e04b4b;--soft:#efe8d6;--ring:#e7efe9;
+  --pre:#2b86ea;--mid:#f3771d;--post:#8047ba;--final:#e0457b;--att:#12a58f}
+html[data-theme="dark"]{--paper:#0b1611;--card:#14231b;--ink:#e3ebe0;--muted:#94a398;--line:#24372c;--head:#eaf2e6;--soft:#1b2d23;--ring:#22362b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;color:var(--head);margin:0;line-height:1.2}
+.mono{font-variant-numeric:tabular-nums}
+.app{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── หัวแอป ── */
+.top{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+.top .who{flex:1;display:flex;flex-direction:column}
+.top .hi{font:600 13px "IBM Plex Sans Thai";color:var(--muted)}
+.top h1{font-size:clamp(22px,6.4vw,28px)}
+.top h1 span{color:var(--gold)}
+.ib{position:relative;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ib svg{width:20px;height:20px;stroke:var(--head);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ib .bd{position:absolute;top:-4px;right:-5px;min-width:19px;height:19px;border-radius:99px;background:var(--bad);color:#fff;font:600 11px/19px "IBM Plex Sans Thai";text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--paper)}
+.ib.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.stamp{font-size:12.5px;color:var(--muted);margin:-6px 0 12px;display:flex;gap:6px;align-items:center}
+.stamp.off{color:var(--warn)}
+
+/* ── การ์ด ── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.card h2{font-size:18px;display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
+.card h2 small{font:500 13px "IBM Plex Sans Thai";color:var(--muted)}
+.sub{font-size:13px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:14.5px}
+.empty b{display:block;color:var(--ink);font-size:16px}
+
+/* ── หน้าแรก: แถบสรุป ── */
+.hero{border-radius:26px;padding:18px;color:#fff;background:linear-gradient(140deg,#0f3b2a,#1f6b4a);position:relative;overflow:hidden;margin-bottom:14px;isolation:isolate}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(242,178,27,.22);right:-70px;top:-90px;z-index:-1}
+.hero .k{font-size:13.5px;opacity:.85}
+.hero .big{font:700 clamp(30px,9vw,40px)/1.1 Kanit,sans-serif;margin:2px 0 4px}
+.hero .big span{color:var(--gold)}
+.hero p{margin:0;font-size:14.5px;opacity:.92}
+.hero .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 13px;font:600 14px "IBM Plex Sans Thai";border:0;cursor:pointer;text-decoration:none;min-height:40px}
+.pill.g{background:var(--gold);color:#0f3b2a}
+.pill.w{background:rgba(255,255,255,.16);color:#fff}
+.pill.o{background:var(--soft);color:var(--head)}
+
+/* ── รายการงาน ── */
+.todo{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo:first-of-type{border-top:0}
+.todo .t{flex:1}
+.todo b{font-weight:600;display:block;line-height:1.35}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cd{font-size:12.5px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.cd.warn{background:#fdf0d9;color:#a2610a}.cd.bad{background:#fde3e1;color:#b4302a}
+html[data-theme="dark"] .cd.warn{background:#3a2b12;color:#f4c06a}html[data-theme="dark"] .cd.bad{background:#3d1a18;color:#ff9b93}
+
+/* ── รายวิชา (หน้าแรก) ── */
+.subs{display:grid;gap:10px}
+@media (min-width:600px){.subs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sj{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;cursor:pointer;text-align:left;width:100%}
+.sj:hover{border-color:var(--gold)}
+.sj .t{flex:1}
+.sj b{font:600 15.5px/1.3 Kanit,sans-serif;color:var(--head);display:block}
+.mring{width:58px;height:58px;flex:none}
+.mring text{font:700 17px Kanit,sans-serif;fill:var(--head)}
+.gr{font:700 20px Kanit,sans-serif;color:var(--head);text-align:center;line-height:1}
+.gr small{display:block;font:500 11px "IBM Plex Sans Thai";color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--ring);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+
+/* ── หน้าคะแนน ── */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font:600 14px "IBM Plex Sans Thai";cursor:pointer;color:var(--head);min-height:42px}
+.chip.on{background:var(--forest);border-color:var(--forest);color:#fff}
+html[data-theme="dark"] .chip.on{background:#2f4b3c;border-color:#2f4b3c}
+.sumrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{width:132px;height:132px}
+.ring .n{font:700 34px Kanit,sans-serif;fill:var(--head)}
+.ring .s{font:500 12px "IBM Plex Sans Thai";fill:var(--muted)}
+.gbig{display:flex;align-items:baseline;gap:8px}
+.gbig b{font:700 44px/1 Kanit,sans-serif;color:var(--head)}
+.gbig b.zero{color:var(--bad)}
+.goal{margin-top:8px;font-size:14.5px;background:var(--soft);border-radius:14px;padding:8px 12px}
+.goal b{color:var(--head)}
+.part{margin-top:10px}
+.part .h{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.part .h b{font-weight:600}
+.part .h .v{margin-left:auto;font-variant-numeric:tabular-nums}
+.part .h .v b{font:700 16px Kanit,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* กราฟคะแนนรายชิ้น */
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.hb:first-child{border-top:0}
+.hb .name{font-size:14.5px;line-height:1.3}
+.hb .name small{display:block;color:var(--muted);font-size:12px}
+.hb .sc{text-align:right;font:700 17px Kanit,sans-serif;color:var(--head);font-variant-numeric:tabular-nums}
+.hb .sc small{font:500 12px "IBM Plex Sans Thai";color:var(--muted)}
+.hb .sc .pen{display:block;font:500 11.5px "IBM Plex Sans Thai";color:var(--warn)}
+.hb .trk{grid-column:1/-1;height:10px;border-radius:99px;background:var(--ring);overflow:hidden}
+.hb .trk i{display:block;height:100%;border-radius:99px}
+.st{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.st.ok{background:#dff5ee;color:#0b7a68}.st.late{background:#fdf0d9;color:#a2610a}.st.missing{background:#fde3e1;color:#b4302a}.st.excused{background:var(--soft);color:var(--muted)}.st.no{background:var(--soft);color:var(--muted)}
+html[data-theme="dark"] .st.ok{background:#123a31;color:#6fe0c8}html[data-theme="dark"] .st.late{background:#3a2b12;color:#f4c06a}html[data-theme="dark"] .st.missing{background:#3d1a18;color:#ff9b93}
+.grp{font:600 15px Kanit,sans-serif;color:var(--head);display:flex;align-items:center;gap:8px;margin:14px 0 2px}
+.grp .sub{margin-left:auto;font-family:"IBM Plex Sans Thai"}
+.beh{display:flex;gap:14px;align-items:center}
+.beh svg{width:104px;height:104px;flex:none}
+.beh text{font:700 22px Kanit,sans-serif;fill:var(--head)}
+.beh .s{font:500 11px "IBM Plex Sans Thai";fill:var(--muted)}
+.beh ul{list-style:none;margin:0;padding:0;flex:1;font-size:14px}
+.beh li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.beh li b{margin-left:auto}
+.beh li i{width:10px;height:10px;border-radius:3px}
+.attn{display:flex;gap:14px;align-items:center}
+.attn .p{font:700 34px Kanit,sans-serif;color:var(--head)}
+.adots{display:flex;flex-wrap:wrap;gap:4px}
+.adots i{width:14px;height:14px;border-radius:4px}
+.m-p{background:var(--good)}.m-l{background:var(--warn)}.m-a{background:var(--bad)}.m-e{background:#9aa7c7}
+
+/* ── ประกาศ ── */
+.ann{border-top:1px solid var(--line);padding:12px 0}
+.ann:first-child{border-top:0;padding-top:0}
+.ann b{display:block;font:600 16px/1.35 Kanit,sans-serif;color:var(--head)}
+.ann p{margin:4px 0 0;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ann .m{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.new{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:600;padding:1px 7px}
+.pin{background:var(--gold);color:#0f3b2a;border-radius:99px;font-size:11px;font-weight:600;padding:1px 7px}
+.ann a{display:inline-block;margin-top:6px;font-weight:600;color:var(--forest-2)}
+html[data-theme="dark"] .ann a{color:#8fd0a8}
+
+/* ── ลิงก์ ── */
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lk{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;text-decoration:none;color:var(--ink);min-height:62px}
+.lk .e{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:var(--soft);flex:none}
+.lk b{display:block;font-weight:600;font-size:14.5px;line-height:1.25}
+.lk small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk.soon{opacity:.5;pointer-events:none}
+.lk.big{grid-column:1/-1;background:linear-gradient(135deg,#2b3a86,#4f63d2);color:#fff;border:0}
+.lk.big .e{background:rgba(255,255,255,.92)}
+.lk.big small{color:rgba(255,255,255,.85)}
+
+/* ── แถบเมนูล่าง ── */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px "IBM Plex Sans Thai";color:var(--muted);padding:6px 0;cursor:pointer;position:relative;min-height:52px}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--head)}
+.nav button.on svg{stroke:var(--head)}
+.nav button.on::before{content:"";position:absolute;top:-6px;width:28px;height:3px;border-radius:3px;background:var(--gold)}
+.nav .bd{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:99px;background:var(--bad);color:#fff;font:600 11px/18px "IBM Plex Sans Thai";padding:0 5px}
+
+/* ── เข้าสู่ระบบ ── */
+.login{max-width:420px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.logo{display:grid;grid-template-columns:repeat(2,18px);gap:4px;flex:none}
+.logo i{width:18px;height:18px;border-radius:6px}
+.logo i:nth-child(1){background:#1aa596;display:grid;place-items:center}.logo i:nth-child(1)::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.logo i:nth-child(2){background:#5163d4}.logo i:nth-child(3){background:#f2b21b}.logo i:nth-child(4){background:#e45b82}
+.brand h1{font-size:26px}.brand h1 span{color:var(--gold)}
+.brand .sub{margin-top:2px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:600;font-size:14.5px;margin-bottom:5px}
+.fld input{width:100%;font:600 20px "IBM Plex Sans Thai";letter-spacing:.06em;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.fld input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.btn{width:100%;border:0;border-radius:14px;background:var(--forest);color:#fff;font:600 17px "IBM Plex Sans Thai";padding:13px;cursor:pointer;min-height:50px}
+html[data-theme="dark"] .btn{background:#2f6b4c}
+.btn:disabled{opacity:.6}
+.err{color:var(--bad);font-size:14px;min-height:21px;margin:6px 0 0}
+.note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.6}
+.sec{font:600 16px Kanit,sans-serif;color:var(--head);margin:22px 0 10px}
+
+/* ── QR ── */
+.qr{position:fixed;inset:0;z-index:50;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.qr h2{color:#0f3b2a;font-size:24px}
+.qr #qrBox{background:#fff;padding:14px;border-radius:18px;box-shadow:0 10px 30px -14px rgba(0,0,0,.35)}
+.qr #qrBox img,.qr #qrBox canvas{width:min(76vw,340px)!important;height:auto!important;display:block}
+.qr .id{font:700 26px Kanit,sans-serif;letter-spacing:.12em}
+.qr .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:46px;height:46px;border-radius:50%;border:0;background:#eee;font-size:20px;cursor:pointer}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--head);color:var(--paper);padding:10px 16px;border-radius:14px;font-size:14px;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast[hidden]{display:none}
+.demo{background:#fff4d6;color:#7a5200;border-radius:12px;padding:7px 12px;font-size:13px;margin-bottom:12px}
+html[data-theme="dark"] .demo{background:#3a2b12;color:#f4c06a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

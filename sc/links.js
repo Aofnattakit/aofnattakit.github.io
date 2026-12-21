@@ -1,5 +1,5 @@
 /* KruAof SmartApps — ลิงก์ทุกระบบ แก้ที่ไฟล์นี้ที่เดียว หน้า /kru (ครู) และ /go (นักเรียน) จะเปลี่ยนตาม
-   student = ปุ่มในหน้านักเรียน · teach = การเรียนการสอน · support = สนับสนุนงานโรงเรียน · occasional = ต่อท้ายแถวสนับสนุน
+   student = ปุ่มในหน้านักเรียน (BJ1 Smart Learn /go/ · คะแนน/งานค้างอยู่ในแอปแล้ว ไม่ต้องมีปุ่ม Smart Score) · teach = การเรียนการสอน · support = สนับสนุนงานโรงเรียน · occasional = ต่อท้ายแถวสนับสนุน
    เรียงจากใช้บ่อยไปน้อย (ปุ่มท้ายแถวต้องปัดถึงจะเห็น)
    เพิ่มระบบใหม่: คัดลอกบรรทัด { ... }, มา 1 บรรทัด แล้วแก้ชื่อ/ลิงก์
    soon:true = ยังไม่เปิดใช้ (ปุ่มเป็นสีจาง)
@@ -8,7 +8,6 @@
 window.LINKS = {
   studentUrl: "https://aofnattakit.github.io/go/",
   student: [
-    { color: "teal", emoji: "📷", name: "Smart Score", sub: "ดูคะแนน · งานค้าง (ใช้ PIN)", url: "https://aofnattakit.github.io/smartscore/?mode=student" },
     { color: "indigo", emoji: "📝", name: "ProofQuiz", sub: "สอบหลังเรียน", url: "https://aofnattakit.github.io/exam/" },
     { color: "plum", emoji: "🤖", name: "MathMentor AI", sub: "ผู้ช่วยเรียน AI", url: "", soon: true }
   ],

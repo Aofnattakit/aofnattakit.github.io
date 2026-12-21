@@ -57,6 +57,8 @@ table.rnum tr.chg td{background:color-mix(in srgb,#f2b21b 16%,transparent)}table
 /* ===== ตั้งค่าการเชื่อมต่อ: วางลิงก์ /exec จากชีต (เมนู Smart Score > 2) ลิงก์และ QR) ระหว่างเครื่องหมาย ' ' ===== */
 const API_URL_DEFAULT='';
 const APP_MODE=new URLSearchParams(location.search).get('mode')==='student'?'student':'teacher';
+/* หน้านักเรียนย้ายไป BJ1 Smart Learn (/go/) ตั้งแต่ 21 ธ.ค. 69 · ส่งการเข้าระบบเดิมของนักเรียนต่อไปให้ ไม่ต้องกรอกใหม่ */
+if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_student_v1')||'null');if(s&&s.id&&s.pin&&!localStorage.getItem('bj1learn.me'))localStorage.setItem('bj1learn.me',JSON.stringify({code:String(s.id),pin:String(s.pin)}));}catch(e){}location.replace('../go/');}
 </script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
@@ -1146,6 +1148,23 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
       </div>
       <div class="row"><button class="btn" onclick="pgSave()">บันทึกทางลัด</button><span class="small muted" id="pgMsg"></span></div>
     </details>
+  </div>
+  <div class="panel stack" id="anPanel">
+    <div class="ptitle"><span class="ico">📣</span><div><h2>ประกาศถึงนักเรียน</h2>
+    <p class="small muted">ขึ้นในแอป BJ1 Smart Learn ของนักเรียน พร้อมกระดิ่งแจ้งเตือน · นักเรียนเห็นเฉพาะประกาศของวิชาและห้องตัวเอง</p></div></div>
+    <div class="row">
+      <div class="col grow"><label for="anSubj">วิชา</label><select id="anSubj" onchange="anScopes()"></select></div>
+      <div class="col grow"><label for="anScope">ส่งถึง</label><select id="anScope"></select></div>
+    </div>
+    <div class="col"><label for="anTitle">หัวข้อ</label><input id="anTitle" maxlength="120" placeholder="เช่น สอบ ProofQuiz บทอนุกรม วันศุกร์นี้ คาบ 3"></div>
+    <div class="col"><label for="anBody">รายละเอียด (ไม่ใส่ก็ได้)</label><textarea id="anBody" maxlength="2000" rows="3"></textarea></div>
+    <div class="row">
+      <div class="col grow"><label for="anLink">ลิงก์ (ไม่ใส่ก็ได้)</label><input id="anLink" type="url" inputmode="url" placeholder="https://…"></div>
+      <div class="col"><label for="anExp">แสดงถึงวันที่ (ไม่ใส่ = ตลอด)</label><input id="anExp" type="date"></div>
+    </div>
+    <div class="row"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="anPin"> ปักหมุดไว้บนสุด</label>
+      <button class="btn" onclick="anPost()">📣 ประกาศ</button><span class="small muted" id="anMsg"></span></div>
+    <div id="anList" class="stack"></div>
   </div>
   <div class="panel stack" id="adminPanel" hidden>
     <div class="ptitle"><span class="ico">👥</span><div><h2>ครูในหมวด (แอดมิน)</h2>
@@ -3038,6 +3057,7 @@ function renderAccount(){
   const em=document.getElementById('acEmail');if(em)em.textContent=(ME&&ME.email)||'';
   const ap=document.getElementById('adminPanel');if(ap){ap.hidden=!isAdmin();if(isAdmin())renderTeachers();}
   if(!PG)pgLoad();
+  anInit();
 }
 async function saveAccount(){
   const name=document.getElementById('acName').value.trim(),school=document.getElementById('acSchool').value.trim();
@@ -3250,6 +3270,49 @@ async function meQR(){
 function meQRClose(fromPop){const d=document.getElementById('meQr');if(!d)return;d.remove();try{meWake&&meWake.release();}catch(e){}meWake=null;if(!fromPop&&history.state&&history.state.meqr)history.back();}
 addEventListener('popstate',()=>meQRClose(true));
 addEventListener('keydown',e=>{if(e.key==='Escape')meQRClose();});
+
+/* ---------- ประกาศถึงนักเรียน (ตาราง cr_announcements · แสดงใน BJ1 Smart Learn) ---------- */
+let AN=null;
+function anSubjects(){return (DB.subjects||[]).filter(x=>x&&x.id&&!/^S\d+$/.test(x.id));}
+function anInit(){
+  const sel=document.getElementById('anSubj');if(!sel)return;
+  const cur=sel.value;sel.innerHTML='<option value="">ทุกวิชาของฉัน</option>'+anSubjects().map(x=>`<option value="${esc(x.id)}">${esc(subjLabel(x))}</option>`).join('');
+  if(cur)sel.value=cur;anScopes();if(!AN)anLoad();
+}
+function anScopes(){
+  const sel=document.getElementById('anScope'),sid=document.getElementById('anSubj').value;if(!sel)return;
+  const subs=sid?anSubjects().filter(x=>x.id===sid):anSubjects();const cls=[...new Set(subs.flatMap(x=>x.classes||[]))].sort(thCompare);
+  const grades=[...new Set(cls.map(gradeOf))].filter(g=>g&&!cls.includes(g));
+  sel.innerHTML='<option value="all">ทุกห้องที่เรียนวิชานี้</option>'+grades.map(g=>`<option value="${esc(g)}">ทั้งชั้น ${esc(g)}</option>`).join('')+cls.map(c=>`<option value="${esc(c)}">${/\//.test(c)?'ห้อง ':'ทั้งชั้น '}${esc(c)}</option>`).join('');
+}
+async function anLoad(){
+  if(window.__SB_TEST&&window.__SB_TEST.noPage)return;
+  try{const r=await sbc().from('cr_announcements').select('*').order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;AN=r.data||[];anRender();}
+  catch(e){const l=document.getElementById('anList');if(l)l.innerHTML='<p class="small muted">โหลดประกาศไม่ได้: '+esc(errMsg(e))+'</p>';}
+}
+function anRender(){
+  const box=document.getElementById('anList');if(!box||!AN)return;const subs={};anSubjects().forEach(x=>subs[x.id]=subjLabel(x));
+  const today=new Date().toISOString().slice(0,10);
+  box.innerHTML=AN.length?'<p class="small muted" style="margin:0">ประกาศของฉัน '+AN.length+' รายการ</p>'+AN.map(a=>{const exp=a.expires_at&&a.expires_at.slice(0,10)<today;
+    return `<div class="pgrow" style="grid-template-columns:1fr auto${exp?';opacity:.55':''}"><div><b>${a.pinned?'📌 ':''}${esc(a.title)}</b>${a.body?`<div class="small" style="white-space:pre-wrap">${esc(a.body)}</div>`:''}
+      <div class="small muted">${esc(a.subject_id?(subs[a.subject_id]||'วิชาที่เก็บถาวร'):'ทุกวิชา')} · ${a.scope==='all'?'ทุกห้อง':esc(a.scope)} · ${esc(new Date(a.created_at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}))}${a.expires_at?' · ถึง '+esc(a.expires_at.slice(0,10)):''}${exp?' (หมดอายุแล้ว)':''}</div></div>
+      <div class="b" style="display:flex;gap:4px;align-items:start"><button class="btn quiet sm" onclick="anPinT('${a.id}',${!a.pinned})">${a.pinned?'เลิกปักหมุด':'ปักหมุด'}</button><button class="btn quiet sm" onclick="anDel('${a.id}',this)">ลบ</button></div></div>`;}).join('')
+    :'<p class="small muted">ยังไม่มีประกาศ</p>';
+}
+async function anPost(){
+  const v=id=>document.getElementById(id).value.trim(),msg=document.getElementById('anMsg');
+  const title=v('anTitle');if(!title){toast('ใส่หัวข้อประกาศก่อน');return;}
+  let link=v('anLink');if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  if(link&&!/^https?:\/\/[^\s<>"]+$/i.test(link)){toast('ลิงก์ไม่ถูกต้อง');return;}
+  const exp=v('anExp');msg.textContent='กำลังประกาศ…';
+  try{const r=await sbc().from('cr_announcements').insert({title,body:document.getElementById('anBody').value.trim(),link,subject_id:v('anSubj')||null,scope:v('anScope')||'all',pinned:document.getElementById('anPin').checked,expires_at:exp?exp+'T23:59:59+07:00':null});
+    if(r.error)throw r.error;['anTitle','anBody','anLink','anExp'].forEach(id=>document.getElementById(id).value='');document.getElementById('anPin').checked=false;
+    msg.textContent='';toast('ประกาศแล้ว นักเรียนเห็นใน Smart Learn');anLoad();}
+  catch(e){msg.textContent='';toast('ประกาศไม่สำเร็จ: '+errMsg(e));}
+}
+async function anPinT(id,on){try{const r=await sbc().from('cr_announcements').update({pinned:on}).eq('id',id);if(r.error)throw r.error;anLoad();}catch(e){toast('ไม่สำเร็จ: '+errMsg(e));}}
+async function anDel(id,b){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='ลบ';}},3000);return;}
+  try{const r=await sbc().from('cr_announcements').delete().eq('id',id);if(r.error)throw r.error;toast('ลบประกาศแล้ว');anLoad();}catch(e){toast('ลบไม่สำเร็จ: '+errMsg(e));}}
 
 /* ---------- ทางลัดของฉัน: หน้าสำหรับนักเรียน /go/?t=slug ---------- */
 let PG=null;

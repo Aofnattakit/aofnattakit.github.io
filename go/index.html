@@ -3,59 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ห้องเรียนครูนัฎฐกิตติ์ · นักเรียน</title>
+<title>BJ1 Smart Learn</title>
+<meta name="description" content="แอปนักเรียน BJ1 Smart Learn: คะแนน งานค้าง การเข้าเรียน และประกาศจากครู ในแอปเดียว">
 <meta name="theme-color" content="#0f3b2a">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smart Learn">
 <script>try{var t=localStorage.getItem("kruaof.theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../sc/sc.css?v=1797310442">
-<style>.wrap{max-width:560px}.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.subs span{font-size:12.5px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--head);font-weight:600}.msg{text-align:center;color:var(--muted);padding:30px 10px;line-height:1.7}@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
+<link rel="stylesheet" href="learn.css?v=1797821672">
 </head>
 <body>
 <script src="../sc/intro.js?v=1797735362"></script>
-<script>(function(){var t=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,""),a="ห้องเรียน",b="ครูนัฎฐกิตติ์";
-if(t){b="";try{var c=JSON.parse(localStorage.getItem("kruaof.page."+t)||"null");if(c){var tt=String(c.title||"").split("|");a=tt[0].trim()||"ห้องเรียน";b=tt.slice(1).join(" ").trim()||(c.name||"").trim();}}catch(e){}}
-SCIntro({a:a,b:b,sub:"สำหรับนักเรียน",key:"go"+(t?"."+t:"")})})()</script>
-<div class="wrap">
-  <header>
-    <div class="eyebrow" id="today">สำหรับนักเรียน</div>
-    <h1 id="h1">ห้องเรียน<br><span>ครูนัฎฐกิตติ์</span></h1>
-    <div class="subs" id="subs"></div>
-  </header>
-  <div class="grid" id="student"></div>
-  <footer>กด "เพิ่มไปยังหน้าจอหลัก" เพื่อเก็บหน้านี้ไว้บนมือถือ</footer>
-</div>
-<script src="../sc/links.js?v=1797339469"></script>
-<script src="../sc/sc.js?v=1797339469"></script>
-<script>
-const d=SC.today();if(d)document.getElementById("today").textContent=d;
-/* ?t=ชื่อลิงก์ = หน้าทางลัดของครูแต่ละท่าน (แก้ได้ใน BJ1 Smart Score › ตั้งค่า › ทางลัดของฉัน) */
-const T=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"");
-const SS={color:"teal",emoji:"📷",name:"Smart Score",sub:"ดูคะแนน · งานค้าง (ใช้ PIN)",url:"https://aofnattakit.github.io/smartscore/?mode=student"};
-function show(p){
-  const e=SC.esc,tt=String(p.title||"").split("|"),top=tt[0].trim()||"ห้องเรียน",name=(tt.slice(1).join(" ").trim())||(p.name||"").trim()||"ครู";
-  document.getElementById("h1").innerHTML=e(top)+"<br><span>"+e(name)+"</span>";
-  document.title=top+" "+name+" · นักเรียน";
-  const subs=(p.subjects||[]).map(x=>"<span>"+e(x.name)+((x.classes||[]).length?" · "+e(x.classes.join(" ")):"")+"</span>").join("");
-  document.getElementById("subs").innerHTML=subs;
-  let L=(p.links||[]).slice();
-  if(T==="kruaof"&&!L.length)L=(window.LINKS&&LINKS.student)||[];else L.unshift(SS);
-  SC.fill("student",L);
-}
-if(!T)SC.fill("student",window.LINKS&&LINKS.student);
-else{
-  const K="kruaof.page."+T;let c=null;try{c=JSON.parse(localStorage.getItem(K)||"null");}catch(e){}
-  if(c)show(c);else{document.getElementById("h1").innerHTML="ห้องเรียน<br><span>…</span>";document.getElementById("student").innerHTML='<div class="msg">กำลังโหลด…</div>';}
-  fetch("https://owwrfnqrvjxpaidphwcp.supabase.co/rest/v1/rpc/cr_public_page",{method:"POST",
-    headers:{"apikey":"sb_publishable_H0qDyh4MvQf264xqQj6Mvw_szNdH2vv","Content-Type":"application/json"},body:JSON.stringify({p_slug:T})})
-  .then(r=>r.json()).then(p=>{
-    if(p&&p.error){try{localStorage.removeItem(K);}catch(e){}document.getElementById("h1").innerHTML="ไม่พบ<br><span>หน้านี้</span>";
-      document.getElementById("subs").innerHTML="";document.getElementById("student").innerHTML='<div class="msg">ลิงก์อาจพิมพ์ผิด ลองขอลิงก์ใหม่จากครูนะ</div>';return;}
-    try{localStorage.setItem(K,JSON.stringify(p));}catch(e){}show(p);})
-  .catch(()=>{if(!c)document.getElementById("student").innerHTML='<div class="msg">เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้งนะ</div>';});
-}
-</script>
+<script>(function(){var t=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,""),a="BJ1 Smart",b="Learn",sub="คะแนน · งานค้าง · ประกาศ",me=null;
+try{me=JSON.parse(localStorage.getItem("bj1learn.me")||"null");}catch(e){}
+if(t&&!me){a="ห้องเรียน";b="";try{var c=JSON.parse(localStorage.getItem("kruaof.page."+t)||"null");if(c){var tt=String(c.title||"").split("|");a=tt[0].trim()||"ห้องเรียน";b=tt.slice(1).join(" ").trim()||(c.name||"").trim();}}catch(e){}sub="สำหรับนักเรียน";}
+SCIntro({a:a,b:b,sub:sub,key:"go"+(t?"."+t:"")})})()</script>
+<main class="app" id="app"><div class="card empty"><b>กำลังเปิดแอป…</b></div></main>
+<nav class="nav" id="nav" hidden aria-label="เมนูหลัก"></nav>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="../sc/links.js?v=1797821672"></script>
+<script src="../sc/grade-core.js?v=1797821672"></script>
+<script src="../smartscore/lib/qrcode.min.js"></script>
+<script src="learn.js?v=1797821672"></script>
 </body>
 </html>
