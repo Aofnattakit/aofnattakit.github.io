@@ -670,7 +670,7 @@ html{overflow-x:clip}
 
 <script>
 /* ===== ตั้งค่า: วาง URL ของ Web App (Apps Script) ตรงนี้ ถ้าเว้นว่าง = โหมดทดลองในเครื่อง ===== */
-var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbz9A0VupqwRBuWRaFwzK7fR2L-LD80gsNAoiQxFUJI6c16TdwCnljHxkj5nr0Labq181g/exec' };
+var CONFIG = { API_URL: 'https://owwrfnqrvjxpaidphwcp.supabase.co/functions/v1/proofquiz' }; /* BJ1: ฐานข้อมูลกลาง (Supabase Edge Function) · Apps Script เดิมเลิกใช้ 21 ธ.ค. 69 */
 </script>
 <script>
 /* ===== QGen: ตัวสร้างโจทย์ของ ProofQuiz =====
@@ -1870,6 +1870,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return api;
   })();
 
+  /* ===================== BJ1 ===================== */
+  /* ครูที่เข้า BJ1 Smart Score ด้วย Google ในเบราว์เซอร์นี้ ใช้บัญชีนั้นเข้าห้องคุมสอบได้เลย (ไม่ต้องพิมพ์รหัสครู) */
+  function bj1Jwt() { try { var t = JSON.parse(localStorage.getItem('ssv4_auth') || localStorage.getItem('sb-owwrfnqrvjxpaidphwcp-auth-token') || 'null'); return t && t.access_token && (!t.expires_at || t.expires_at * 1000 > Date.now() + 30000) ? t.access_token : ''; } catch (e) { return ''; } }
+  /* นักเรียนที่เข้า BJ1 Smart Learn ไว้แล้ว เข้าสอบได้เลยด้วยเลขประจำตัว + PIN ชุดเดียวกัน */
+  function bj1Me() { try { var m = JSON.parse(localStorage.getItem('bj1learn.me') || 'null'); return m && m.code && m.pin ? { sid: String(m.code), pin: String(m.pin) } : null; } catch (e) { return null; } }
+  var TYPE_TH = { pre: 'เก็บก่อนกลางภาค', mid: 'สอบกลางภาค', post: 'เก็บหลังกลางภาค', final: 'สอบปลายภาค' };
+
   /* ===================== API ===================== */
   function call(action, payload) {
     if (DEMO) {
@@ -1877,6 +1884,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (action === 'teacher') DemoStore.tick();
       return new Promise(function (res) { setTimeout(function () { try { res(Core.handle(action, payload, DemoStore)); } catch (e) { res({ ok: false, error: String(e.message || e) }); } }, 110); });
     }
+    if (/^#(teacher|screen)$/.test(location.hash) || /^(bj1|importLegacy)/.test(action)) { var tk = bj1Jwt(); if (tk) payload = Object.assign({}, payload, { jwt: tk }); }
     return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: payload }) })
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง', net: true }; });
@@ -1981,15 +1989,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function meSave(m) { ME = m; ss('pq-me', m ? { sid: m.sid, pin: m.pin } : null); }
     function login(msg, gn) {
       gn = +(gn || ls('pq-grade') || 0);
-      var keep = ss('pq-me');
+      var keep = ss('pq-me') || (DEMO ? null : bj1Me());
       if (!ME && keep) { return call('login', keep).then(function (r) { if (r.ok) { ME = { sid: keep.sid, pin: keep.pin, d: r }; ls('pq-grade', gradeNum(r.student.room) || gn); return hub(gradeNum(r.student.room) || gn); } if (r.net) { var loc = Offline.find(keep.sid, keep.pin); if (loc) { toast('ไม่มีสัญญาณ ทำข้อสอบต่อจากที่บันทึกไว้ในเครื่อง', true); return exam(keep.sid, keep.pin, { offline: true, local: loc }); } } else meSave(null); hub(gn, msg); }); }
       hub(gn, msg);
     }
     function home(sid, pin, d, quiet) { cleanup(); ME = { sid: sid, pin: pin, d: d }; ss('pq-me', { sid: sid, pin: pin }); hub(gradeNum(d.student.room) || ls('pq-grade'), '', quiet); }
 
     function loginSheet(msg, g, then) {
-      sheet('<h2>เข้าสู่ระบบ</h2><p class="note">ใช้เลขประจำตัวกับ PIN ที่ตั้งไว้ตอนลงทะเบียน</p><form id="lsf" autocomplete="off">' +
-        '<div class="field"><label for="sid">เลขประจำตัวนักเรียน</label><input id="sid" inputmode="numeric" required value="' + h(ls('pq-sid') || '') + '"></div>' +
+      sheet('<h2>เข้าสู่ระบบ</h2><p class="note">' + (DEMO ? 'ใช้เลขประจำตัวกับ PIN ที่ตั้งไว้ตอนลงทะเบียน' : 'ใช้เลขประจำตัวและ PIN เดียวกับ BJ1 Smart Score / Smart Learn') + '</p><form id="lsf" autocomplete="off">' +
+        '<div class="field"><label for="sid">เลขประจำตัวนักเรียน</label><input id="sid" inputmode="numeric" required value="' + h(ls('pq-sid') || (bj1Me() || {}).sid || '') + '"></div>' +
         '<div class="field"><label for="pin">PIN 4 หลัก</label><input id="pin" inputmode="numeric" type="password" maxlength="4" required></div>' +
         '<p class="err" id="le">' + h(msg || '') + '</p><button class="btn big" id="lgo">เข้าสู่ระบบ ' + ICON.arrow + '</button>' +
         (CFG.canRegister ? '<button type="button" class="btn ghost" id="lreg">เข้าครั้งแรก? ลงทะเบียน</button>' : '') +
@@ -2474,6 +2482,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var pass = ss('pq-tp'), data = null, tab = ss('pq-tab') || 'live', filter = 'all', follow = ss('pq-follow') !== '0', examId = ss('pq-round') || '', anaScope = 'round', bookRoom = '';
     function mount() {
       Theme.floatOn(false);
+      if (!pass && !DEMO && bj1Jwt()) pass = '·google';
       if (!pass) return loginView();
       $app.innerHTML = '<div class="wide" id="T"><p class="note" style="padding-top:30px">กำลังโหลด…</p></div>';
       load(true);
@@ -2490,10 +2499,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         e.preventDefault(); pass = $('tp').value;
         call('teacher', { pass: pass }).then(function (r) { if (!r.ok) { pass = null; return loginView(r.error); } ss('pq-tp', pass); mount(); });
       };
+      if (!DEMO) $('f').insertAdjacentHTML('afterend', '<p class="note" style="text-align:center">หรือเข้า <a href="../smartscore/" target="_blank" rel="noopener">BJ1 Smart Score</a> ด้วย Google ในเบราว์เซอร์นี้ แล้วกลับมารีเฟรชหน้านี้ ไม่ต้องใช้รหัสครู</p>');
     }
     function load(first) {
       return call('teacher', { pass: pass, examId: follow ? '' : examId }).then(function (r) {
-        if (!r.ok) { if (/รหัส/.test(r.error)) { pass = null; ss('pq-tp', null); return loginView(r.error); } return; }
+        if (!r.ok) { if (/รหัส/.test(r.error)) { var g0 = pass === '·google'; pass = null; ss('pq-tp', null); return loginView(g0 ? 'บัญชี Google นี้ยังไม่ได้เป็นครูใน BJ1 หรือหมดเวลา ใส่รหัสครูแทน' : r.error); } return; }
         var prevSel = data && data.round && data.round.examId;
         data = r; if (r.round) { examId = r.round.examId; ss('pq-round', examId); }
         var live = ['live', 'rank'].indexOf(tab) >= 0;
@@ -2562,6 +2572,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function maxOptions(sel) { return [1, 2, 3, 5, 0].map(function (n) { return '<option value="' + n + '"' + (+sel === n ? ' selected' : '') + '>' + (n ? n + ' ครั้ง' : 'ไม่จำกัด') + '</option>'; }).join(''); }
     function periodOptions() { return '<option value="">กำหนดเวลาเอง</option>' + data.settings.periodList.map(function (p, i) { return '<option value="' + i + '">' + h(p.name) + ' ' + p.start + '–' + p.end + '</option>'; }).join(''); }
     function roomOptions(sel) { var rooms = data.settings.roomList; return (rooms.length ? '' : '<option value="">ยังไม่ได้ตั้งห้อง</option>') + rooms.map(function (x) { return '<option value="' + h(x) + '"' + (x === sel ? ' selected' : '') + '>ม.' + h(x) + '</option>'; }).join(''); }
+    /* ---------- ลงคะแนนใน BJ1 Smart Score ---------- */
+    var BJ1T = null;
+    function bj1Field(px) { return DEMO ? '' : '<div class="field bj1f"><label for="' + px + '-bj1">ลงคะแนนใน BJ1 Smart Score</label><select id="' + px + '-bj1"><option value="">กำลังโหลดรายวิชา…</option></select>' +
+      '<div class="setg" id="' + px + '-bj1n" hidden><div class="field"><label for="' + px + '-bj1t">ชื่อชิ้นงาน</label><input id="' + px + '-bj1t"></div><div class="field"><label for="' + px + '-bj1y">ประเภทคะแนน</label><select id="' + px + '-bj1y">' +
+      Object.keys(TYPE_TH).map(function (k) { return '<option value="' + k + '">' + TYPE_TH[k] + '</option>'; }).join('') + '</select></div></div>' +
+      '<p class="note">คะแนนครั้งที่ดีที่สุด (เต็ม ' + data.settings.fullScore + ') เข้าสมุดคะแนนและแอป Smart Learn ของนักเรียนทันทีที่ส่ง</p></div>'; }
+    function bj1Mount(el, px, examId, setFn) {
+      if (DEMO) return;
+      var sel = el.querySelector('#' + px + '-bj1'), nbox = el.querySelector('#' + px + '-bj1n'), cur = examId && data.bj1 && data.bj1[examId];
+      function sync() { var n = /^n:/.test(sel.value); nbox.hidden = !n; if (n && !el.querySelector('#' + px + '-bj1t').value) el.querySelector('#' + px + '-bj1t').value = 'ProofQuiz ' + (setFn().title || ''); }
+      (BJ1T ? Promise.resolve(BJ1T) : call('bj1Targets', { pass: pass })).then(function (t) {
+        if (!t.ok) { sel.innerHTML = '<option value="">ไม่ลงคะแนน (โหลดรายวิชาไม่ได้)</option>'; return; }
+        BJ1T = t; var st = setFn(), pick = '';
+        sel.innerHTML = '<option value="">ไม่ลงคะแนนใน Smart Score</option>' + t.subjects.map(function (sj) {
+          return '<optgroup label="' + h((sj.code ? sj.code + ' ' : '') + sj.name) + '"><option value="n:' + h(sj.id) + '">+ สร้างชิ้นงานใหม่ใน ' + h((sj.code ? sj.code + ' ' : '') + sj.name) + '</option>' +
+            sj.assignments.map(function (a) { return '<option value="a:' + h(a.id) + '">' + h(a.title) + ' · ' + h(TYPE_TH[a.type] || a.type) + ' · เต็ม ' + h(a.max) + '</option>'; }).join('') + '</optgroup>';
+        }).join('');
+        if (cur) pick = 'a:' + cur.assignment;
+        else if (!examId) { var sj = t.subjects.filter(function (x) { return (x.classes || []).some(function (c) { return st.grade && c.indexOf(st.grade) === 0; }); })[0]; if (sj) pick = 'n:' + sj.id; }
+        sel.value = pick; sel.dataset.orig = cur ? 'a:' + cur.assignment : ''; sync();
+      });
+      sel.onchange = sync;
+    }
+    function bj1Save(el, px, examIds, examId) {
+      if (DEMO) return Promise.resolve('');
+      var sel = el.querySelector('#' + px + '-bj1'); if (!sel || sel.value === (sel.dataset.orig || '') || (!examId && !sel.value)) return Promise.resolve('');
+      var v = sel.value, p = { pass: pass, examIds: examIds };
+      if (/^n:/.test(v)) p.newAssignment = { subjectId: v.slice(2), title: el.querySelector('#' + px + '-bj1t').value.trim() || 'ProofQuiz', type: el.querySelector('#' + px + '-bj1y').value, max: data.settings.fullScore };
+      else p.assignmentId = v ? v.slice(2) : null;
+      return call('bj1Link', p).then(function (r) { BJ1T = null; if (!r.ok) { toast('ลงคะแนนใน Smart Score ไม่สำเร็จ: ' + r.error, true); return ''; } return v ? 'ผูกกับ Smart Score แล้ว' : 'เลิกผูก Smart Score แล้ว'; });
+    }
     function builder() {
       var today = dateIn(data.serverNow), rooms = data.settings.roomList;
       sheet('<h2>สร้างตารางสอบ</h2><p class="note">เลือกชุดข้อสอบ แล้วใส่ห้องกับเวลาสอบของแต่ละห้อง ระบบเปิดและปิดแต่ละห้องให้เองตามเวลา</p>' +
@@ -2570,7 +2611,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="setg"><div class="field"><label for="b-count">จำนวนข้อ</label><input id="b-count" type="number" min="3" max="40" value="10"></div>' +
         '<div class="field"><label for="b-dur">เวลาทำต่อคน (นาที)</label><input id="b-dur" type="number" min="0" max="180" value="20"><span class="note">0 = ถึงเวลาปิด</span></div>' +
         '<div class="field"><label for="b-max">ทำได้</label><select id="b-max">' + maxOptions(1) + '</select></div></div>' +
-        '<label class="toggle"><input type="checkbox" id="b-code" checked> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์ (กันสอบนอกห้อง)</label>' +
+        '<label class="toggle"><input type="checkbox" id="b-code" checked> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์ (กันสอบนอกห้อง)</label>' + bj1Field('b') +
         '<div class="flabel">ห้องและเวลาสอบ</div><div id="b-rows" class="brows"></div><button type="button" class="btn small soft" id="b-add">+ เพิ่มห้อง</button>' +
         '<p class="err" id="b-e"></p><div class="row"><button class="btn soft" id="b-x">ยกเลิก</button><button class="btn" id="b-ok">บันทึกตารางสอบ</button></div>', function (el, close) {
         var box = el.querySelector('#b-rows');
@@ -2589,6 +2630,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           d.querySelector('.icon-x').onclick = function () { d.remove(); };
         }
         addRow();
+        bj1Mount(el, 'b', null, function () { return setOf(el.querySelector('#b-set').value); });
         el.querySelector('#b-add').onclick = function () { addRow(box.lastElementChild); };
         el.querySelector('#b-x').onclick = close;
         el.querySelector('#b-ok').onclick = function () {
@@ -2601,7 +2643,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (bad) return; if (!out.length) { E.textContent = 'เพิ่มอย่างน้อย 1 ห้อง'; return; }
           call('saveRounds', { pass: pass, rounds: out }).then(function (r) {
             if (!r.ok) { E.textContent = r.error; return; }
-            close(); toast('สร้างตารางสอบ ' + r.rounds.length + ' ห้องแล้ว'); follow = true; ss('pq-follow', '1'); setTab('sched'); load(true);
+            bj1Save(el, 'b', r.rounds.map(function (x) { return x.examId; }), null).then(function (lk) {
+              close(); toast('สร้างตารางสอบ ' + r.rounds.length + ' ห้องแล้ว' + (lk ? ' · ' + lk : '')); follow = true; ss('pq-follow', '1'); setTab('sched'); load(true);
+            });
           });
         };
       }, true);
@@ -2615,12 +2659,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="field"><span class="flabel">การเปิดสอบ</span><div class="seg" id="e-mode"><button type="button" data-m="scheduled">ตั้งเวลา</button><button type="button" data-m="open">เปิดเอง</button><button type="button" data-m="closed">ปิด</button></div></div>' +
         '<div class="setg" id="e-time"><div class="field"><label for="e-date">วันที่</label><input id="e-date" type="date" value="' + d0 + '"></div><div class="field"><label for="e-s">เปิด</label><input id="e-s" type="time" value="' + (r.openAt ? hm(r.openAt) : '') + '"></div><div class="field"><label for="e-e">ปิด</label><input id="e-e" type="time" value="' + (r.closeAt ? hm(r.closeAt) : '') + '"></div></div>' +
         '<div class="setg"><div class="field"><label for="e-count">จำนวนข้อ</label><input id="e-count" type="number" min="3" max="40" value="' + r.count + '"></div><div class="field"><label for="e-dur">เวลาทำ (นาที)</label><input id="e-dur" type="number" min="0" max="180" value="' + r.durationMin + '"></div><div class="field"><label for="e-max">ทำได้</label><select id="e-max">' + maxOptions(r.maxAttempts) + '</select></div></div>' +
-        '<label class="toggle"><input type="checkbox" id="e-code"' + (r.startCode ? ' checked' : '') + '> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์</label>' +
+        '<label class="toggle"><input type="checkbox" id="e-code"' + (r.startCode ? ' checked' : '') + '> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์</label>' + bj1Field('e') +
         '<p class="err" id="e-err"></p><div class="row"><button class="btn danger" id="e-del">ลบรอบนี้</button><button class="btn soft" id="e-x">ยกเลิก</button><button class="btn" id="e-ok">บันทึก</button></div>', function (el, close) {
         var mode = r.status;
         function sm() { each('#e-mode button', el, function (b) { b.className = b.dataset.m === mode ? 'on' : ''; }); el.querySelector('#e-time').hidden = mode !== 'scheduled'; }
         each('#e-mode button', el, function (b) { b.onclick = function () { mode = b.dataset.m; sm(); }; }); sm();
         el.querySelector('#e-x').onclick = close;
+        bj1Mount(el, 'e', r.examId, function () { return setOf(el.querySelector('#e-set').value); });
         var del = el.querySelector('#e-del');
         del.onclick = function () {
           if (del.dataset.arm) return;
@@ -2636,7 +2681,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           each('input[id^="e-r"]', el, function (c) { if (c.checked) rooms.push(c.value); });
           var o = { examId: r.examId, title: v('e-title'), setId: v('e-set'), rooms: rooms, status: mode, count: +v('e-count'), durationMin: +v('e-dur'), maxAttempts: +v('e-max'), startCode: el.querySelector('#e-code').checked };
           if (mode === 'scheduled') { o.openAt = toTs(v('e-date'), v('e-s')); o.closeAt = toTs(v('e-date'), v('e-e')); }
-          call('saveRounds', { pass: pass, rounds: [o] }).then(function (x) { if (!x.ok) { el.querySelector('#e-err').textContent = x.error; return; } close(); toast('บันทึกแล้ว'); load(true); });
+          call('saveRounds', { pass: pass, rounds: [o] }).then(function (x) { if (!x.ok) { el.querySelector('#e-err').textContent = x.error; return; } bj1Save(el, 'e', [r.examId], r.examId).then(function (lk) { close(); toast('บันทึกแล้ว' + (lk ? ' · ' + lk : '')); load(true); }); });
         };
       }, true);
     }
@@ -2876,7 +2921,55 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         };
       }, true);
     }
-    function drawSys(B) {
+    function drawSys(B) { if (!DEMO) return drawSysBJ1(B); return drawSysOld(B); }
+    var IMP_MSG = '';
+    function drawSysBJ1(B) {
+      var s = data.settings, v = function (id) { return $(id).value; }, c = function (id) { return $(id).checked; };
+      B.innerHTML = '<div class="two"><form class="panel" id="lf"><h2>ห้องเรียน</h2>' +
+        '<div class="lockbox locked"><b>ใช้รายชื่อและ PIN ของ BJ1 Smart Score</b><span class="note">นักเรียนเข้าสอบด้วยเลขประจำตัวและ PIN ชุดเดียวกับ Smart Score / Smart Learn · เพิ่มหรือแก้รายชื่อที่ <a href="../smartscore/" target="_blank" rel="noopener">BJ1 Smart Score</a></span></div>' +
+        '<div class="field"><label for="s-rooms">ห้องที่สอน (คั่นด้วยจุลภาค)</label><input id="s-rooms" value="' + h(s.rooms) + '" placeholder="3/3, 3/11, 5/7, 5/8"></div>' +
+        '<div class="field"><label for="s-per">เวลาคาบเรียน (บรรทัดละคาบ: ชื่อ, เริ่ม, จบ)</label><textarea id="s-per" class="code short">' + h(s.periods) + '</textarea><p class="note">ใช้เป็นทางลัดตอนสร้างตารางสอบ</p></div>' +
+        '<button class="btn">บันทึก</button></form>' +
+        '<form class="panel" id="sf"><h2>คะแนนและระบบ</h2>' +
+        '<div class="field"><label for="s-w">น้ำหนัก ง่าย, ปานกลาง, ยาก</label><input id="s-w" value="' + h(s.weights) + '"><p class="note">ค่าเริ่มต้น 1,2,3 แล้วแปลงเป็นคะแนนเต็ม ปัดเป็นจำนวนเต็ม</p></div>' +
+        '<div class="setg"><div class="field"><label for="s-full">คะแนนเต็ม</label><input id="s-full" type="number" min="1" max="100" value="' + s.fullScore + '"></div><div class="field"><label for="s-tp">รหัสครู (สำรอง)</label><input id="s-tp" value="' + h(s.teacherPass) + '"></div></div>' +
+        '<div class="setg"><div class="field"><label for="s-title">ชื่อระบบ</label><input id="s-title" value="' + h(s.appTitle) + '"></div><div class="field"><label for="s-tag">คำโปรย</label><input id="s-tag" value="' + h(s.tagline) + '"></div></div>' +
+        '<label class="toggle"><input type="checkbox" id="s-ans"' + (s.showAnswers ? ' checked' : '') + '> แสดงเฉลยให้นักเรียนหลังส่ง</label>' +
+        '<label class="toggle"><input type="checkbox" id="s-names"' + (s.showNames ? ' checked' : '') + '> แสดงชื่อจริงในตารางอันดับของนักเรียน</label>' +
+        '<button class="btn">บันทึก</button></form></div>' +
+        '<section class="panel" style="margin-top:14px"><h2>นำเข้าข้อมูลจาก Google Sheet เดิม</h2>' +
+        '<p class="note">ใช้ครั้งเดียวตอนย้ายระบบ: เปิด Google Sheet ของ ProofQuiz › ไฟล์ › ดาวน์โหลด › Microsoft Excel (.xlsx) แล้วเลือกไฟล์ที่นี่ · นำเข้าซ้ำได้ ข้อมูลไม่ซ้ำ · คะแนนเข้า Smart Score ตามรอบที่ผูกไว้</p>' +
+        '<div class="field"><label for="im-f">ไฟล์ .xlsx</label><input id="im-f" type="file" accept=".xlsx"></div>' +
+        '<div class="setg"><div class="field"><label for="im-skip">ข้ามเลขประจำตัว (บัญชีทดสอบ)</label><input id="im-skip" placeholder="เช่น 55555"></div><div class="field"><label for="im-map">แก้เลขที่ลงผิด (เดิม=ที่ถูก)</label><input id="im-map" placeholder="เลขเดิม=เลขที่ถูก"></div></div>' +
+        '<div id="im-sum" class="note">' + (IMP_MSG || '') + '</div><button class="btn" id="im-go" disabled>นำเข้า</button></section>';
+      $('lf').onsubmit = function (e) { e.preventDefault(); saveSys({ rooms: v('s-rooms').split(',').map(function (x) { return x.trim().replace(/^ม\./, ''); }).filter(Boolean).join(','), periods: v('s-per').trim() }, 'บันทึกแล้ว'); };
+      $('sf').onsubmit = function (e) { e.preventDefault(); saveSys({ weights: v('s-w').replace(/\s/g, ''), fullScore: +v('s-full'), teacherPass: v('s-tp').trim(), appTitle: v('s-title').trim(), tagline: v('s-tag').trim(), showAnswers: c('s-ans'), showNames: c('s-names') }, 'บันทึกแล้ว'); };
+      var IMP = null;
+      function needLib(src) { return new Promise(function (ok, no) { var x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); }); }
+      $('im-f').onchange = function () {
+        var f = this.files && this.files[0]; if (!f) return; $('im-sum').textContent = 'กำลังอ่านไฟล์…';
+        Promise.all([window.XLSX ? 0 : needLib('../smartscore/lib/xlsx.full.min.js'), window.PQImport ? 0 : needLib('pq-import.js')]).then(function () { return f.arrayBuffer(); }).then(function (buf) {
+          var wb = XLSX.read(buf, { type: 'array' }), sh = {}; wb.SheetNames.forEach(function (n) { sh[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, raw: true }); });
+          IMP = PQImport.parse(sh);
+          $('im-sum').innerHTML = 'พบ ตารางสอบ <b>' + IMP.rounds.length + '</b> รอบ · ผลรายครั้ง <b>' + IMP.attempts.length + '</b> · สมุดคะแนน <b>' + IMP.summary.length + '</b> · บันทึกการฝึก <b>' + IMP.practice.length + '</b> · ชุดข้อสอบที่เพิ่มเอง <b>' + IMP.sets.length + '</b>' +
+            (IMP.problems.length ? '<br><span class="err">' + IMP.problems.map(h).join('<br>') + '</span>' : '');
+          $('im-go').disabled = !IMP.rounds.length;
+        }).catch(function () { $('im-sum').textContent = 'อ่านไฟล์ไม่ได้ ตรวจว่าเป็นไฟล์ .xlsx ที่ดาวน์โหลดจาก Google Sheet ของ ProofQuiz'; });
+      };
+      $('im-go').onclick = function () {
+        var b = this; if (!IMP) return; b.disabled = true; b.textContent = 'กำลังนำเข้า…';
+        var skip = v('im-skip').split(/[,\s]+/).filter(Boolean), remap = {};
+        v('im-map').split(/[,\s]+/).forEach(function (x) { var m = /^(\w+)=(\w+)$/.exec(x); if (m) remap[m[1]] = m[2]; });
+        call('importLegacy', { pass: pass, data: IMP, skip: skip, remap: remap }).then(function (r) {
+          b.textContent = 'นำเข้า'; b.disabled = false;
+          if (!r.ok) return toast(r.error, true);
+          IMP_MSG = '✅ นำเข้าแล้ว: ผลรายครั้ง ' + r.attempts + ' · สมุดคะแนน ' + r.summary + ' · บันทึกการฝึกใหม่ ' + r.practice +
+            (r.notInRoster.length ? '<br><span class="err">ไม่พบในรายชื่อ BJ1 (คะแนนยังไม่เข้า Smart Score): ' + r.notInRoster.map(h).join(', ') + '</span>' : '');
+          $('im-sum').innerHTML = IMP_MSG; toast('นำเข้าข้อมูลเดิมแล้ว'); load(true);
+        });
+      };
+    }
+    function drawSysOld(B) {
       var s = data.settings;
       B.innerHTML = '<div class="two"><form class="panel" id="lf"><h2>ห้องเรียนและการลงทะเบียน</h2>' +
         '<div class="lockbox ' + (s.rosterLocked ? 'locked' : '') + '"><b>' + (s.rosterLocked ? 'ล็อกรายชื่อแล้ว' : 'เปิดให้นักเรียนลงทะเบียนเอง') + '</b><span class="note">' + (s.rosterLocked ? 'นักเรียนใหม่ลงทะเบียนไม่ได้ ใช้รายชื่อชุดนี้ทุกวิชา' : 'ลงทะเบียนครั้งเดียว ใช้ได้ทุกรอบ ทุกวิชา · ตรวจรายชื่อครบทุกห้องแล้วค่อยกดล็อก') + '</span>' +
