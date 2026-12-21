@@ -1,8 +1,20 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "resume": "ทำต่อ BJ1 Smart Classroom",
- "now": "ช่วงที่ 1 · BJ1 Smart Score ใช้จริงแล้ว รอครูทดลองกับห้องเรียน 1–2 สัปดาห์",
+ "now": "BJ1 Smart Learn (แอปนักเรียน) ใช้จริงแล้ว · ProofQuiz รอขึ้นตัวตรวจข้อสอบ (ครูอัปเดตกุญแจ Supabase ใน GitHub)",
  "teacher": [
+  {
+   "id": "sb-token",
+   "text": "สร้างกุญแจ Supabase ใหม่ที่มีสิทธิ์ Edge Functions แล้ววางแทนค่าเดิมใน GitHub › Settings › Secrets › SUPABASE_ACCESS_TOKEN (ขั้นตอนอยู่ในแชท)"
+  },
+  {
+   "id": "pq-import",
+   "text": "หลังผมขึ้น ProofQuiz ใหม่: หน้าครู › รายชื่อและระบบ › นำเข้าข้อมูลจาก Google Sheet เดิม (ครั้งเดียว)"
+  },
+  {
+   "id": "learn-intro",
+   "text": "บอกนักเรียนให้เปิด aofnattakit.github.io/go แล้วเข้าระบบด้วยเลขประจำตัว + PIN (เพิ่มไปยังหน้าจอหลักได้)"
+  },
   {
    "id": "qr-pin",
    "text": "พิมพ์บัตร QR ใหม่ (มี PIN) จาก BJ1 Smart Score แท็บบัตร QR แล้วแจกนักเรียน"
@@ -14,10 +26,6 @@
   {
    "id": "invite2",
    "text": "ชวนเพื่อนครูส่ง LINE (🤝 ชวนครู) แล้วกดอนุมัติเมื่อมีคำขอ (ตัวเลขแดงบนปุ่ม 🤝)"
-  },
-  {
-   "id": "proofquiz-code",
-   "text": "ส่งไฟล์ Code.gs ของ ProofQuiz ให้ Claude (ใช้ตอนเริ่มช่วงที่ 2)"
   },
   {
    "id": "mm-sql",
@@ -77,6 +85,12 @@
    "url": "https://aofnattakit.github.io/smartscore/"
   },
   {
+   "name": "BJ1 Smart Learn",
+   "status": "live",
+   "note": "แอปนักเรียน · คะแนน งานค้าง ประกาศ",
+   "url": "https://aofnattakit.github.io/go/"
+  },
+  {
    "name": "KruAof SmartApps",
    "status": "live",
    "note": "หน้าทางลัด",
@@ -85,7 +99,7 @@
   {
    "name": "ProofQuiz",
    "status": "live",
-   "note": "ยังใช้ Apps Script",
+   "note": "ยังใช้ Apps Script · ฐานข้อมูลพร้อมแล้ว รอขึ้นตัวตรวจข้อสอบ",
    "url": "https://aofnattakit.github.io/exam/"
   },
   {
@@ -114,6 +128,17 @@
   }
  ],
  "log": [
+  {
+   "date": "2026-12-21",
+   "title": "BJ1 Smart Learn + ProofQuiz ฐานข้อมูลกลาง",
+   "items": [
+    "BJ1 Smart Learn: แอปนักเรียนแอปเดียวที่ /go — งานค้าง กราฟคะแนนรายวิชา การเข้าเรียน ประกาศจากครู QR ของฉัน ปุ่มทำข้อสอบ",
+    "คะแนน/เกรดใน Smart Learn ใช้สูตรเดียวกับ Smart Score ทุกตัวอักษร (ทดสอบเทียบ 2,000 ชุด ตรงทั้งหมด) · ระหว่างภาคแสดง % ที่ครูเก็บแล้ว เกรดขึ้นหลังสอบปลายภาค",
+    "แก้: งานที่สั่ง 'ทั้งชั้น' ไม่ขึ้นในมุมนักเรียน (คณิตศาสตร์ 6 · 3 ชิ้น)",
+    "Smart Score › ตั้งค่า › ประกาศถึงนักเรียน (เลือกวิชา/ห้อง ปักหมุด กำหนดวันหมดอายุ)",
+    "ProofQuiz: ฐานข้อมูลใหม่พร้อมแล้ว รอขึ้นตัวตรวจข้อสอบ (กุญแจ Supabase ไม่มีสิทธิ์ Edge Functions)"
+   ]
+  },
   {
    "date": "2026-12-20",
    "title": "อินโทรโลโก้ก่อนเข้าแอป",
