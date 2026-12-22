@@ -112,6 +112,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lv{font-size:13px;color:var(--muted)}
 .qimg{width:100%;display:block;border-radius:var(--r);border:1px solid var(--line);background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .opts{display:grid;gap:10px;-webkit-user-select:none;user-select:none}
+.qpicw{position:relative;border-radius:var(--r);border:1px solid var(--line);background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qpicw img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.qpicw .wm{position:absolute;inset:0;pointer-events:none;opacity:.07;background-repeat:repeat}
+.qpicw .imgerr{padding:28px 16px;text-align:center;color:var(--ink2,#555)}
+.opts.optrow{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+.opts.optrow .opt{justify-content:center;padding:10px 6px;min-height:64px}
+.opts.optrow .opt .k{font-size:24px;width:auto;height:auto;background:none;border:0;font-weight:700;color:var(--ink)}
+.opts.optrow .opt.sel{background:var(--accent);border-color:var(--accent)}.opts.optrow .opt.sel .k{color:var(--accent-ink);background:none}
+.qpicw.zoom .qsc{overflow-x:auto;-webkit-overflow-scrolling:touch}.qpicw.zoom .qsc img{width:200%;max-width:none}.qpicw .zb{position:absolute;right:6px;top:6px;opacity:.85;z-index:2;border:0;border-radius:99px;padding:5px 10px;font-size:13px;background:rgba(20,20,40,.72);color:#fff}
+.rvimg{display:block;width:100%;max-width:720px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:6px 0}
+details.sol{margin-top:6px}
+.pickbox{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px}.pkrow{display:flex;gap:8px}.pkrow input{flex:1}
+.bankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:2px}
+.bk{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}.bk img{display:block;width:100%;max-height:190px;object-fit:contain;object-position:left top;background:#fff;border-radius:6px;cursor:zoom-in}
+.bkr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.bkch{display:inline-flex;gap:4px}.bkch button{min-width:32px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;color:var(--ink)}.bkch button.on{background:var(--accent);border-color:var(--accent);color:#fff}.bkch.lv button{font-weight:500;font-size:13px}.bkch.lv button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pqzoom{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px}.pqzoom img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+.pqpick{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}.pqpick-h{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+.pqpick-g{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start}
+.pp{border:2px solid var(--line);border-radius:10px;background:var(--paper);padding:6px;text-align:left;color:var(--ink)}.pp img{display:block;width:100%;max-height:150px;object-fit:contain;object-position:left top;background:#fff}.pp span{display:block;font-size:13px;margin-top:4px}.pp.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}details.sol summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:58px;font-size:19px}
 .opt .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--bg);font:700 16px var(--f-num);color:var(--muted)}
 .opt .v{font-family:var(--f-num);font-weight:500;min-width:0}
@@ -924,12 +943,49 @@ var QGen = (function () {
 
   /* ================= ชุดข้อสอบ ================= */
   var LEVEL_MIN = { 1: 8, 2: 12, 3: 20 }; // วินาที: ตอบถูกเร็วกว่านี้ = น่าสงสัย
+  /* ชุดแบบภาพ (engine "bank"): โจทย์เป็นภาพตัดจาก PDF · ตัวเลือกอยู่ในภาพ จึงสลับได้แค่ลำดับข้อ · อ่านภาพ/รูปใช้เวลามากกว่า */
+  var BANK_MIN = { 1: 15, 2: 25, 3: 40 };
+  var BANK_LABELS = { num: ['1', '2', '3', '4', '5'], thai: ['ก', 'ข', 'ค', 'ง', 'จ'] };
+  var LEVEL_TH = { 1: 'ง่าย', 2: 'ปานกลาง', 3: 'ยาก' };
+  function normBank(o, set) {
+    set.labels = o.labels === 'thai' ? 'thai' : 'num'; set.practice = o.practice === true;
+    set.items = (o.items || []).map(function (it, i) {
+      var n = Math.max(2, Math.min(5, +it.n || 4)), a = +it.answer;
+      if (!(a >= 0 && a < n)) throw new Error('ข้อ ' + (it.no || i + 1) + ' ยังไม่มีเฉลย');
+      if (!/^pqimg\/[A-Za-z0-9_\/.-]+$/.test(String(it.img || ''))) throw new Error('ข้อ ' + (it.no || i + 1) + ' ไม่มีภาพโจทย์');
+      return { no: +it.no || i + 1, img: String(it.img), n: n, answer: a, level: Math.max(1, Math.min(3, +it.level || 1)), sol: /^pqimg\//.test(String(it.sol || '')) ? String(it.sol) : '' };
+    });
+    if (!set.items.length) throw new Error('ชุดข้อสอบแบบภาพต้องมีอย่างน้อย 1 ข้อ');
+    var seen = {}; set.items.forEach(function (it) { if (seen[it.no]) throw new Error('เลขข้อ ' + it.no + ' ซ้ำ'); seen[it.no] = 1; });
+    [1, 2, 3].forEach(function (lv) { var k = set.items.filter(function (it) { return it.level === lv; }).length; if (k) set.types.push({ key: 'L' + lv, label: LEVEL_TH[lv], level: lv, share: k, minTime: BANK_MIN[lv] }); });
+    return set;
+  }
+  /* เลือกข้อ: pick = ครูเลือกเอง (ทุกคนได้ชุดเดียวกัน สลับลำดับ) · ไม่งั้นสุ่ม count ข้อจาก pool (หรือทั้งคลัง) คุมสัดส่วนระดับ */
+  function bankExam(set, r, count, opts) {
+    opts = opts || {};
+    var byNo = {}; set.items.forEach(function (it) { byNo[it.no] = it; });
+    var chosen;
+    if (opts.pick && opts.pick.length) chosen = opts.pick.map(function (n) { return byNo[n]; }).filter(Boolean);
+    else {
+      var pool = opts.pool && opts.pool.length ? opts.pool.map(function (n) { return byNo[n]; }).filter(Boolean) : set.items.slice();
+      count = Math.min(count || pool.length, pool.length);
+      var groups = [1, 2, 3].map(function (lv) { return r.shuffle(pool.filter(function (it) { return it.level === lv; })); }).filter(function (g) { return g.length; });
+      var tot = pool.length, take = groups.map(function (g) { return Math.floor(count * g.length / tot); }), left = count - take.reduce(function (a, b) { return a + b; }, 0);
+      for (var i = groups.length - 1; left > 0; i = (i - 1 + groups.length) % groups.length) { if (take[i] < groups[i].length) { take[i]++; left--; } }
+      chosen = [].concat.apply([], groups.map(function (g, gi) { return g.slice(0, take[gi]); }));
+    }
+    var labs = BANK_LABELS[set.labels] || BANK_LABELS.num;
+    return r.shuffle(chosen).map(function (it) {
+      return { type: 'L' + it.level, label: 'โจทย์ภาพ', level: it.level, minTime: BANK_MIN[it.level], lines: [], img: it.img, sol: it.sol, srcNo: it.no, options: labs.slice(0, it.n), answer: it.answer, explain: '' };
+    });
+  }
   function normSet(o) {
     if (!o || typeof o !== 'object') throw new Error('รหัสชุดข้อสอบต้องเป็นวัตถุ JSON');
     var set = { id: String(o.id || '').trim(), grade: String(o.grade || '').trim(), chapter: String(o.chapter || '').trim(), title: String(o.title || o.chapter || '').trim(), formula: String(o.formula || ''),
       weights: o.weights, engine: o.engine || 'template', builtin: !!o.builtin, types: [] };
     if (!/^[A-Za-z0-9_-]{2,40}$/.test(set.id)) throw new Error('id ต้องเป็นภาษาอังกฤษ ตัวเลข - หรือ _ ยาว 2–40 ตัว');
     if (!set.grade || !set.chapter) throw new Error('ต้องมี grade และ chapter');
+    if (set.engine === 'bank') return normBank(o, set);
     (o.types || []).forEach(function (t, i) {
       var key = String(t.key || String.fromCharCode(65 + i));
       var lv = Math.max(1, Math.min(3, +t.level || 1));
@@ -950,7 +1006,7 @@ var QGen = (function () {
     var s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
     if (a < 0 || b < a) throw new Error('ไม่พบรหัสชุดข้อสอบ (ต้องขึ้นต้นด้วย { และจบด้วย })');
     var o; try { o = JSON.parse(s.slice(a, b + 1)); } catch (e) { throw new Error('รหัสชุดข้อสอบไม่ใช่ JSON ที่ถูกต้อง: ' + e.message); }
-    o.engine = 'template'; o.builtin = false;
+    o.engine = o.engine === 'bank' ? 'bank' : 'template'; o.builtin = false;
     return normSet(o);
   }
   /* จำนวนข้อแต่ละแบบ: ตามสัดส่วน share เศษให้แบบที่ยากกว่าก่อน (ม.5 ลำดับเลขคณิต 10 ข้อ = 3 / 3 / 4) */
@@ -961,8 +1017,9 @@ var QGen = (function () {
     for (var i = 0; left > 0; i++, left--) n[order[i % order.length]]++;
     return n;
   }
-  function generateExam(set, seedStr, count) {
+  function generateExam(set, seedStr, count, opts) {
     count = count || 10;
+    if (set.engine === 'bank') return bankExam(set, rngFrom(String(seedStr) + '|' + set.id), count, opts).map(function (q, i) { q.no = i + 1; return q; });
     var r = rngFrom(String(seedStr) + '|' + set.id), n = mix(set, count), out = [], st = {};
     set.types.forEach(function (t, ti) {
       for (var i = 0; i < n[ti]; i++) {
@@ -972,7 +1029,7 @@ var QGen = (function () {
     });
     return out.map(function (q, i) { q.no = i + 1; return q; });
   }
-  function publicExam(exam) { return exam.map(function (q) { return { no: q.no, type: q.type, label: q.label, level: q.level, lines: q.lines, options: q.options, minTime: q.minTime }; }); }
+  function publicExam(exam) { return exam.map(function (q) { var o = { no: q.no, type: q.type, label: q.label, level: q.level, lines: q.lines, options: q.options, minTime: q.minTime }; if (q.img) o.img = q.img; return o; }); }
   /* ตรวจชุดข้อสอบ: สร้างหลายชุดแล้วเช็กว่าไม่มีข้อผิดพลาด ตัวเลือกไม่ซ้ำ */
   function validateSet(set, runs, count) {
     runs = runs || 200; count = count || 10;
@@ -1034,12 +1091,17 @@ var Core = (function () {
     return out;
   }
   function findSet(sets, id) { for (var i = 0; i < sets.length; i++) if (sets[i].id === id) return sets[i]; return null; }
-  function setMeta(set) { return { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level }; }) }; }
+  function setMeta(set) { var m = { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level }; }) };
+    if (set.engine === 'bank') { m.engine = 'bank'; m.labels = set.labels; m.practice = set.practice; m.items = set.items.map(function (it) { return { no: it.no, level: it.level, n: it.n, sol: !!it.sol }; }); }
+    return m; }
 
   /* ---------- รอบสอบ ---------- */
+  function intList(v) { var seen = {}, out = []; (Array.isArray(v) ? v : []).forEach(function (x) { x = Math.round(+x); if (x > 0 && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
   function normRound(r) {
+    var pick = intList(r.pick).slice(0, 120);
     return { examId: String(r.examId), title: String(r.title || 'รอบสอบ'), setId: String(r.setId || ''), rooms: (r.rooms || []).map(String).filter(Boolean),
-      count: Math.max(3, Math.min(40, +r.count || 10)), durationMin: Math.max(0, Math.min(180, r.durationMin == null || r.durationMin === '' ? 20 : +r.durationMin)),
+      pick: pick, pool: intList(r.pool).slice(0, 500),
+      count: pick.length ? pick.length : Math.max(3, Math.min(120, +r.count || 10)), durationMin: Math.max(0, Math.min(180, r.durationMin == null || r.durationMin === '' ? 20 : +r.durationMin)),
       maxAttempts: Math.max(0, Math.min(20, r.maxAttempts == null || r.maxAttempts === '' ? 1 : +r.maxAttempts)),
       status: ['open', 'closed', 'scheduled'].indexOf(r.status) >= 0 ? r.status : 'closed', openAt: +r.openAt || 0, closeAt: +r.closeAt || 0, created: +r.created || 0,
       startCode: r.startCode === true || r.startCode === 'true', revealed: !!r.revealed, sids: (r.sids || []).map(String).filter(Boolean), retakeOf: String(r.retakeOf || ''), capScore: Math.max(0, +r.capScore || 0) };
@@ -1077,7 +1139,7 @@ var Core = (function () {
   /* ---------- คะแนน: ถ่วงน้ำหนักตามความยาก แปลงเป็นคะแนนเต็ม ปัดเป็นจำนวนเต็ม ---------- */
   function seedOf(round, att) { return round.examId + '|' + att.sid + '|' + att.no; }
   function grade(att, s, round, set) {
-    var exam = QGen.generateExam(set, seedOf(round, att), round.count), w = set.weights ? parseWeights(set.weights) : s.w;
+    var exam = QGen.generateExam(set, seedOf(round, att), round.count, { pick: round.pick, pool: round.pool }), w = set.weights ? parseWeights(set.weights) : s.w;
     var correct = 0, raw = 0, rawMax = 0, detail = [];
     for (var i = 0; i < exam.length; i++) {
       var a = (att.answers || [])[i] || {}, q = exam[i], ok = a.choice === q.answer, wt = w[q.level];
@@ -1185,7 +1247,7 @@ var Core = (function () {
         if (set.id && sweep(store, s, r, set, atts, now)) { atts = store.getAttempts(r.examId, st.sid); sum = (store.listSummary() || []).filter(function (x) { return x.examId === r.examId && String(x.sid) === String(st.sid); })[0]; }
         doing = atts.some(function (a) { return a.status === 'doing'; }); used = atts.filter(function (a) { return a.status === 'done'; }).length;
       }
-      var item = { examId: r.examId, title: r.title, chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
+      var item = { examId: r.examId, title: r.title, bank: set.engine === 'bank', chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
         maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: r.startCode, retake: !!r.retakeOf, capScore: r.capScore };
       item.canStart = stt === 'open' && (doing || !r.maxAttempts || used < r.maxAttempts);
       if (stt === 'open' || (stt === 'upcoming' && r.openAt - now < 14 * 864e5)) list.push(item);
@@ -1196,7 +1258,7 @@ var Core = (function () {
     history.sort(function (a, b) { return b.lastAt - a.lastAt; });
     var g = gradeOf(st.room), pr = (store.listPractice() || []).filter(function (x) { return String(x.sid) === String(st.sid); }), pc = {};
     pr.forEach(function (x) { var c = pc[x.setId] || (pc[x.setId] = { n: 0, best: 0, total: 0 }); c.n++; if (x.correct / x.total > c.best / (c.total || 1) || !c.total) { c.best = x.correct; c.total = x.total; } });
-    var practice = sets.filter(function (x) { return !g || x.grade === g; }).map(function (x) { var c = pc[x.id] || { n: 0 }; return { setId: x.id, grade: x.grade, chapter: x.chapter, title: x.title, count: c.n, best: c.n ? c.best + '/' + c.total : '' }; });
+    var practice = sets.filter(function (x) { return (!g || x.grade === g) && (x.engine !== 'bank' || x.practice); }).map(function (x) { var c = pc[x.id] || { n: 0 }; return { setId: x.id, grade: x.grade, chapter: x.chapter, title: x.title, count: c.n, best: c.n ? c.best + '/' + c.total : '' }; });
     return { ok: true, student: pubStudent(st), grade: g, rounds: list, history: history, practice: practice, passMark: s.passMark, serverNow: now };
   }
 
@@ -1253,10 +1315,10 @@ var Core = (function () {
   function result(store, s, round, set, att, now) {
     var g = grade(att, s, round, set), list = store.getAttempts(round.examId, att.sid), b = best(list), done = list.filter(function (a) { return a.status === 'done'; });
     var stt = state(round, now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
-    var out = { ok: true, done: true, examId: round.examId, setId: set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
+    var out = { ok: true, done: true, examId: round.examId, setId: set.engine === 'bank' && !set.practice ? '' : set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
       best: b ? b.score : att.score, bestNo: b ? b.no : att.no, used: done.length, maxAttempts: round.maxAttempts, left: left, canRetry: stt === 'open' && left !== 0,
       attempts: done.map(function (a) { return { no: a.no, score: a.score, correct: a.correct, total: a.total, timeMs: a.timeMs, at: a.submittedAt }; }) };
-    if (s.showAnswers) out.review = g.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, lines: q.lines, options: q.options, answer: q.answer, choice: an.choice, explain: q.explain }; });
+    if (s.showAnswers) out.review = g.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, lines: q.lines, options: q.options, answer: q.answer, choice: an.choice, explain: q.explain, img: q.img, sol: q.sol }; });
     return out;
   }
   function needTeacher(s, p) { return String(p.pass) !== String(s.teacherPass); }
@@ -1312,7 +1374,7 @@ var Core = (function () {
         store.putAttempt(att);
         return { ok: true, token: att.token, resumed: att.events.length > 0 && att.events.some(function (e) { return e.t === 'resume'; }), no: att.no, maxAttempts: c.r.maxAttempts, capped: !!att.capped,
           student: pubStudent(au.st), round: { examId: c.r.examId, title: c.r.title, count: c.r.count }, set: { chapter: c.set.chapter, formula: c.set.formula },
-          questions: QGen.publicExam(QGen.generateExam(c.set, seedOf(c.r, att), c.r.count)), answers: att.answers, current: att.current, deadline: att.deadline, serverNow: now };
+          questions: QGen.publicExam(QGen.generateExam(c.set, seedOf(c.r, att), c.r.count, { pick: c.r.pick, pool: c.r.pool })), answers: att.answers, current: att.current, deadline: att.deadline, serverNow: now };
       }
 
       case 'sync': {
@@ -1423,7 +1485,7 @@ var Core = (function () {
         var g5 = grade(att, s, c.r, c.set);
         return { ok: true, full: s.fullScore, attempts: list.map(function (a) { return { no: a.no, status: a.status, score: a.score, risk: a.risk, riskLevel: a.riskLevel }; }),
           attempt: { no: att.no, status: att.status, timeMs: att.timeMs, score: att.score, raw: att.raw, rawMax: att.rawMax, correct: att.correct, total: att.total, risk: att.risk, riskLevel: att.riskLevel, flags: att.flags || [], events: att.events || [], auto: att.auto || '' },
-          questions: g5.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, level: q.level, w: g5.w[q.level], lines: q.lines, options: q.options, answer: q.answer, explain: q.explain, minTime: q.minTime, choice: an.choice, ms: an.ms, changes: an.changes, afterAway: an.afterAway }; }) };
+          questions: g5.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, level: q.level, w: g5.w[q.level], lines: q.lines, options: q.options, answer: q.answer, explain: q.explain, minTime: q.minTime, choice: an.choice, ms: an.ms, changes: an.changes, afterAway: an.afterAway, img: q.img, sol: q.sol, srcNo: q.srcNo }; }) };
       }
 
       case 'saveRounds': {
@@ -1435,7 +1497,7 @@ var Core = (function () {
           if (!x.isNew && !ex) return err('ไม่พบรอบสอบ ' + x.examId);
           var merged = {}; var base = ex || { created: now + i, status: 'scheduled' };
           for (var k in base) merged[k] = base[k];
-          ['title', 'setId', 'rooms', 'count', 'durationMin', 'maxAttempts', 'status', 'openAt', 'closeAt', 'startCode', 'revealed', 'sids', 'retakeOf', 'capScore'].forEach(function (k) { if (x[k] !== undefined) merged[k] = x[k]; });
+          ['title', 'setId', 'rooms', 'count', 'durationMin', 'maxAttempts', 'status', 'openAt', 'closeAt', 'startCode', 'revealed', 'sids', 'retakeOf', 'capScore', 'pick', 'pool'].forEach(function (k) { if (x[k] !== undefined) merged[k] = x[k]; });
           var set3 = findSet(sets2, merged.setId); if (!set3) return err('กรุณาเลือกชุดข้อสอบ');
           if (x.isNew) {
             var d = new Date(+merged.openAt || now), stem = (merged.retakeOf ? 'RT-' : '') + (set3.id.replace(/[^A-Za-z0-9]/g, '').slice(0, 10) || 'R') + '-' + ((merged.rooms || [])[0] || 'ALL').replace(/[^0-9A-Za-z]/g, '') + '-' + pad2(d.getMonth() + 1) + pad2(d.getDate());
@@ -1443,7 +1505,7 @@ var Core = (function () {
             if (!/^[A-Za-z0-9_-]{2,40}$/.test(id)) return err('รหัสรอบสอบใช้ได้เฉพาะภาษาอังกฤษ ตัวเลข - และ _');
             merged.examId = id;
             if (!x.title) merged.title = set3.title + ' · ม.' + ((merged.rooms || []).join(', ') || 'ทุกห้อง');
-          } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId)) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
+          } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId || JSON.stringify(intList(merged.pick)) !== JSON.stringify(ex.pick) || JSON.stringify(intList(merged.pool)) !== JSON.stringify(ex.pool))) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
           var nr = normRound(merged);
           if (nr.status === 'scheduled' && !(nr.openAt && nr.closeAt && nr.closeAt > nr.openAt)) return err('รอบ "' + nr.title + '" เวลาปิดต้องหลังเวลาเปิด');
           cur2 = cur2.filter(function (r) { return r.examId !== nr.examId; }); cur2.push(nr); saved.push(nr);
@@ -1511,6 +1573,7 @@ var Core = (function () {
         au = auth(store, p); if (au.e) return au.e;
         var ps = findSet(allSets(store), p.setId); if (!ps) return err('ไม่พบชุดข้อสอบ');
         var gg = gradeOf(au.st.room); if (gg && ps.grade !== gg) return err('ชุดนี้ไม่ใช่ของชั้นเรียนของคุณ');
+        if (ps.engine === 'bank' && !ps.practice) return err('ชุดนี้ใช้สอบเท่านั้น ยังไม่เปิดให้ฝึก');
         var qs = QGen.generateExam(ps, 'P|' + au.st.sid + '|' + now, Math.max(3, Math.min(20, +p.count || 10)));
         return { ok: true, set: setMeta(ps), questions: qs, serverNow: now };
       }
@@ -1568,7 +1631,7 @@ var Core = (function () {
           if (!sidsR.length) return err('ไม่มีนักเรียนที่ต้องสอบซ่อมตามเกณฑ์นี้');
           var roomsR = []; rost.forEach(function (x) { if (sidsR.indexOf(x.sid) >= 0 && roomsR.indexOf(x.room) < 0) roomsR.push(x.room); });
           var mr = handle('saveRounds', { pass: p.pass, rounds: [{ isNew: true, setId: c.r.setId, rooms: roomsR, sids: sidsR, retakeOf: c.r.examId, capScore: p.cap === 'pass' ? pm : 0,
-            title: 'สอบซ่อม · ' + c.set.chapter + ' · ม.' + roomsR.join(', ม.'), status: 'scheduled', openAt: +p.openAt, closeAt: +p.closeAt, count: c.r.count,
+            title: 'สอบซ่อม · ' + c.set.chapter + ' · ม.' + roomsR.join(', ม.'), status: 'scheduled', openAt: +p.openAt, closeAt: +p.closeAt, count: c.r.count, pick: c.r.pick, pool: c.r.pool,
             durationMin: p.durationMin == null ? c.r.durationMin : +p.durationMin, maxAttempts: p.maxAttempts == null ? 1 : +p.maxAttempts, startCode: !!p.startCode }] }, store, now);
           if (!mr.ok) return mr;
           return { ok: true, round: mr.rounds[0], count: sidsR.length };
@@ -1932,6 +1995,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
 
+  /* โจทย์แบบภาพ (ตัดจาก PDF): แสดงภาพ + ลายน้ำชื่อนักเรียน · ลิงก์ภาพหมดอายุเอง */
+  var wmCache = {};
+  function wmTile(mark) {
+    if (wmCache[mark]) return wmCache[mark];
+    var c = document.createElement('canvas'); c.width = 260; c.height = 92; var x = c.getContext('2d');
+    x.translate(130, 46); x.rotate(-0.35); x.fillStyle = '#000'; x.font = '600 13px "JetBrains Mono", monospace'; x.textAlign = 'center'; x.fillText(mark, 0, 4);
+    return (wmCache[mark] = c.toDataURL());
+  }
+  function qPic(box, src, mark) {
+    if (box.dataset.src === src) return; box.dataset.src = src;
+    box.classList.remove('zoom');
+    box.innerHTML = '<div class="qsc"><img alt="โจทย์" draggable="false"></div>' + (mark ? '<div class="wm" style="background-image:url(' + wmTile(mark) + ')"></div>' : '') + '<button type="button" class="zb">ขยาย</button>';
+    var im = box.querySelector('img'), zb = box.querySelector('.zb');
+    zb.onclick = function () { var z = box.classList.toggle('zoom'); zb.textContent = z ? 'ย่อ' : 'ขยาย'; if (!z) box.firstChild.scrollLeft = 0; };
+    im.onerror = function () { box.dataset.src = ''; box.innerHTML = '<div class="imgerr">โหลดภาพโจทย์ไม่ได้ (สัญญาณหรือลิงก์หมดอายุ)<br><button class="btn small soft">ลองใหม่</button></div>'; box.querySelector('button').onclick = function () { qPic(box, src, mark); }; };
+    im.src = src;
+  }
+  function picHtml(src, cls) { return src ? '<img class="' + (cls || 'rvimg') + '" src="' + h(src) + '" alt="โจทย์" loading="lazy" draggable="false">' : ''; }
+  function solHtml(src) { return src ? '<details class="sol"><summary>ดูเฉลยแบบละเอียด</summary>' + picHtml(src) + '</details>' : ''; }
+
   /* ===================== กันเน็ตหลุด: เก็บข้อสอบที่กำลังทำไว้ในเครื่อง + คิวส่งคำตอบ ===================== */
   var Offline = {
     key: function (ex, sid) { return 'pq-ex|' + ex + '|' + sid; },
@@ -2205,7 +2288,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (r.closeAt ? '<p class="note">รอบนี้ปิด <b>' + hm(r.closeAt) + '</b> ถ้าเริ่มช้า เวลาทำจะถูกตัดตามเวลาปิด</p>' : '') +
         '<ol class="rules"><li>ทำข้อสอบในหน้านี้จนจบ ห้ามสลับไปแอปอื่นหรือแท็บอื่น</li>' +
         '<li>ระบบ<b>บันทึกทุกครั้ง</b>ที่ออกจากหน้าข้อสอบ แบ่งจอ หรือกดค้างที่โจทย์ และครูเห็นทันที</li>' +
-        '<li>โจทย์ของแต่ละคนและแต่ละครั้งไม่เหมือนกัน ถามคำตอบเพื่อนไม่ได้</li>' +
+        (r.bank ? '<li>ลำดับข้อของแต่ละคนไม่เหมือนกัน · ดูโจทย์ในภาพแล้วกดปุ่มเลขตัวเลือก</li>' : '<li>โจทย์ของแต่ละคนและแต่ละครั้งไม่เหมือนกัน ถามคำตอบเพื่อนไม่ได้</li>') +
         '<li>ข้อยากได้คะแนนมากกว่าข้อง่าย' + (r.maxAttempts !== 1 ? ' · ทำหลายครั้งได้ ระบบนับ<b>ครั้งที่ดีที่สุด</b>' : '') + '</li>' +
         '<li>ใช้กระดาษทดได้ ใช้เครื่องคิดเลขไม่ได้ · ปุ่มวงกลมมุมขวาบนเปลี่ยนโหมดมืด/สว่างได้ตลอด</li></ol>' +
         '<label class="agree"><input type="checkbox" id="ok"> ฉันจะทำข้อสอบด้วยตัวเอง ไม่ใช้ AI ไม่ถามเพื่อน และไม่ใช้ตัวช่วยอื่น</label>' +
@@ -2253,7 +2336,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="bar"><div class="bar-in"><div class="bar-top"><span class="who">' + h(r.student.name) + (r.maxAttempts !== 1 ? ' · ครั้งที่ ' + r.no : '') + '</span><span class="bar-r"><span class="netpill" id="net" role="status"></span>' + Theme.btn() + '<span class="timer" id="tm">--:--</span></span></div>' +
         '<div class="dots" id="dots"></div></div></div>' +
         '<div class="wrap"><section class="qcard"><div class="qhead"><span class="qno" id="qno"></span><span class="lv" id="lv"></span></div>' +
-        '<canvas class="qimg" id="cv" aria-label="โจทย์"></canvas><div class="opts" id="opts"></div></section>' +
+        '<canvas class="qimg" id="cv" aria-label="โจทย์"></canvas><div class="qpicw" id="qpw" hidden></div><div class="opts" id="opts"></div></section>' +
         '<div class="nav"><button class="btn soft" id="prev">ข้อก่อนหน้า</button><button class="btn" id="next">ข้อถัดไป</button></div>' +
         (r.set && r.set.formula ? '<p class="note center">' + h(r.set.formula) + '</p>' : '') + '</div>';
       var dots = $('dots');
@@ -2261,7 +2344,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       each('button', dots, function (b, i) { b.onclick = function () { go(i); }; });
       $('prev').onclick = function () { go(S.cur - 1); };
       $('next').onclick = function () { if (S.cur === n - 1) confirmSubmit(); else go(S.cur + 1); };
-      $('cv').addEventListener('contextmenu', function (e) { e.preventDefault(); log('longpress'); toast('ระบบบันทึกการกดค้างที่โจทย์แล้ว', true); });
+      ['cv', 'qpw'].forEach(function (id) { $(id).addEventListener('contextmenu', function (e) { e.preventDefault(); log('longpress'); toast('ระบบบันทึกการกดค้างที่โจทย์แล้ว', true); }); });
+      Q.forEach(function (q) { if (q.img) { var im = new Image(); im.src = q.img; } });   /* โหลดภาพโจทย์ทุกข้อไว้ก่อน เผื่อเน็ตหลุดกลางทาง */
       document.addEventListener('copy', onCopy); document.addEventListener('contextmenu', onCtx);
       document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onBlur); window.addEventListener('focus', onFocus);
       window.addEventListener('resize', onResize); document.addEventListener('fullscreenchange', onFs);
@@ -2284,7 +2368,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var m = { saved: ['ok', 'บันทึกแล้ว'], pending: ['acc', 'กำลังบันทึก'], offline: ['bad', 'ออฟไลน์'] }[S.net] || ['acc', ''];
       el.className = 'netpill ' + m[0]; el.textContent = m[1]; el.title = S.net === 'offline' ? 'ไม่มีสัญญาณ คำตอบเก็บไว้ในเครื่อง ทำต่อได้ตามปกติ' : '';
     }
-    function redraw() { if (S && $('cv')) drawQuestion($('cv'), S.Q[S.cur], S.sid + ' ' + S.student.name); }
+    function redraw() {
+      if (!S || !$('cv')) return;
+      var q = S.Q[S.cur], cv = $('cv'), pw = $('qpw');
+      cv.hidden = !!q.img; pw.hidden = !q.img;
+      if (q.img) qPic(pw, q.img, S.sid + ' ' + S.student.name); else drawQuestion(cv, q, S.sid + ' ' + S.student.name);
+    }
     function log(t, extra) { var e = { t: t, q: S.cur, at: Date.now() + S.skew }; if (extra) for (var k in extra) e[k] = extra[k]; S.events.push(e); Offline.save(S); syncSoon(); }
     function goAway() { if (!S || S.away || S.submitting) return; S.away = true; S.awayAt = Date.now(); S.awayQ = S.cur; syncSoon(); }
     function comeBack() {
@@ -2325,7 +2414,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $('lv').textContent = q.label + ' · ' + LEVEL[q.level];
       redraw();
       var o = $('opts');
-      o.innerHTML = q.options.map(function (t, i) { return '<button class="opt' + (a.choice === i ? ' sel' : '') + '" data-i="' + i + '"><span class="k">' + 'กขคงจฉ'[i] + '</span><span class="v' + (/[ก-๙]{3,}/.test(t) && !/^[−\-]?\d/.test(t) ? ' txt' : '') + '">' + h(t) + '</span></button>'; }).join('');
+      o.className = 'opts' + (q.img ? ' optrow' : '');
+      o.innerHTML = q.img ? q.options.map(function (t, i) { return '<button class="opt' + (a.choice === i ? ' sel' : '') + '" data-i="' + i + '" aria-label="ตัวเลือก ' + h(t) + '"><span class="k">' + h(t) + '</span></button>'; }).join('') : q.options.map(function (t, i) { return '<button class="opt' + (a.choice === i ? ' sel' : '') + '" data-i="' + i + '"><span class="k">' + 'กขคงจฉ'[i] + '</span><span class="v' + (/[ก-๙]{3,}/.test(t) && !/^[−\-]?\d/.test(t) ? ' txt' : '') + '">' + h(t) + '</span></button>'; }).join('');
       each('.opt', o, function (b) { b.onclick = function () { choose(+b.dataset.i); }; });
       each('button', $('dots'), function (b, i) { b.className = (i === S.cur ? 'cur' : S.ans[i].choice >= 0 ? 'ans' : ''); });
       $('prev').disabled = S.cur === 0;
@@ -2412,8 +2502,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (r.review ? '<section class="panel" style="margin-top:14px"><h2>เฉลยครั้งที่ ' + r.no + '</h2>' + r.review.map(function (q) {
           var ok = q.choice === q.answer;
           return '<div class="rv"><div class="rvh"><b>ข้อ ' + q.no + ' · ' + h(q.label) + '</b>' + (ok ? '<span class="chip ok">ถูก</span>' : '<span class="chip bad">' + (q.choice < 0 ? 'ไม่ได้ตอบ' : 'ผิด') + '</span>') + '</div>' +
-            '<div class="q">' + q.lines.map(h).join('<br>') + '</div>' + (ok ? '' : '<div class="a">ฉันตอบ: ' + (q.choice >= 0 ? h(q.options[q.choice]) : '-') + '</div>') +
-            '<div class="a">คำตอบที่ถูก: <b>' + h(q.options[q.answer]) + '</b></div>' + (q.explain ? '<div class="x">' + h(q.explain) + '</div>' : '') + '</div>';
+            (q.img ? picHtml(q.img) : '<div class="q">' + q.lines.map(h).join('<br>') + '</div>') + (ok ? '' : '<div class="a">ฉันตอบ: ' + (q.choice >= 0 ? h(q.options[q.choice]) : '-') + '</div>') +
+            '<div class="a">คำตอบที่ถูก: <b>' + h(q.options[q.answer]) + '</b></div>' + (q.explain ? '<div class="x">' + h(q.explain) + '</div>' : '') + solHtml(q.sol) + '</div>';
         }).join('') + '</section>' : '') +
         '<div class="nav"><button class="btn soft" id="back">หน้าหลัก</button><button class="btn ghost" id="out">ออกจากระบบ</button></div>');
       $('out').onclick = function () { cleanup(); login(); };
@@ -2447,14 +2537,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           $app.innerHTML = shell('<div class="prac-top"><span class="chip acc">โหมดฝึก · ไม่นับคะแนน</span><span class="note">ข้อ ' + (i + 1) + '/' + Q.length + ' · ถูก ' + right + '</span></div>' +
             '<div class="prog"><i style="width:' + Math.round(i / Q.length * 100) + '%"></i></div>' +
             '<section class="qcard"><div class="qhead"><span class="qno">' + h(r.set.chapter) + '</span><span class="lv">' + h(q.label) + ' · ' + LEVEL[q.level] + '</span></div>' +
-            '<div class="ptext">' + q.lines.map(function (l) { return '<div>' + h(l) + '</div>'; }).join('') + '</div>' +
-            '<div class="opts">' + q.options.map(function (t, k) { return '<button class="opt" data-k="' + k + '"><span class="k">' + 'กขคงจฉ'[k] + '</span><span class="v' + (/[ก-๙]{3,}/.test(t) && !/^[−\-]?\d/.test(t) ? ' txt' : '') + '">' + h(t) + '</span></button>'; }).join('') + '</div>' +
+            (q.img ? '<div class="qpicw">' + picHtml(q.img, 'pp') + '</div>' : '<div class="ptext">' + q.lines.map(function (l) { return '<div>' + h(l) + '</div>'; }).join('') + '</div>') +
+            '<div class="opts' + (q.img ? ' optrow' : '') + '">' + q.options.map(function (t, k) { return q.img ? '<button class="opt" data-k="' + k + '"><span class="k">' + h(t) + '</span></button>' : '<button class="opt" data-k="' + k + '"><span class="k">' + 'กขคงจฉ'[k] + '</span><span class="v' + (/[ก-๙]{3,}/.test(t) && !/^[−\-]?\d/.test(t) ? ' txt' : '') + '">' + h(t) + '</span></button>'; }).join('') + '</div>' +
             '<div id="fb"></div></section><div class="nav"><button class="btn soft" id="quit">เลิกฝึก</button><button class="btn" id="nx" disabled>' + (i === Q.length - 1 ? 'ดูสรุป' : 'ข้อถัดไป') + '</button></div>');
           picked = null;
           each('.opt', $app, function (b) { b.onclick = function () {
             if (picked !== null) return; picked = +b.dataset.k; var ok = picked === q.answer; if (ok) right++;
             each('.opt', $app, function (x) { var k = +x.dataset.k; x.classList.add(k === q.answer ? 'right' : k === picked ? 'wrong' : 'dim'); });
-            $('fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><b>' + (ok ? 'ถูกต้อง' : 'ยังไม่ถูก · คำตอบคือ ' + h(q.options[q.answer])) + '</b>' + (q.explain ? '<div class="x">' + h(q.explain) + '</div>' : '') + '</div>';
+            $('fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><b>' + (ok ? 'ถูกต้อง' : 'ยังไม่ถูก · คำตอบคือ ' + h(q.options[q.answer])) + '</b>' + (q.explain ? '<div class="x">' + h(q.explain) + '</div>' : '') + solHtml(q.sol) + '</div>';
             $('nx').disabled = false;
           }; });
           $('nx').onclick = function () { if (i < Q.length - 1) { i++; show(); window.scrollTo(0, 0); } else finish(); };
@@ -2593,6 +2683,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (cur) pick = 'a:' + cur.assignment;
         else if (!examId) { var sj = t.subjects.filter(function (x) { return (x.classes || []).some(function (c) { return st.grade && c.indexOf(st.grade) === 0; }); })[0]; if (sj) pick = 'n:' + sj.id; }
         sel.value = pick; sel.dataset.orig = cur ? 'a:' + cur.assignment : ''; sync();
+        var ti = el.querySelector('#' + px + '-bj1t'), setSel = el.querySelector('#' + px + '-set');
+        ti.addEventListener('input', function () { ti.dataset.own = '1'; });
+        if (setSel) setSel.addEventListener('change', function () {
+          var st2 = setFn();
+          if (!examId && !cur && /^n:|^$/.test(sel.value)) { var sj2 = t.subjects.filter(function (x) { return (x.classes || []).some(function (c) { return st2.grade && c.indexOf(st2.grade) === 0; }); })[0]; if (sj2) sel.value = 'n:' + sj2.id; }
+          if (!ti.dataset.own) { ti.value = ''; sync(); }
+        });
       });
       sel.onchange = sync;
     }
@@ -2612,7 +2709,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="setg"><div class="field"><label for="b-count">จำนวนข้อ</label><input id="b-count" type="number" min="3" max="40" value="10"></div>' +
         '<div class="field"><label for="b-dur">เวลาทำต่อคน (นาที)</label><input id="b-dur" type="number" min="0" max="180" value="20"><span class="note">0 = ถึงเวลาปิด</span></div>' +
         '<div class="field"><label for="b-max">ทำได้</label><select id="b-max">' + maxOptions(1) + '</select></div></div>' +
-        '<label class="toggle"><input type="checkbox" id="b-code" checked> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์ (กันสอบนอกห้อง)</label>' + bj1Field('b') +
+        pickField('b') + '<label class="toggle"><input type="checkbox" id="b-code" checked> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์ (กันสอบนอกห้อง)</label>' + bj1Field('b') +
         '<div class="flabel">ห้องและเวลาสอบ</div><div id="b-rows" class="brows"></div><button type="button" class="btn small soft" id="b-add">+ เพิ่มห้อง</button>' +
         '<p class="err" id="b-e"></p><div class="row"><button class="btn soft" id="b-x">ยกเลิก</button><button class="btn" id="b-ok">บันทึกตารางสอบ</button></div>', function (el, close) {
         var box = el.querySelector('#b-rows');
@@ -2632,6 +2729,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         addRow();
         bj1Mount(el, 'b', null, function () { return setOf(el.querySelector('#b-set').value); });
+        var pickOf = pickMount(el, 'b', null);
         el.querySelector('#b-add').onclick = function () { addRow(box.lastElementChild); };
         el.querySelector('#b-x').onclick = close;
         el.querySelector('#b-ok').onclick = function () {
@@ -2642,6 +2740,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             out.push({ isNew: true, setId: setId, rooms: [d.querySelector('.r-room').value], status: 'scheduled', openAt: o, closeAt: c, count: +el.querySelector('#b-count').value, durationMin: +el.querySelector('#b-dur').value, maxAttempts: +el.querySelector('#b-max').value, startCode: el.querySelector('#b-code').checked });
           });
           if (bad) return; if (!out.length) { E.textContent = 'เพิ่มอย่างน้อย 1 ห้อง'; return; }
+          var pe = ''; out.forEach(function (x) { pe = pe || pickOf(x); }); if (pe) { E.textContent = pe; return; }
           call('saveRounds', { pass: pass, rounds: out }).then(function (r) {
             if (!r.ok) { E.textContent = r.error; return; }
             bj1Save(el, 'b', r.rounds.map(function (x) { return x.examId; }), null).then(function (lk) {
@@ -2660,13 +2759,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="field"><span class="flabel">การเปิดสอบ</span><div class="seg" id="e-mode"><button type="button" data-m="scheduled">ตั้งเวลา</button><button type="button" data-m="open">เปิดเอง</button><button type="button" data-m="closed">ปิด</button></div></div>' +
         '<div class="setg" id="e-time"><div class="field"><label for="e-date">วันที่</label><input id="e-date" type="date" value="' + d0 + '"></div><div class="field"><label for="e-s">เปิด</label><input id="e-s" type="time" value="' + (r.openAt ? hm(r.openAt) : '') + '"></div><div class="field"><label for="e-e">ปิด</label><input id="e-e" type="time" value="' + (r.closeAt ? hm(r.closeAt) : '') + '"></div></div>' +
         '<div class="setg"><div class="field"><label for="e-count">จำนวนข้อ</label><input id="e-count" type="number" min="3" max="40" value="' + r.count + '"></div><div class="field"><label for="e-dur">เวลาทำ (นาที)</label><input id="e-dur" type="number" min="0" max="180" value="' + r.durationMin + '"></div><div class="field"><label for="e-max">ทำได้</label><select id="e-max">' + maxOptions(r.maxAttempts) + '</select></div></div>' +
-        '<label class="toggle"><input type="checkbox" id="e-code"' + (r.startCode ? ' checked' : '') + '> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์</label>' + bj1Field('e') +
+        pickField('e') + '<label class="toggle"><input type="checkbox" id="e-code"' + (r.startCode ? ' checked' : '') + '> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์</label>' + bj1Field('e') +
         '<p class="err" id="e-err"></p><div class="row"><button class="btn danger" id="e-del">ลบรอบนี้</button><button class="btn soft" id="e-x">ยกเลิก</button><button class="btn" id="e-ok">บันทึก</button></div>', function (el, close) {
         var mode = r.status;
         function sm() { each('#e-mode button', el, function (b) { b.className = b.dataset.m === mode ? 'on' : ''; }); el.querySelector('#e-time').hidden = mode !== 'scheduled'; }
         each('#e-mode button', el, function (b) { b.onclick = function () { mode = b.dataset.m; sm(); }; }); sm();
         el.querySelector('#e-x').onclick = close;
         bj1Mount(el, 'e', r.examId, function () { return setOf(el.querySelector('#e-set').value); });
+        var pickOf = pickMount(el, 'e', r);
         var del = el.querySelector('#e-del');
         del.onclick = function () {
           if (del.dataset.arm) return;
@@ -2682,6 +2782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           each('input[id^="e-r"]', el, function (c) { if (c.checked) rooms.push(c.value); });
           var o = { examId: r.examId, title: v('e-title'), setId: v('e-set'), rooms: rooms, status: mode, count: +v('e-count'), durationMin: +v('e-dur'), maxAttempts: +v('e-max'), startCode: el.querySelector('#e-code').checked };
           if (mode === 'scheduled') { o.openAt = toTs(v('e-date'), v('e-s')); o.closeAt = toTs(v('e-date'), v('e-e')); }
+          var pe = pickOf(o); if (pe) { el.querySelector('#e-err').textContent = pe; return; }
           call('saveRounds', { pass: pass, rounds: [o] }).then(function (x) { if (!x.ok) { el.querySelector('#e-err').textContent = x.error; return; } bj1Save(el, 'e', [r.examId], r.examId).then(function (lk) { close(); toast('บันทึกแล้ว' + (lk ? ' · ' + lk : '')); load(true); }); });
         };
       }, true);
@@ -2879,21 +2980,133 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     var CLAUDE_PROMPT = 'ช่วยสร้าง "รหัสชุดข้อสอบ" สำหรับระบบ ProofQuiz ให้หน่อย\n\nชั้น: (เช่น ม.3)\nบท: (เช่น อสมการเชิงเส้นตัวแปรเดียว)\nแบบโจทย์ที่ต้องการ:\n1. (แบบง่าย …)\n2. (แบบปานกลาง …)\n3. (แบบยาก …)\n\nรูปแบบรหัส: JSON มี id (ภาษาอังกฤษ), grade, chapter, title, formula และ types เป็นรายการแบบโจทย์ แต่ละแบบมี key, label, level (1 ง่าย 2 ปานกลาง 3 ยาก), vars (ตัวแปรสุ่ม เช่น "a":[1,9] หรือ {"range":[2,20],"step":2,"neg":0.3,"not":[0]} หรือ {"pick":[2,3,5]} หรือสูตรจากตัวแปรก่อนหน้า), where (รายการเงื่อนไข), lines (ข้อความโจทย์ ใช้ {สูตร} แทรกค่า), answer (สูตรคำตอบ), distractors (สูตรตัวลวงจากความผิดพลาดที่พบบ่อย), explain (วิธีทำ), suffix (หน่วย), integer/positive ถ้าต้องการ หรือใช้ choices + correct สำหรับข้อที่ไม่ใช่ตัวเลข\nฟังก์ชันที่ใช้ได้: abs min max round floor ceil sqrt pow mod gcd lcm sign rnd fmt par sub sup seq gseq sgn coef\nตัวเลขทุกข้อต้องสุ่มได้ไม่ซ้ำกันรายคน ตัวเลือก 4 ข้อไม่ซ้ำ และคำตอบลงตัว';
     function drawSets(B) {
-      B.innerHTML = '<div class="rankbar"><p class="note">ชุดข้อสอบทุกชุดสุ่มตัวเลขรายคนและรายครั้ง เพิ่มชุดใหม่ได้โดยขอ "รหัสชุดข้อสอบ" จาก Claude แล้ววางที่นี่ ใช้ได้ทันที</p><div class="tbtns"><button class="btn small soft" id="cpp">คัดลอกคำขอสำหรับ Claude</button><button class="btn small" id="adds">+ เพิ่มชุดข้อสอบ</button></div></div>' +
+      B.innerHTML = '<div class="rankbar"><p class="note">ชุดข้อสอบทุกชุดสุ่มตัวเลขรายคนและรายครั้ง เพิ่มชุดใหม่ได้โดยขอ "รหัสชุดข้อสอบ" จาก Claude แล้ววางที่นี่ ใช้ได้ทันที</p><div class="tbtns"><button class="btn small soft" id="cpp">คัดลอกคำขอสำหรับ Claude</button><button class="btn small" id="adds">+ เพิ่มชุดข้อสอบ</button><button class="btn small" id="addpdf">+ เพิ่มจาก PDF (ภาพ)</button></div></div>' +
         '<div class="setgrid">' + data.sets.map(function (st) {
           var used = data.rounds.filter(function (r) { return r.setId === st.id; }).length;
+          if (st.engine === 'bank') { var lc = [0, 0, 0, 0], sn = 0; st.items.forEach(function (it) { lc[it.level]++; if (it.sol) sn++; });
+            return '<article class="setcard"><div class="rc-top"><span class="eyebrow">' + h(st.grade) + '</span><span class="chip acc">ภาพจาก PDF</span></div><h3>' + h(st.chapter) + '</h3><p class="note">' + h(st.title) + '</p>' +
+              '<ul class="tlist"><li><b>' + st.items.length + '</b> ข้อในคลัง · ง่าย ' + lc[1] + ' · ปานกลาง ' + lc[2] + ' · ยาก ' + lc[3] + '</li><li>เฉลยละเอียด ' + sn + '/' + st.items.length + ' ข้อ</li><li>' + (st.practice ? 'เปิดให้ฝึก' : 'ใช้สอบเท่านั้น (ไม่เปิดให้ฝึก)') + '</li></ul>' +
+              '<p class="note">ใช้ใน ' + used + ' รอบ · id <span class="num">' + h(st.id) + '</span></p><div class="tbtns"><button class="btn small soft" data-bank="' + h(st.id) + '">ดูข้อสอบ/แก้เฉลย</button><button class="btn small soft" data-sol="' + h(st.id) + '">+ เฉลยละเอียด (PDF)</button><button class="btn small ghost" data-del="' + h(st.id) + '">ลบ</button></div></article>'; }
           return '<article class="setcard"><div class="rc-top"><span class="eyebrow">' + h(st.grade) + '</span>' + (st.builtin ? '<span class="chip acc">ในตัวระบบ</span>' : '<span class="chip mute">เพิ่มเอง</span>') + '</div><h3>' + h(st.chapter) + '</h3><p class="note">' + h(st.title) + '</p>' +
             (st.formula ? '<p class="formula-s">' + h(st.formula) + '</p>' : '') + '<ul class="tlist">' + st.types.map(function (t) { return '<li><b>' + h(t.key) + '</b> ' + h(t.label) + ' <span class="note">· ' + LEVEL[t.level] + '</span></li>'; }).join('') + '</ul>' +
             '<p class="note">ใช้ใน ' + used + ' รอบ · id <span class="num">' + h(st.id) + '</span></p><div class="tbtns"><button class="btn small soft" data-pv="' + h(st.id) + '">ดูตัวอย่างโจทย์</button>' + (st.builtin ? '' : '<button class="btn small ghost" data-code="' + h(st.id) + '">คัดลอกรหัส</button><button class="btn small ghost" data-del="' + h(st.id) + '">ลบ</button>') + '</div></article>';
         }).join('') + '</div>';
       $('cpp').onclick = function () { copyText(CLAUDE_PROMPT, 'คัดลอกคำขอแล้ว เติมชั้น บท และแบบโจทย์ แล้วส่งให้ Claude'); };
       $('adds').onclick = function () { addSet(); };
+      $('addpdf').onclick = function () { pdfTool({ mode: 'set' }); };
+      each('[data-bank]', B, function (b) { b.onclick = function () { bankView(b.dataset.bank); }; });
+      each('[data-sol]', B, function (b) { b.onclick = function () { pdfTool({ mode: 'sol', set: setOf(b.dataset.sol) }); }; });
       each('[data-pv]', B, function (b) { b.onclick = function () { previewSet(b.dataset.pv); }; });
       each('[data-code]', B, function (b) { b.onclick = function () { call('setCode', { pass: pass, setId: b.dataset.code }).then(function (x) { if (x.ok) copyText(x.code, 'คัดลอกรหัสชุดข้อสอบแล้ว'); else toast(x.error, true); }); }; });
       each('[data-del]', B, function (b) { b.onclick = function () { inlineConfirm(b, 'กดอีกครั้งเพื่อลบ', function () { call('deleteSet', { pass: pass, setId: b.dataset.del }).then(function (x) { if (!x.ok) return toast(x.error, true); toast('ลบชุดข้อสอบแล้ว'); load(true); }); }); }; });
     }
+    /* ---------- ชุดแบบภาพ (PDF) ---------- */
+    var pdfLoad = null;
+    function pdfTool(o) {
+      if (!pdfLoad) pdfLoad = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'pq-pdf.js?v=1'; sc.onload = ok; sc.onerror = function () { pdfLoad = null; no(); }; document.head.appendChild(sc); });
+      pdfLoad.then(function () {
+        var gs = {}; data.settings.roomList.forEach(function (rm) { var m = String(rm).match(/^(\d+)/); if (m) gs['ม.' + m[1]] = 1; });
+        o.grades = Object.keys(gs).sort(); if (!o.grades.length) o.grades = ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+        o.call = call; o.pass = pass; o.onDone = function () { toast(o.mode === 'sol' ? 'เพิ่มเฉลยละเอียดแล้ว' : 'เพิ่มชุดข้อสอบแล้ว ใช้สร้างตารางสอบได้เลย'); load(true); };
+        window.PQPdf.open(o);
+      }, function () { toast('โหลดเครื่องมือไม่ได้ ตรวจสัญญาณอินเทอร์เน็ต', true); });
+    }
+    function bankView(id) {
+      var st = setOf(id), used = data.rounds.some(function (r) { return r.setId === id; });
+      call('bj1Thumbs', { pass: pass, setId: id }).then(function (x) {
+        if (!x.ok) return toast(x.error, true);
+        var labs = x.labels === 'thai' ? ['ก', 'ข', 'ค', 'ง', 'จ'] : ['1', '2', '3', '4', '5'], LV = { 1: 'ง่าย', 2: 'ปานกลาง', 3: 'ยาก' }, items = x.items, dirty = false;
+        sheet('<h2>' + h(st.chapter) + ' · ' + items.length + ' ข้อ</h2><p class="note">' + (used ? 'ชุดนี้ใช้ในรอบสอบแล้ว จึงล็อกเฉลยและระดับไว้ไม่ให้คะแนนเดิมเปลี่ยน' : 'แตะคำตอบหรือระดับเพื่อแก้ แล้วกด "บันทึกการแก้ไข"') + '</p><div class="bankgrid" id="bk-g"></div>' +
+          '<p class="err" id="bk-e"></p><div class="row"><button class="btn soft" id="bk-x">ปิด</button><button class="btn" id="bk-s" disabled>บันทึกการแก้ไข</button></div>', function (el, close) {
+          var g = el.querySelector('#bk-g'), sv = el.querySelector('#bk-s');
+          function draw() {
+            g.innerHTML = items.map(function (it, i) {
+              return '<div class="bk"><img src="' + h(it.img) + '" alt="ข้อ ' + it.no + '" loading="lazy"><div class="bkr"><b>ข้อ ' + it.no + '</b><span class="bkch">' + labs.slice(0, it.n).map(function (l, k) { return '<button type="button" data-i="' + i + '" data-a="' + k + '" class="' + (k === it.answer ? 'on' : '') + '"' + (used ? ' disabled' : '') + '>' + l + '</button>'; }).join('') + '</span></div>' +
+                '<div class="bkr"><span class="bkch lv">' + [1, 2, 3].map(function (lv) { return '<button type="button" data-i="' + i + '" data-l="' + lv + '" class="' + (lv === it.level ? 'on' : '') + '"' + (used ? ' disabled' : '') + '>' + LV[lv] + '</button>'; }).join('') + '</span>' + (it.sol ? '<button type="button" class="btn small ghost" data-s="' + i + '">เฉลยละเอียด</button>' : '') + '</div></div>';
+            }).join('');
+            each('[data-a]', g, function (b) { b.onclick = function () { items[+b.dataset.i].answer = +b.dataset.a; dirty = true; sv.disabled = false; draw(); }; });
+            each('[data-l]', g, function (b) { b.onclick = function () { items[+b.dataset.i].level = +b.dataset.l; dirty = true; sv.disabled = false; draw(); }; });
+            each('[data-s]', g, function (b) { b.onclick = function () { var it = items[+b.dataset.s], z = document.createElement('div'); z.className = 'pqzoom'; z.innerHTML = '<img src="' + h(it.sol) + '" alt="เฉลยข้อ ' + it.no + '">'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); }; });
+            each('.bk img', g, function (im) { im.onclick = function () { var z = document.createElement('div'); z.className = 'pqzoom'; z.innerHTML = '<img src="' + im.src + '" alt="">'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); }; });
+          }
+          draw();
+          el.querySelector('#bk-x').onclick = close;
+          sv.onclick = function () {
+            sv.disabled = true;
+            call('setCode', { pass: pass, setId: id }).then(function (c) {
+              if (!c.ok) throw new Error(c.error);
+              var o = JSON.parse(c.code), by = {}; items.forEach(function (it) { by[it.no] = it; });
+              o.items.forEach(function (it) { var e = by[it.no]; if (e) { it.answer = e.answer; it.level = e.level; } });
+              return call('saveSet', { pass: pass, code: JSON.stringify(o) });
+            }).then(function (r) { if (!r.ok) throw new Error(r.error); close(); toast('บันทึกการแก้ไขแล้ว'); load(true); }).catch(function (e) { el.querySelector('#bk-e').textContent = e.message || e; sv.disabled = false; });
+          };
+        }, true);
+      });
+    }
+    /* เลือกข้อจากคลัง (ใช้ในสร้างตารางสอบ/แก้รอบ) */
+    function rangeText(list) {
+      var a = list.slice().sort(function (x, y) { return x - y; }), out = [], i = 0;
+      while (i < a.length) { var j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? a[i] + '-' + a[j] : String(a[i])); i = j + 1; }
+      return out.join(', ');
+    }
+    function parseRng(txt, nos) {
+      var ok = {}, out = [], seen = {}; nos.forEach(function (n) { ok[n] = 1; });
+      String(txt || '').split(/[,\s]+/).forEach(function (part) {
+        var m = part.match(/^(\d+)\s*[-–]\s*(\d+)$/), a, b;
+        if (m) { a = +m[1]; b = +m[2]; } else if (/^\d+$/.test(part)) a = b = +part; else return;
+        if (a > b) { var t = a; a = b; b = t; }
+        for (var i = a; i <= b && i <= 2000; i++) if (ok[i] && !seen[i]) { seen[i] = 1; out.push(i); }
+      });
+      return out;
+    }
+    function pickField(pf) {
+      return '<div class="pickbox" id="' + pf + '-pk" hidden><div class="flabel">ข้อสอบจากคลัง <span class="note" id="' + pf + '-pkn"></span></div>' +
+        '<div class="seg" id="' + pf + '-pm"><button type="button" data-m="rand">สุ่มจากคลัง</button><button type="button" data-m="pick">เลือกข้อเอง</button></div>' +
+        '<div class="field"><label for="' + pf + '-rng" id="' + pf + '-rl"></label><div class="pkrow"><input id="' + pf + '-rng" placeholder="เช่น 1-10 หรือ 5, 12, 18-25"><button type="button" class="btn small soft" id="' + pf + '-pg">เลือกจากภาพ</button></div><span class="note" id="' + pf + '-ph"></span></div></div>';
+    }
+    function pickMount(el, pf, r) {
+      var box = el.querySelector('#' + pf + '-pk'), cnt = el.querySelector('#' + pf + '-count'), cntF = cnt.closest('.field'), rng = el.querySelector('#' + pf + '-rng'), mode = r && r.pick && r.pick.length ? 'pick' : 'rand', st = null;
+      if (r) rng.value = rangeText(r.pick && r.pick.length ? r.pick : r.pool || []);
+      function nos() { return st ? st.items.map(function (it) { return it.no; }) : []; }
+      function upd() {
+        st = setOf(el.querySelector('#' + pf + '-set').value); var bank = st.engine === 'bank';
+        box.hidden = !bank; cntF.hidden = bank && mode === 'pick';
+        cnt.max = bank ? Math.min(120, st.items.length) : 40;
+        if (!bank) return;
+        each('#' + pf + '-pm button', el, function (b) { b.className = b.dataset.m === mode ? 'on' : ''; });
+        var list = parseRng(rng.value, nos());
+        el.querySelector('#' + pf + '-pkn').textContent = '(มี ' + st.items.length + ' ข้อ: ' + rangeText(nos()) + ')';
+        el.querySelector('#' + pf + '-rl').textContent = mode === 'pick' ? 'ข้อที่ใช้สอบ (ทุกคนได้ข้อเดียวกัน สลับลำดับ)' : 'สุ่มเฉพาะจากข้อ (เว้นว่าง = ทั้งคลัง)';
+        el.querySelector('#' + pf + '-ph').textContent = mode === 'pick' ? 'เลือกแล้ว ' + list.length + ' ข้อ' : (list.length ? 'สุ่ม ' + Math.min(+cnt.value || 0, list.length) + ' จาก ' + list.length + ' ข้อ (คุมสัดส่วนง่าย/กลาง/ยากตามคลัง)' : 'สุ่ม ' + (+cnt.value || 0) + ' ข้อจากทั้งคลัง คุมสัดส่วนระดับ แต่ละคนได้ข้อต่างกัน');
+      }
+      el.querySelector('#' + pf + '-set').addEventListener('change', function () { rng.value = ''; upd(); });
+      each('#' + pf + '-pm button', el, function (b) { b.onclick = function () { mode = b.dataset.m; upd(); }; });
+      rng.oninput = upd; cnt.addEventListener('input', upd);
+      el.querySelector('#' + pf + '-pg').onclick = function () {
+        call('bj1Thumbs', { pass: pass, setId: st.id }).then(function (x) {
+          if (!x.ok) return toast(x.error, true);
+          var sel = {}; parseRng(rng.value, nos()).forEach(function (n) { sel[n] = 1; });
+          var LV = { 1: 'ง่าย', 2: 'ปานกลาง', 3: 'ยาก' }, z = document.createElement('div'); z.className = 'pqpick';
+          z.innerHTML = '<div class="pqpick-h"><b>แตะเพื่อเลือกข้อ</b><span class="note" id="pp-n"></span><span style="flex:1"></span><button class="btn small soft" id="pp-c">ล้าง</button><button class="btn small" id="pp-ok">ใช้ข้อที่เลือก</button></div><div class="pqpick-g">' +
+            x.items.map(function (it) { return '<button type="button" class="pp' + (sel[it.no] ? ' on' : '') + '" data-n="' + it.no + '"><img src="' + h(it.img) + '" alt="" loading="lazy"><span>ข้อ ' + it.no + ' · ' + LV[it.level] + '</span></button>'; }).join('') + '</div>';
+          document.body.appendChild(z);
+          var cntUI = function () { z.querySelector('#pp-n').textContent = 'เลือก ' + Object.keys(sel).length + ' ข้อ'; }; cntUI();
+          each('.pp', z, function (b) { b.onclick = function () { var n = +b.dataset.n; if (sel[n]) delete sel[n]; else sel[n] = 1; b.classList.toggle('on', !!sel[n]); cntUI(); }; });
+          z.querySelector('#pp-c').onclick = function () { sel = {}; each('.pp', z, function (b) { b.classList.remove('on'); }); cntUI(); };
+          z.querySelector('#pp-ok').onclick = function () { rng.value = rangeText(Object.keys(sel).map(Number)); z.remove(); upd(); };
+        });
+      };
+      upd();
+      return function (o) {   /* เติม pick/pool ลงรอบสอบ คืนข้อความผิดพลาดถ้ามี */
+        if (!st || st.engine !== 'bank') { o.pick = []; o.pool = []; return ''; }
+        var list = parseRng(rng.value, nos());
+        if (mode === 'pick') { if (list.length < 1) return 'เลือกข้อที่ใช้สอบอย่างน้อย 1 ข้อ'; o.pick = list; o.pool = []; o.count = list.length; }
+        else { o.pick = []; o.pool = list; if (list.length && o.count > list.length) return 'จำนวนข้อ (' + o.count + ') มากกว่าข้อที่ให้สุ่ม (' + list.length + ')'; if (!list.length && o.count > st.items.length) return 'คลังมีแค่ ' + st.items.length + ' ข้อ'; }
+        return '';
+      };
+    }
     function sampleHtml(qs) {
-      return '<div class="samples">' + qs.map(function (q) { return '<div class="rv"><div class="rvh"><b>ข้อ ' + q.no + ' · แบบ ' + h(q.type) + ' ' + h(q.label) + '</b><span class="chip acc">' + LEVEL[q.level] + '</span></div><div class="q">' + q.lines.map(h).join('<br>') + '</div><div class="a">' + q.options.map(function (o, i) { return i === q.answer ? '<b class="okc">✓ ' + h(o) + '</b>' : h(o); }).join(' · ') + '</div>' + (q.explain ? '<div class="x">' + h(q.explain) + '</div>' : '') + '</div>'; }).join('') + '</div>';
+      return '<div class="samples">' + qs.map(function (q) { return '<div class="rv"><div class="rvh"><b>ข้อ ' + q.no + (q.srcNo ? ' · ข้อเดิม ' + q.srcNo : ' · แบบ ' + h(q.type)) + ' ' + h(q.label) + '</b><span class="chip acc">' + LEVEL[q.level] + '</span></div>' + (q.img ? picHtml(q.img) : '<div class="q">' + q.lines.map(h).join('<br>') + '</div>') + '<div class="a">' + q.options.map(function (o, i) { return i === q.answer ? '<b class="okc">✓ ' + h(o) + '</b>' : h(o); }).join(' · ') + '</div>' + (q.explain ? '<div class="x">' + h(q.explain) + '</div>' : '') + solHtml(q.sol) + '</div>'; }).join('') + '</div>';
     }
     function previewSet(id) {
       var st = setOf(id);
@@ -3027,7 +3240,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<h3>รายข้อ</h3><div class="tbl-wrap"><table><thead><tr><th>ข้อ</th><th>แบบ</th><th>ผล</th><th>เวลา</th><th>หมายเหตุ</th></tr></thead><tbody>' +
           r.questions.map(function (q) {
             var ok = q.choice === q.answer, fast = ok && q.ms > 0 && q.ms < q.minTime * 1000;
-            return '<tr><td class="n">' + q.no + '</td><td>' + h(q.label) + ' <span class="note">×' + q.w + '</span></td><td>' + (q.choice < 0 || q.choice == null ? '<span class="chip mute">ไม่ตอบ</span>' : ok ? '<span class="chip ok">ถูก</span>' : '<span class="chip bad">ผิด</span>') + '</td>' +
+            return '<tr><td class="n">' + q.no + '</td><td>' + (q.srcNo ? '<span class="num">ข้อ ' + q.srcNo + '</span> ' : '') + h(q.label) + ' <span class="note">×' + q.w + '</span></td><td>' + (q.choice < 0 || q.choice == null ? '<span class="chip mute">ไม่ตอบ</span>' : ok ? '<span class="chip ok">ถูก</span>' : '<span class="chip bad">ผิด</span>') + '</td>' +
               '<td class="n">' + (q.ms ? Math.round(q.ms / 1000) + ' วิ' : '-') + '</td><td>' + (q.afterAway ? '<span class="chip bad">ตอบทันทีหลังกลับมา</span> ' : '') + (fast ? '<span class="chip warn">เร็วกว่า ' + q.minTime + ' วิ</span> ' : '') + (q.changes ? '<span class="note">เปลี่ยนคำตอบ ' + q.changes + ' ครั้ง</span>' : '') + '</td></tr>';
           }).join('') + '</tbody></table></div>' +
           (a.events.length ? '<h3>บันทึกเหตุการณ์</h3><div class="tl">' + a.events.map(function (e) { return '<div><span class="num">' + hm(e.at) + ':' + p2(new Date(e.at).getSeconds()) + '</span><span>ข้อ ' + ((e.q || 0) + 1) + ' · ' + (evName[e.t] || e.t) + (e.ms ? ' ' + Math.round(e.ms / 1000) + ' วินาที' : '') + '</span></div>'; }).join('') + '</div>' : '') +

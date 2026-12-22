@@ -50,6 +50,26 @@ async function load(env, need) {
   return D;
 }
 
+/* ---------- ภาพโจทย์/เฉลย (ชุดแบบภาพ) ----------
+   เก็บใน Storage แบบส่วนตัว (bucket pq-img) · ส่งให้หน้าเว็บเป็นลิงก์ที่หมดอายุเอง เฉพาะในคำตอบที่มีโจทย์ (เริ่มสอบ ผลสอบ รายละเอียด ตัวอย่าง ฝึก) */
+const IMG_RE = /^pqimg\/[A-Za-z0-9_-]{2,40}\/[A-Za-z0-9_.-]{1,60}$/;
+function collectImgs(o, out) {
+  if (Array.isArray(o)) o.forEach((x) => collectImgs(x, out));
+  else if (o && typeof o === 'object') for (const k of Object.keys(o)) { const v = o[k]; if ((k === 'img' || k === 'sol') && typeof v === 'string' && IMG_RE.test(v)) out.add(v); else if (v && typeof v === 'object') collectImgs(v, out); }
+  return out;
+}
+function replaceImgs(o, map) {
+  if (Array.isArray(o)) o.forEach((x) => replaceImgs(x, map));
+  else if (o && typeof o === 'object') for (const k of Object.keys(o)) { const v = o[k]; if ((k === 'img' || k === 'sol') && typeof v === 'string' && map[v]) o[k] = map[v]; else if (v && typeof v === 'object') replaceImgs(v, map); }
+  return o;
+}
+async function signAll(out, env, seconds) {
+  const paths = [...collectImgs(out, new Set())];
+  if (!paths.length || !env.sign) return out;
+  return replaceImgs(out, await env.sign(paths, seconds));
+}
+function setsRow(D, id) { return ((D.kv && D.kv.sets) || []).find((x) => x.id === id); }
+
 /* คำสั่งเพิ่มของ BJ1 (ไม่ได้อยู่ใน Core) */
 async function bj1(action, p, env, teacherUid, D) {
   if (!teacherUid) return err('รหัสครูไม่ถูกต้อง');
@@ -72,6 +92,31 @@ async function bj1(action, p, env, teacherUid, D) {
     return { ok: true, assignmentId: aid };
   }
   if (action === 'importLegacy') return importLegacy(p, env, D);
+  if (action === 'bj1Upload') {
+    const path = String(p.path || ''), type = String(p.type || 'image/jpeg'), b64 = String(p.data || '');
+    if (!IMG_RE.test(path)) return err('ชื่อไฟล์ภาพไม่ถูกต้อง');
+    if (!/^image\/(jpeg|webp|png)$/.test(type)) return err('รองรับเฉพาะภาพ jpg / webp / png');
+    if (b64.length > 2000000) return err('ภาพใหญ่เกินไป');
+    await env.upload(path, b64, type);
+    return { ok: true, path };
+  }
+  if (action === 'bj1SetSol') {
+    const row = setsRow(D, String(p.setId || ''));
+    if (!row) return err('ไม่พบชุดข้อสอบ');
+    let o; try { o = JSON.parse(row.code); } catch (e) { return err('อ่านชุดข้อสอบไม่ได้'); }
+    if (o.engine !== 'bank') return err('เพิ่มเฉลยละเอียดได้เฉพาะชุดแบบภาพ');
+    const sols = p.sols || {}, pre = 'pqimg/' + row.id + '/';
+    for (const it of o.items || []) { const v = sols[String(it.no)]; if (v === undefined) continue; if (v && !(IMG_RE.test(v) && v.indexOf(pre) === 0)) return err('ภาพเฉลยข้อ ' + it.no + ' ไม่ถูกต้อง'); it.sol = v || ''; }
+    const sets = D.kv.sets.map((x) => (x.id === row.id ? Object.assign({}, x, { code: JSON.stringify(o) }) : x));
+    await env.rpc('pq_save', { p_ops: [{ op: 'kv', k: 'sets', v: sets }] });
+    return { ok: true, count: (o.items || []).filter((it) => it.sol).length };
+  }
+  if (action === 'bj1Thumbs') {
+    const row = setsRow(D, String(p.setId || ''));
+    if (!row) return err('ไม่พบชุดข้อสอบ');
+    let o; try { o = JSON.parse(row.code); } catch (e) { return err('อ่านชุดข้อสอบไม่ได้'); }
+    return signAll({ ok: true, items: (o.items || []).map((it) => ({ no: it.no, level: it.level, n: it.n, answer: it.answer, img: it.img, sol: it.sol || '' })), labels: o.labels || 'num' }, env, 3600);
+  }
   return err('ไม่รู้จักคำสั่ง ' + action);
 }
 
@@ -83,8 +128,11 @@ async function importLegacy(p, env, D) {
   const roster = new Set(((await env.rpc('pq_load', { p_need: { roster: 'all' } })).roster || []).map((r) => r.sid));
   const settings = Object.assign({}, x.settings || {}, { rosterLocked: true, joinCode: '' });
   ops.push({ op: 'kv', k: 'settings', v: settings });
-  if (x.rounds) ops.push({ op: 'kv', k: 'rounds', v: x.rounds });
-  if (x.sets) ops.push({ op: 'kv', k: 'sets', v: x.sets });
+  /* นำเข้าซ้ำ: รวมกับของที่มีอยู่ (รอบสอบ/ชุดที่สร้างหลังย้ายระบบ เช่นชุดแบบภาพ ไม่หาย) */
+  const merge = (cur, inc, key) => { const m = new Map((cur || []).map((r) => [r[key], r])); (inc || []).forEach((r) => m.set(r[key], r)); return [...m.values()]; };
+  const kv0 = (D && D.kv) || {};
+  if (x.rounds) ops.push({ op: 'kv', k: 'rounds', v: merge(kv0.rounds, x.rounds, 'examId') });
+  if (x.sets) ops.push({ op: 'kv', k: 'sets', v: merge(kv0.sets, x.sets, 'id') });
   let a = 0, s = 0, pr = 0; const missing = new Set();
   (x.attempts || []).forEach((r) => { if (skip.has(String(r.sid))) return; r.sid = fix(r.sid); if (!roster.has(r.sid)) missing.add(r.sid); ops.push({ op: 'att', data: r }); a++; });
   (x.summary || []).forEach((r) => { if (skip.has(String(r.sid))) return; r.sid = fix(r.sid); if (!roster.has(r.sid)) missing.add(r.sid); ops.push({ op: 'sum', data: r }); s++; });
@@ -147,6 +195,7 @@ export async function run(body, env) {
       if (action === 'teacher' && out.settings) { out.settings.rosterLocked = true; }
       if (action === 'config') { out.canRegister = false; out.bj1 = true; }
     }
+    if (out && out.ok && /^(start|submit|result|detail|practice|previewSet)$/.test(action)) out = await signAll(out, env, action === 'start' ? 4 * 3600 : 2 * 3600);
     return out;
   }
   return err('ระบบยุ่ง ลองใหม่อีกครั้ง');

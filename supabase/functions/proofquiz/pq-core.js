@@ -250,12 +250,49 @@ var QGen = (function () {
 
   /* ================= ชุดข้อสอบ ================= */
   var LEVEL_MIN = { 1: 8, 2: 12, 3: 20 }; // วินาที: ตอบถูกเร็วกว่านี้ = น่าสงสัย
+  /* ชุดแบบภาพ (engine "bank"): โจทย์เป็นภาพตัดจาก PDF · ตัวเลือกอยู่ในภาพ จึงสลับได้แค่ลำดับข้อ · อ่านภาพ/รูปใช้เวลามากกว่า */
+  var BANK_MIN = { 1: 15, 2: 25, 3: 40 };
+  var BANK_LABELS = { num: ['1', '2', '3', '4', '5'], thai: ['ก', 'ข', 'ค', 'ง', 'จ'] };
+  var LEVEL_TH = { 1: 'ง่าย', 2: 'ปานกลาง', 3: 'ยาก' };
+  function normBank(o, set) {
+    set.labels = o.labels === 'thai' ? 'thai' : 'num'; set.practice = o.practice === true;
+    set.items = (o.items || []).map(function (it, i) {
+      var n = Math.max(2, Math.min(5, +it.n || 4)), a = +it.answer;
+      if (!(a >= 0 && a < n)) throw new Error('ข้อ ' + (it.no || i + 1) + ' ยังไม่มีเฉลย');
+      if (!/^pqimg\/[A-Za-z0-9_\/.-]+$/.test(String(it.img || ''))) throw new Error('ข้อ ' + (it.no || i + 1) + ' ไม่มีภาพโจทย์');
+      return { no: +it.no || i + 1, img: String(it.img), n: n, answer: a, level: Math.max(1, Math.min(3, +it.level || 1)), sol: /^pqimg\//.test(String(it.sol || '')) ? String(it.sol) : '' };
+    });
+    if (!set.items.length) throw new Error('ชุดข้อสอบแบบภาพต้องมีอย่างน้อย 1 ข้อ');
+    var seen = {}; set.items.forEach(function (it) { if (seen[it.no]) throw new Error('เลขข้อ ' + it.no + ' ซ้ำ'); seen[it.no] = 1; });
+    [1, 2, 3].forEach(function (lv) { var k = set.items.filter(function (it) { return it.level === lv; }).length; if (k) set.types.push({ key: 'L' + lv, label: LEVEL_TH[lv], level: lv, share: k, minTime: BANK_MIN[lv] }); });
+    return set;
+  }
+  /* เลือกข้อ: pick = ครูเลือกเอง (ทุกคนได้ชุดเดียวกัน สลับลำดับ) · ไม่งั้นสุ่ม count ข้อจาก pool (หรือทั้งคลัง) คุมสัดส่วนระดับ */
+  function bankExam(set, r, count, opts) {
+    opts = opts || {};
+    var byNo = {}; set.items.forEach(function (it) { byNo[it.no] = it; });
+    var chosen;
+    if (opts.pick && opts.pick.length) chosen = opts.pick.map(function (n) { return byNo[n]; }).filter(Boolean);
+    else {
+      var pool = opts.pool && opts.pool.length ? opts.pool.map(function (n) { return byNo[n]; }).filter(Boolean) : set.items.slice();
+      count = Math.min(count || pool.length, pool.length);
+      var groups = [1, 2, 3].map(function (lv) { return r.shuffle(pool.filter(function (it) { return it.level === lv; })); }).filter(function (g) { return g.length; });
+      var tot = pool.length, take = groups.map(function (g) { return Math.floor(count * g.length / tot); }), left = count - take.reduce(function (a, b) { return a + b; }, 0);
+      for (var i = groups.length - 1; left > 0; i = (i - 1 + groups.length) % groups.length) { if (take[i] < groups[i].length) { take[i]++; left--; } }
+      chosen = [].concat.apply([], groups.map(function (g, gi) { return g.slice(0, take[gi]); }));
+    }
+    var labs = BANK_LABELS[set.labels] || BANK_LABELS.num;
+    return r.shuffle(chosen).map(function (it) {
+      return { type: 'L' + it.level, label: 'โจทย์ภาพ', level: it.level, minTime: BANK_MIN[it.level], lines: [], img: it.img, sol: it.sol, srcNo: it.no, options: labs.slice(0, it.n), answer: it.answer, explain: '' };
+    });
+  }
   function normSet(o) {
     if (!o || typeof o !== 'object') throw new Error('รหัสชุดข้อสอบต้องเป็นวัตถุ JSON');
     var set = { id: String(o.id || '').trim(), grade: String(o.grade || '').trim(), chapter: String(o.chapter || '').trim(), title: String(o.title || o.chapter || '').trim(), formula: String(o.formula || ''),
       weights: o.weights, engine: o.engine || 'template', builtin: !!o.builtin, types: [] };
     if (!/^[A-Za-z0-9_-]{2,40}$/.test(set.id)) throw new Error('id ต้องเป็นภาษาอังกฤษ ตัวเลข - หรือ _ ยาว 2–40 ตัว');
     if (!set.grade || !set.chapter) throw new Error('ต้องมี grade และ chapter');
+    if (set.engine === 'bank') return normBank(o, set);
     (o.types || []).forEach(function (t, i) {
       var key = String(t.key || String.fromCharCode(65 + i));
       var lv = Math.max(1, Math.min(3, +t.level || 1));
@@ -276,7 +313,7 @@ var QGen = (function () {
     var s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
     if (a < 0 || b < a) throw new Error('ไม่พบรหัสชุดข้อสอบ (ต้องขึ้นต้นด้วย { และจบด้วย })');
     var o; try { o = JSON.parse(s.slice(a, b + 1)); } catch (e) { throw new Error('รหัสชุดข้อสอบไม่ใช่ JSON ที่ถูกต้อง: ' + e.message); }
-    o.engine = 'template'; o.builtin = false;
+    o.engine = o.engine === 'bank' ? 'bank' : 'template'; o.builtin = false;
     return normSet(o);
   }
   /* จำนวนข้อแต่ละแบบ: ตามสัดส่วน share เศษให้แบบที่ยากกว่าก่อน (ม.5 ลำดับเลขคณิต 10 ข้อ = 3 / 3 / 4) */
@@ -287,8 +324,9 @@ var QGen = (function () {
     for (var i = 0; left > 0; i++, left--) n[order[i % order.length]]++;
     return n;
   }
-  function generateExam(set, seedStr, count) {
+  function generateExam(set, seedStr, count, opts) {
     count = count || 10;
+    if (set.engine === 'bank') return bankExam(set, rngFrom(String(seedStr) + '|' + set.id), count, opts).map(function (q, i) { q.no = i + 1; return q; });
     var r = rngFrom(String(seedStr) + '|' + set.id), n = mix(set, count), out = [], st = {};
     set.types.forEach(function (t, ti) {
       for (var i = 0; i < n[ti]; i++) {
@@ -298,7 +336,7 @@ var QGen = (function () {
     });
     return out.map(function (q, i) { q.no = i + 1; return q; });
   }
-  function publicExam(exam) { return exam.map(function (q) { return { no: q.no, type: q.type, label: q.label, level: q.level, lines: q.lines, options: q.options, minTime: q.minTime }; }); }
+  function publicExam(exam) { return exam.map(function (q) { var o = { no: q.no, type: q.type, label: q.label, level: q.level, lines: q.lines, options: q.options, minTime: q.minTime }; if (q.img) o.img = q.img; return o; }); }
   /* ตรวจชุดข้อสอบ: สร้างหลายชุดแล้วเช็กว่าไม่มีข้อผิดพลาด ตัวเลือกไม่ซ้ำ */
   function validateSet(set, runs, count) {
     runs = runs || 200; count = count || 10;
@@ -358,12 +396,17 @@ var Core = (function () {
     return out;
   }
   function findSet(sets, id) { for (var i = 0; i < sets.length; i++) if (sets[i].id === id) return sets[i]; return null; }
-  function setMeta(set) { return { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level }; }) }; }
+  function setMeta(set) { var m = { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level }; }) };
+    if (set.engine === 'bank') { m.engine = 'bank'; m.labels = set.labels; m.practice = set.practice; m.items = set.items.map(function (it) { return { no: it.no, level: it.level, n: it.n, sol: !!it.sol }; }); }
+    return m; }
 
   /* ---------- รอบสอบ ---------- */
+  function intList(v) { var seen = {}, out = []; (Array.isArray(v) ? v : []).forEach(function (x) { x = Math.round(+x); if (x > 0 && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
   function normRound(r) {
+    var pick = intList(r.pick).slice(0, 120);
     return { examId: String(r.examId), title: String(r.title || 'รอบสอบ'), setId: String(r.setId || ''), rooms: (r.rooms || []).map(String).filter(Boolean),
-      count: Math.max(3, Math.min(40, +r.count || 10)), durationMin: Math.max(0, Math.min(180, r.durationMin == null || r.durationMin === '' ? 20 : +r.durationMin)),
+      pick: pick, pool: intList(r.pool).slice(0, 500),
+      count: pick.length ? pick.length : Math.max(3, Math.min(120, +r.count || 10)), durationMin: Math.max(0, Math.min(180, r.durationMin == null || r.durationMin === '' ? 20 : +r.durationMin)),
       maxAttempts: Math.max(0, Math.min(20, r.maxAttempts == null || r.maxAttempts === '' ? 1 : +r.maxAttempts)),
       status: ['open', 'closed', 'scheduled'].indexOf(r.status) >= 0 ? r.status : 'closed', openAt: +r.openAt || 0, closeAt: +r.closeAt || 0, created: +r.created || 0,
       startCode: r.startCode === true || r.startCode === 'true', revealed: !!r.revealed, sids: (r.sids || []).map(String).filter(Boolean), retakeOf: String(r.retakeOf || ''), capScore: Math.max(0, +r.capScore || 0) };
@@ -401,7 +444,7 @@ var Core = (function () {
   /* ---------- คะแนน: ถ่วงน้ำหนักตามความยาก แปลงเป็นคะแนนเต็ม ปัดเป็นจำนวนเต็ม ---------- */
   function seedOf(round, att) { return round.examId + '|' + att.sid + '|' + att.no; }
   function grade(att, s, round, set) {
-    var exam = QGen.generateExam(set, seedOf(round, att), round.count), w = set.weights ? parseWeights(set.weights) : s.w;
+    var exam = QGen.generateExam(set, seedOf(round, att), round.count, { pick: round.pick, pool: round.pool }), w = set.weights ? parseWeights(set.weights) : s.w;
     var correct = 0, raw = 0, rawMax = 0, detail = [];
     for (var i = 0; i < exam.length; i++) {
       var a = (att.answers || [])[i] || {}, q = exam[i], ok = a.choice === q.answer, wt = w[q.level];
@@ -509,7 +552,7 @@ var Core = (function () {
         if (set.id && sweep(store, s, r, set, atts, now)) { atts = store.getAttempts(r.examId, st.sid); sum = (store.listSummary() || []).filter(function (x) { return x.examId === r.examId && String(x.sid) === String(st.sid); })[0]; }
         doing = atts.some(function (a) { return a.status === 'doing'; }); used = atts.filter(function (a) { return a.status === 'done'; }).length;
       }
-      var item = { examId: r.examId, title: r.title, chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
+      var item = { examId: r.examId, title: r.title, bank: set.engine === 'bank', chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
         maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: r.startCode, retake: !!r.retakeOf, capScore: r.capScore };
       item.canStart = stt === 'open' && (doing || !r.maxAttempts || used < r.maxAttempts);
       if (stt === 'open' || (stt === 'upcoming' && r.openAt - now < 14 * 864e5)) list.push(item);
@@ -520,7 +563,7 @@ var Core = (function () {
     history.sort(function (a, b) { return b.lastAt - a.lastAt; });
     var g = gradeOf(st.room), pr = (store.listPractice() || []).filter(function (x) { return String(x.sid) === String(st.sid); }), pc = {};
     pr.forEach(function (x) { var c = pc[x.setId] || (pc[x.setId] = { n: 0, best: 0, total: 0 }); c.n++; if (x.correct / x.total > c.best / (c.total || 1) || !c.total) { c.best = x.correct; c.total = x.total; } });
-    var practice = sets.filter(function (x) { return !g || x.grade === g; }).map(function (x) { var c = pc[x.id] || { n: 0 }; return { setId: x.id, grade: x.grade, chapter: x.chapter, title: x.title, count: c.n, best: c.n ? c.best + '/' + c.total : '' }; });
+    var practice = sets.filter(function (x) { return (!g || x.grade === g) && (x.engine !== 'bank' || x.practice); }).map(function (x) { var c = pc[x.id] || { n: 0 }; return { setId: x.id, grade: x.grade, chapter: x.chapter, title: x.title, count: c.n, best: c.n ? c.best + '/' + c.total : '' }; });
     return { ok: true, student: pubStudent(st), grade: g, rounds: list, history: history, practice: practice, passMark: s.passMark, serverNow: now };
   }
 
@@ -577,10 +620,10 @@ var Core = (function () {
   function result(store, s, round, set, att, now) {
     var g = grade(att, s, round, set), list = store.getAttempts(round.examId, att.sid), b = best(list), done = list.filter(function (a) { return a.status === 'done'; });
     var stt = state(round, now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
-    var out = { ok: true, done: true, examId: round.examId, setId: set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
+    var out = { ok: true, done: true, examId: round.examId, setId: set.engine === 'bank' && !set.practice ? '' : set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
       best: b ? b.score : att.score, bestNo: b ? b.no : att.no, used: done.length, maxAttempts: round.maxAttempts, left: left, canRetry: stt === 'open' && left !== 0,
       attempts: done.map(function (a) { return { no: a.no, score: a.score, correct: a.correct, total: a.total, timeMs: a.timeMs, at: a.submittedAt }; }) };
-    if (s.showAnswers) out.review = g.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, lines: q.lines, options: q.options, answer: q.answer, choice: an.choice, explain: q.explain }; });
+    if (s.showAnswers) out.review = g.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, lines: q.lines, options: q.options, answer: q.answer, choice: an.choice, explain: q.explain, img: q.img, sol: q.sol }; });
     return out;
   }
   function needTeacher(s, p) { return String(p.pass) !== String(s.teacherPass); }
@@ -636,7 +679,7 @@ var Core = (function () {
         store.putAttempt(att);
         return { ok: true, token: att.token, resumed: att.events.length > 0 && att.events.some(function (e) { return e.t === 'resume'; }), no: att.no, maxAttempts: c.r.maxAttempts, capped: !!att.capped,
           student: pubStudent(au.st), round: { examId: c.r.examId, title: c.r.title, count: c.r.count }, set: { chapter: c.set.chapter, formula: c.set.formula },
-          questions: QGen.publicExam(QGen.generateExam(c.set, seedOf(c.r, att), c.r.count)), answers: att.answers, current: att.current, deadline: att.deadline, serverNow: now };
+          questions: QGen.publicExam(QGen.generateExam(c.set, seedOf(c.r, att), c.r.count, { pick: c.r.pick, pool: c.r.pool })), answers: att.answers, current: att.current, deadline: att.deadline, serverNow: now };
       }
 
       case 'sync': {
@@ -747,7 +790,7 @@ var Core = (function () {
         var g5 = grade(att, s, c.r, c.set);
         return { ok: true, full: s.fullScore, attempts: list.map(function (a) { return { no: a.no, status: a.status, score: a.score, risk: a.risk, riskLevel: a.riskLevel }; }),
           attempt: { no: att.no, status: att.status, timeMs: att.timeMs, score: att.score, raw: att.raw, rawMax: att.rawMax, correct: att.correct, total: att.total, risk: att.risk, riskLevel: att.riskLevel, flags: att.flags || [], events: att.events || [], auto: att.auto || '' },
-          questions: g5.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, level: q.level, w: g5.w[q.level], lines: q.lines, options: q.options, answer: q.answer, explain: q.explain, minTime: q.minTime, choice: an.choice, ms: an.ms, changes: an.changes, afterAway: an.afterAway }; }) };
+          questions: g5.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, level: q.level, w: g5.w[q.level], lines: q.lines, options: q.options, answer: q.answer, explain: q.explain, minTime: q.minTime, choice: an.choice, ms: an.ms, changes: an.changes, afterAway: an.afterAway, img: q.img, sol: q.sol, srcNo: q.srcNo }; }) };
       }
 
       case 'saveRounds': {
@@ -759,7 +802,7 @@ var Core = (function () {
           if (!x.isNew && !ex) return err('ไม่พบรอบสอบ ' + x.examId);
           var merged = {}; var base = ex || { created: now + i, status: 'scheduled' };
           for (var k in base) merged[k] = base[k];
-          ['title', 'setId', 'rooms', 'count', 'durationMin', 'maxAttempts', 'status', 'openAt', 'closeAt', 'startCode', 'revealed', 'sids', 'retakeOf', 'capScore'].forEach(function (k) { if (x[k] !== undefined) merged[k] = x[k]; });
+          ['title', 'setId', 'rooms', 'count', 'durationMin', 'maxAttempts', 'status', 'openAt', 'closeAt', 'startCode', 'revealed', 'sids', 'retakeOf', 'capScore', 'pick', 'pool'].forEach(function (k) { if (x[k] !== undefined) merged[k] = x[k]; });
           var set3 = findSet(sets2, merged.setId); if (!set3) return err('กรุณาเลือกชุดข้อสอบ');
           if (x.isNew) {
             var d = new Date(+merged.openAt || now), stem = (merged.retakeOf ? 'RT-' : '') + (set3.id.replace(/[^A-Za-z0-9]/g, '').slice(0, 10) || 'R') + '-' + ((merged.rooms || [])[0] || 'ALL').replace(/[^0-9A-Za-z]/g, '') + '-' + pad2(d.getMonth() + 1) + pad2(d.getDate());
@@ -767,7 +810,7 @@ var Core = (function () {
             if (!/^[A-Za-z0-9_-]{2,40}$/.test(id)) return err('รหัสรอบสอบใช้ได้เฉพาะภาษาอังกฤษ ตัวเลข - และ _');
             merged.examId = id;
             if (!x.title) merged.title = set3.title + ' · ม.' + ((merged.rooms || []).join(', ') || 'ทุกห้อง');
-          } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId)) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
+          } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId || JSON.stringify(intList(merged.pick)) !== JSON.stringify(ex.pick) || JSON.stringify(intList(merged.pool)) !== JSON.stringify(ex.pool))) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
           var nr = normRound(merged);
           if (nr.status === 'scheduled' && !(nr.openAt && nr.closeAt && nr.closeAt > nr.openAt)) return err('รอบ "' + nr.title + '" เวลาปิดต้องหลังเวลาเปิด');
           cur2 = cur2.filter(function (r) { return r.examId !== nr.examId; }); cur2.push(nr); saved.push(nr);
@@ -835,6 +878,7 @@ var Core = (function () {
         au = auth(store, p); if (au.e) return au.e;
         var ps = findSet(allSets(store), p.setId); if (!ps) return err('ไม่พบชุดข้อสอบ');
         var gg = gradeOf(au.st.room); if (gg && ps.grade !== gg) return err('ชุดนี้ไม่ใช่ของชั้นเรียนของคุณ');
+        if (ps.engine === 'bank' && !ps.practice) return err('ชุดนี้ใช้สอบเท่านั้น ยังไม่เปิดให้ฝึก');
         var qs = QGen.generateExam(ps, 'P|' + au.st.sid + '|' + now, Math.max(3, Math.min(20, +p.count || 10)));
         return { ok: true, set: setMeta(ps), questions: qs, serverNow: now };
       }
@@ -892,7 +936,7 @@ var Core = (function () {
           if (!sidsR.length) return err('ไม่มีนักเรียนที่ต้องสอบซ่อมตามเกณฑ์นี้');
           var roomsR = []; rost.forEach(function (x) { if (sidsR.indexOf(x.sid) >= 0 && roomsR.indexOf(x.room) < 0) roomsR.push(x.room); });
           var mr = handle('saveRounds', { pass: p.pass, rounds: [{ isNew: true, setId: c.r.setId, rooms: roomsR, sids: sidsR, retakeOf: c.r.examId, capScore: p.cap === 'pass' ? pm : 0,
-            title: 'สอบซ่อม · ' + c.set.chapter + ' · ม.' + roomsR.join(', ม.'), status: 'scheduled', openAt: +p.openAt, closeAt: +p.closeAt, count: c.r.count,
+            title: 'สอบซ่อม · ' + c.set.chapter + ' · ม.' + roomsR.join(', ม.'), status: 'scheduled', openAt: +p.openAt, closeAt: +p.closeAt, count: c.r.count, pick: c.r.pick, pool: c.r.pool,
             durationMin: p.durationMin == null ? c.r.durationMin : +p.durationMin, maxAttempts: p.maxAttempts == null ? 1 : +p.maxAttempts, startCode: !!p.startCode }] }, store, now);
           if (!mr.ok) return mr;
           return { ok: true, round: mr.rounds[0], count: sidsR.length };

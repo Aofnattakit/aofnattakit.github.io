@@ -22,11 +22,31 @@ async function userId(jwt: string) {
   return (await rpc('pq_is_teacher', { p_uid: u.id })) ? u.id : null;
 }
 
+/* ภาพโจทย์ใน Storage (bucket ส่วนตัว pq-img) · path ในชุดข้อสอบเขียนเป็น pqimg/<ชุด>/<ไฟล์> */
+const BUCKET = 'pq-img';
+const key = (p: string) => p.replace(/^pqimg\//, '');
+async function upload(path: string, b64: string, type: string) {
+  const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const r = await fetch(`${URL0}/storage/v1/object/${BUCKET}/${key(path)}`, { method: 'POST', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, 'Content-Type': type, 'x-upsert': 'true', 'Cache-Control': 'max-age=31536000' }, body: bin });
+  if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 200));
+}
+async function sign(paths: string[], seconds: number) {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < paths.length; i += 200) {
+    const part = paths.slice(i, i + 200);
+    const r = await fetch(`${URL0}/storage/v1/object/sign/${BUCKET}`, { method: 'POST', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: seconds, paths: part.map(key) }) });
+    if (!r.ok) throw new Error('sign ' + r.status);
+    const arr = await r.json();
+    (arr || []).forEach((x: { path: string; signedURL?: string }, j: number) => { if (x && x.signedURL) out[part[j]] = `${URL0}/storage/v1${x.signedURL}`; });
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return new Response(JSON.stringify({ ok: true, service: 'ProofQuiz · BJ1' }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
   let out;
-  try { out = await run(await req.text(), { rpc, userId }); }
+  try { out = await run(await req.text(), { rpc, userId, upload, sign }); }
   catch (e) { console.error(e); out = { ok: false, error: 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง', code: 'server' }; }
   return new Response(JSON.stringify(out), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
 });
