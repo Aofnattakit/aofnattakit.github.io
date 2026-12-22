@@ -1,2 +1,1 @@
-select id, public, file_size_limit from storage.buckets where id='pq-img';
-select count(*) as pq_img_objects from storage.objects where bucket_id='pq-img';
+select (select count(*) from storage.buckets where id='pq-img' and public=false) as bucket_private, (select count(*) from storage.objects where bucket_id='pq-img') as objects;
