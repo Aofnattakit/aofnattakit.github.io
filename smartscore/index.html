@@ -548,6 +548,28 @@ body.locked #teacherTabs,body.locked .hero-btns,body.locked .float,body.locked .
 /* ===== phase 1.1 ===== */
 .type.g-post{background:#efe6fb;color:#7a3fc4}
 .type-seg button.on[data-t="mid"]{color:#c9640f} .type-seg button.on[data-t="post"]{color:#7a3fc4} .type-seg button.on[data-t="final"]{color:#c23a6a}
+.ci-multi{display:flex;flex-direction:column;gap:10px}.ci-multi>#ciMultiBtn{align-self:flex-start}.ci-multi>#ciMultiBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#ciMultiBox{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface-solid);gap:10px}
+.cim-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+.cim-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.cim-row.on{border-color:var(--accent);background:var(--accent-soft)}
+.cim-ck{display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0;flex:1}.cim-ck input{width:22px;height:22px;flex:0 0 auto}
+.cim-ck span{display:flex;flex-direction:column;min-width:0}.cim-ck small{color:var(--muted);font-size:.8rem}
+.cim-pre{display:flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap}.cim-pre input{width:64px;text-align:center;padding:6px}
+.found.mbar{display:none}.found.mbar.show{display:flex}.found.mbar.none{border-color:var(--line-strong);background:var(--surface-solid)}
+.mbar-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}.mchip{padding:6px 10px;border-radius:999px;font-size:.88rem;font-weight:600}
+.mchip.new{background:var(--ok-soft);color:var(--ink)}.mchip.old{background:var(--line);color:var(--muted)}.mchip i{font-style:normal;font-weight:400}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:1fr 70px auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--surface-solid);border:1px solid var(--line);opacity:.55}
+.mrow.on{opacity:1;border-color:var(--ok,#1a9e63)}
+.mrow .mt{display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;font-weight:600;text-align:left;cursor:pointer;color:var(--ink);padding:8px 2px;min-height:44px}
+.mrow .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line-strong);flex:0 0 auto;display:grid;place-items:center}
+.mrow.on .box{background:var(--ok,#1a9e63);border-color:var(--ok,#1a9e63)}.mrow.on .box::after{content:"✓";color:#fff;font-weight:800}
+.mrow:not(.on) .mt{text-decoration:line-through}
+.mrow input{width:100%;text-align:center;padding:8px 4px;font-size:1.05rem}
+.mrow.done{grid-template-columns:1fr auto;opacity:.7;background:var(--line)}
+.cim-sum{display:flex;flex-direction:column;gap:4px}
 .preset{display:flex;flex-direction:column;gap:10px;border-radius:16px;padding:14px;background:linear-gradient(135deg,#e7f3ff,#f1f9ff);border:1px solid #c6def5}
 .preset-top{display:flex;align-items:baseline;gap:8px;font-weight:600;color:var(--muted)}
 .preset-top b{font-family:var(--f-display);font-size:2.4rem;line-height:1;color:var(--accent)}
@@ -824,12 +846,13 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
   <div class="grid2">
     <div class="panel stack">
       <div class="ptitle"><span class="ico">🔎</span><h2>รับตรวจงาน</h2></div>
-      <div class="col">
+      <div class="col" id="ciAssignCol">
         <label for="ciAssign">ชิ้นงานที่กำลังตรวจ</label>
         <select id="ciAssign" onchange="ciAssignChange()"></select>
         <div class="small muted" id="ciDueInfo"></div>
       </div>
-      <div class="col">
+      <div class="ci-multi"><button type="button" class="btn quiet sm" id="ciMultiBtn" onclick="ciMultiToggle()">☰ ตรวจหลายงานพร้อมกัน</button><div id="ciMultiBox" class="stack" hidden></div></div>
+      <div class="col" id="ciModeCol">
         <span class="label">เมื่อสแกนเจอ</span>
         <div class="seg" id="ciModeSeg">
           <button type="button" data-mode="preset">ให้คะแนนที่ตั้งไว้</button>
@@ -888,6 +911,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
         </div>
         <div class="quick" id="ciQuick"></div>
       </div>
+      <div class="found mbar" id="ciMFound"></div>
       <div class="recent" id="ciLast"></div>
     </div>
 
@@ -1894,7 +1918,7 @@ function renderCiAssign(){
   document.querySelectorAll('#ciStSeg button').forEach(b=>b.onclick=()=>setCiSt(b.dataset.st));
   renderPreset();
   document.getElementById('soundBtn').textContent=SOUND?'🔊':'🔇';
-  renderLast();
+  renderLast();renderCiMulti();
 }
 function ciDueInfo(){const a=curAssign();const el=document.getElementById('ciDueInfo');if(!el)return;
   el.innerHTML=a&&a.due?`กำหนดส่ง ${dueLabel(a.due)} ${a.dueTime||'23:59'} น. ${isPastDue(a)?'<b style="color:var(--warn)">· เลยกำหนดแล้ว บันทึกตอนนี้จะเป็น "ส่งช้า"</b>':''}`:'';}
@@ -1908,6 +1932,7 @@ function beep(ok){if(!SOUND)return;try{const C=window.__ac||(window.__ac=new (wi
 function toggleSound(){SOUND=!SOUND;lsSet('ssv4s_sound',SOUND?'1':'0');document.getElementById('soundBtn').textContent=SOUND?'🔊':'🔇';}
 function ciFind(idArg){
   const id=String(idArg||document.getElementById('ciId').value).trim();if(!id)return;
+  if(multiActive()){multiHandle(id);return;}
   const s=findStudent(id);const fb=document.getElementById('ciFound');
   if(!ciCur){toast('เลือกชิ้นงานก่อน');return;}
   if(!s){beep(false);toast(DB.allS.some(x=>String(x.id)===String(id).trim())?`เลข ${id} ไม่ได้เรียนวิชา ${subjLabel(subjOf(DB))}`:'ไม่พบเลขประจำตัว '+id);fb.classList.remove('show');return;}
@@ -1962,11 +1987,18 @@ async function ciSave(){
   renderCiRecent();renderLast();
 }
 function undoLast(){
+  const top=UNDO[UNDO.length-1];
+  if(top&&top.g){const g=top.g;let n=0;while(UNDO.length&&UNDO[UNDO.length-1].g===g){undoOne();n++;}
+    const s=findStudent(top.sid);toast('ย้อนกลับ '+(s?firstName(s.name):top.sid)+' ทั้งชุด '+n+' งานแล้ว');document.getElementById('ciMFound').className='found mbar';ciMCur=null;renderCiRecent();renderLast();if(curView==='grid')renderGrid();return;}
+  undoOne(true);
+}
+function undoOne(single){
   const u=UNDO.pop();if(!u){toast('ไม่มีรายการให้ย้อนกลับ');return;}
   DB.scores[u.sid]=DB.scores[u.sid]||{};
   if(u.old)DB.scores[u.sid][u.aid]=u.old;else delete DB.scores[u.sid][u.aid];
   (DB.log=DB.log||[]).push({time:nowStr(),act:'ย้อนกลับ',sid:u.sid,aid:u.aid,from:'',to:u.old?ST_LABEL[u.old.st]:'ยังไม่ส่ง',note:''});
   save();op('setScore',u.old?{sid:u.sid,aid:u.aid,score:u.old.score,status:u.old.st,at:u.old.at,note:'ย้อนกลับ'}:{sid:u.sid,aid:u.aid,score:null,status:null,note:'ย้อนกลับ'});
+  if(!single)return;
   const s=findStudent(u.sid);toast('ย้อนกลับ '+(s?firstName(s.name):u.sid)+' แล้ว');renderCiRecent();renderLast();if(curView==='grid')renderGrid();
 }
 function renderLast(){
@@ -1978,10 +2010,122 @@ function renderLast(){
       return `<div class="ritem"><span>${esc(s?s.name:u.sid)}</span>${a?stChip(a,u.rec):''}<span class="mono small">${u.rec&&u.rec.score!=null?u.rec.score:''}</span></div>`;}).join('');
 }
 function ciPick(id){openRecEditor(id,ciCur);}
+/* ---------- ตรวจหลายงานในรอบเดียว ---------- */
+let CIM={};try{CIM=JSON.parse(lsGet('ssv4s_ci_multi')||'{}');}catch(e){CIM={};}
+let ciMMode=lsGet('ssv4s_ci_mmode')||'quick', ciMOpen=false, ciMCur=null, ciMGroup=0;
+function ciMKey(){const sj=subjOf(DB);return sj?sj.id:'_';}
+function ciMIds(){const L=(CIM[ciMKey()]||[]).filter(id=>DB.assignments.some(a=>a.id===id));return L;}
+function ciMSel(){return ciMIds().map(id=>DB.assignments.find(a=>a.id===id)).filter(Boolean);}
+function multiActive(){return ciMIds().length>=2;}
+function ciMSave(ids){CIM[ciMKey()]=ids;lsSet('ssv4s_ci_multi',JSON.stringify(CIM));}
+function ciMultiToggle(){ciMOpen=!ciMOpen;renderCiMulti();}
+function ciMSetPreset(aid,v){const a=DB.assignments.find(x=>x.id===aid);if(!a)return;v=Math.round(Number(v));if(isNaN(v)||v<0)return;if(v>a.max){toast(`คะแนนเต็มของ ${a.title} คือ ${a.max}`);v=a.max;}
+  PRESET[aid]=v;lsSet('ssv4s_preset',JSON.stringify(PRESET));}
+function renderCiMulti(){
+  const box=document.getElementById('ciMultiBox'),btn=document.getElementById('ciMultiBtn');if(!box)return;
+  const on=multiActive(),ids=ciMIds();
+  btn.innerHTML=on?`☰ ตรวจหลายงาน: <b>${ids.length} ชิ้น</b> ${ciMOpen?'▴':'▾'}`:`☰ ตรวจหลายงานพร้อมกัน ${ciMOpen?'▴':'▾'}`;
+  btn.classList.toggle('on',on);
+  document.getElementById('ciAssignCol').hidden=on;
+  document.getElementById('ciModeCol').hidden=on;
+  const pb=document.getElementById('presetBox');if(on)pb.hidden=true;else renderPreset();
+  box.hidden=!ciMOpen&&!on;
+  if(box.hidden){box.innerHTML='';return;}
+  if(on&&!ciMOpen){const S=ciMSel();box.innerHTML=`<div class="mchips">${S.map(a=>`<span class="mchip new">${esc(a.title)} · ได้ ${presetOf(a)}/${a.max}</span>`).join('')}</div>
+    <div class="small muted">${ciMMode==='quick'?'⚡ สแกนทีเดียวจบ':'☑️ สแกนแล้วเลือกงาน'} · แตะปุ่มด้านบนเพื่อเปลี่ยนงานหรือคะแนน</div>`;return;}
+  const L=DB.assignments.slice().reverse();
+  box.innerHTML=`<div class="seg" id="ciMModeSeg"><button type="button" data-m="quick" class="${ciMMode==='quick'?'on':''}">⚡ สแกนทีเดียวจบ</button><button type="button" data-m="pick" class="${ciMMode==='pick'?'on':''}">☑️ สแกนแล้วเลือกงาน</button></div>
+    <p class="small muted" style="margin:0">${ciMMode==='quick'?'สแกนครั้งเดียว บันทึกทุกงานที่ติ๊กไว้ทันที (งานที่เคยส่งแล้วจะข้ามให้) · เด็กเอามาไม่ครบ แตะ "แก้" ที่แถบสรุป':'สแกนแล้วจอถามว่าส่งงานไหนบ้าง แตะเอาติ๊กออกได้ แล้วกดบันทึก หรือสแกนคนต่อไปเลย (บันทึกคนก่อนให้อัตโนมัติ)'}</p>
+    <div class="cim-list">${L.length?L.map(a=>{const c=ids.includes(a.id);return `<div class="cim-row ${c?'on':''}">
+      <label class="cim-ck"><input type="checkbox" data-mid="${a.id}" ${c?'checked':''}><span><b>${esc(a.title)}</b><small>${typeLabel[a.type]} · เต็ม ${a.max}${a.due?' · ส่ง '+dueLabel(a.due):''}${a.due&&isPastDue(a)?' · <span style="color:var(--warn)">เลยกำหนด</span>':''}</small></span></label>
+      <label class="cim-pre" ${c?'':'hidden'}>ได้ <input class="mono" type="number" min="0" max="${a.max}" step="1" inputmode="numeric" data-mpre="${a.id}" value="${presetOf(a)}"></label></div>`;}).join(''):'<div class="small muted">ยังไม่มีชิ้นงาน</div>'}</div>
+    ${on?`<div class="row" style="gap:6px"><button type="button" class="btn quiet sm" onclick="ciMSave([]);ciMOpen=false;renderCiMulti();renderCiRecent();">✕ เลิกโหมดหลายงาน</button>${ciMOpen?`<button type="button" class="btn sm" onclick="ciMOpen=false;renderCiMulti();">ซ่อนรายการ</button>`:''}</div>`:'<p class="small muted" style="margin:0">ติ๊กอย่างน้อย 2 ชิ้นเพื่อเริ่ม</p>'}`;
+  box.querySelectorAll('#ciMModeSeg button').forEach(b=>b.onclick=()=>{ciMMode=b.dataset.m;lsSet('ssv4s_ci_mmode',ciMMode);renderCiMulti();});
+  box.querySelectorAll('[data-mid]').forEach(ck=>ck.onchange=()=>{let ids=ciMIds().filter(x=>x!==ck.dataset.mid);if(ck.checked)ids.push(ck.dataset.mid);ciMSave(ids);renderCiMulti();renderCiRecent();});
+  box.querySelectorAll('[data-mpre]').forEach(inp=>inp.onchange=()=>{if(inp.value!=='')ciMSetPreset(inp.dataset.mpre,inp.value);inp.value=presetOf(DB.assignments.find(a=>a.id===inp.dataset.mpre));});
+}
+// งานที่เลือกซึ่งนักเรียนคนนี้ต้องส่ง
+function ciMFor(s){return ciMSel().filter(a=>targetsOf(a).some(x=>x.id===s.id));}
+function multiHandle(id){
+  const s=findStudent(String(id).trim());document.getElementById('ciId').value='';
+  if(ciMCur&&(!s||ciMCur.sid!==s.id))ciMCommit(true);
+  if(!s){beep(false);toast('ไม่พบเลขประจำตัว '+id);return;}
+  const L=ciMFor(s);if(!L.length){beep(false);toast(`${firstName(s.name)} ไม่ได้อยู่ในงานที่เลือก`);return;}
+  const pend=L.filter(a=>!recOf(s.id,a.id));
+  if(ciMMode==='quick'){
+    if(!pend.length){beep(false);ciMShow(s,L,[],'all');return;}
+    beep(true);const g=++ciMGroup;pend.forEach(a=>{writeRec(s.id,a.id,{score:presetOf(a),st:autoSt(a),at:nowStr()});UNDO[UNDO.length-1].g=g;});
+    ciMShow(s,L,pend.map(a=>a.id),'quick');renderCiRecent();renderLast();return;
+  }
+  beep(true);ciMEdit(s,L,pend.map(a=>a.id),null);
+}
+// แถบสรุปหลังสแกน (โหมดทีเดียวจบ)
+let ciMTimer=null;
+function ciMShow(s,L,saved,kind){
+  const el=document.getElementById('ciMFound');clearTimeout(ciMTimer);
+  el.className='found show mbar '+(saved.length?'good':'none');
+  el.innerHTML=`<div class="mbar-h"><div><div class="nm">${saved.length?'✓ ':''}${esc(s.name)}</div><div class="meta">${esc(s.cls||'-')} · เลขที่ ${esc(s.no||'-')}</div></div>
+    <button type="button" class="btn sm" onclick="ciMEditSaved('${esc(s.id)}')">แก้</button></div>
+    <div class="mchips">${L.map(a=>{const r=recOf(s.id,a.id);const nw=saved.includes(a.id);return `<span class="mchip ${nw?'new':'old'}">${nw?'✓':'•'} ${esc(a.title)}${r&&r.score!=null?' '+r.score:''}${!nw&&r?' <i>(ส่งไว้แล้ว)</i>':''}</span>`;}).join('')}</div>
+    ${!saved.length?'<div class="small">ส่งครบทุกงานที่เลือกไว้แล้ว ไม่ได้บันทึกซ้ำ</div>':''}`;
+  ciMTimer=setTimeout(()=>{if(!ciMCur)el.className='found mbar';},6000);
+}
+function ciMEditSaved(sid){const s=findStudent(sid);if(!s)return;const L=ciMFor(s);
+  const g=(UNDO.slice().reverse().find(u=>u.sid===sid&&u.g)||{}).g;
+  const mine=UNDO.filter(u=>u.g&&u.g===g&&u.sid===sid).map(u=>u.aid);
+  ciMEdit(s,L,L.filter(a=>mine.includes(a.id)||!recOf(sid,a.id)).map(a=>a.id),g);}
+// หน้าต่างเลือกงาน (โหมดเลือกงาน หรือกด "แก้")
+function ciMEdit(s,L,editable,g){
+  clearTimeout(ciMTimer);const el=document.getElementById('ciMFound');
+  ciMCur={sid:s.id,ids:editable.slice(),g};
+  el.className='found show mpick';
+  el.innerHTML=`<div class="mbar-h"><div><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.cls||'-')} · เลขที่ ${esc(s.no||'-')} · แตะงานที่<b>ไม่ได้ส่ง</b>เพื่อเอาติ๊กออก</div></div></div>
+    <div class="mlist">${L.map(a=>{const r=recOf(s.id,a.id);const ed=editable.includes(a.id);
+      if(!ed)return `<div class="mrow done"><span class="mt">✓ ${esc(a.title)}</span><span class="small">ส่งไว้แล้ว ${r&&r.score!=null?r.score+'/'+a.max:ST_LABEL[r.st]}</span></div>`;
+      const on=g?!!r:true;const v=r&&r.score!=null?r.score:presetOf(a);
+      return `<div class="mrow ${on?'on':''}" data-ma="${a.id}"><button type="button" class="mt" onclick="this.parentNode.classList.toggle('on')"><span class="box"></span>${esc(a.title)}${isPastDue(a)?' <small style="color:var(--warn)">ส่งช้า</small>':''}</button>
+        <input class="mono" type="number" min="0" max="${a.max}" step="1" inputmode="numeric" value="${v}" aria-label="คะแนน ${esc(a.title)}"><span class="small muted">/${a.max}</span></div>`;}).join('')}</div>
+    <div class="row"><button type="button" class="btn grow" onclick="ciMCommit()" style="min-height:50px">บันทึก</button><button type="button" class="btn quiet" onclick="ciMCancel()">ยกเลิก</button></div>`;
+}
+function ciMCancel(){ciMCur=null;document.getElementById('ciMFound').className='found mbar';}
+function ciMCommit(silent){
+  const c=ciMCur;if(!c)return;const s=findStudent(c.sid);const el=document.getElementById('ciMFound');
+  const g=c.g||++ciMGroup;const saved=[],removed=[];let bad='';
+  el.querySelectorAll('.mrow[data-ma]').forEach(row=>{const a=DB.assignments.find(x=>x.id===row.dataset.ma);if(!a)return;
+    const on=row.classList.contains('on');const v=row.querySelector('input').value;const r=recOf(c.sid,a.id);
+    if(on){if(v===''||!isInt(v)||Number(v)<0){bad=a.title;return;}const sc=Math.min(Number(v),Number(a.max));
+      if(!r||r.score!==sc){writeRec(c.sid,a.id,{score:sc,st:r?r.st:autoSt(a),at:r&&r.at?r.at:nowStr()});UNDO[UNDO.length-1].g=g;}saved.push(a.id);}
+    else if(r){writeRec(c.sid,a.id,null,'ไม่ได้ส่งงานนี้ (ตรวจหลายงาน)');UNDO[UNDO.length-1].g=g;removed.push(a.title);}});
+  if(bad&&!silent){toast('ใส่คะแนนของ '+bad+' เป็นจำนวนเต็ม');return;}
+  ciMCur=null;
+  if(s)toast(`${firstName(s.name)} · บันทึก ${saved.length} งาน${removed.length?' · เอาออก '+removed.length:''}`);
+  if(silent)el.className='found mbar';else if(s)ciMShow(s,ciMFor(s),saved,'pick');
+  renderCiRecent();renderLast();if(curView==='grid')renderGrid();
+}
+// สรุปท้ายรอบ (แทนตารางงานเดียว)
+function renderCiMultiSummary(){
+  const el=document.getElementById('ciRecent');const L=ciMSel();
+  const rows=L.map(a=>{const T=targetsOf(a);const exc=T.filter(s=>(recOf(s.id,a.id)||{}).st==='excused').length;const done=T.filter(s=>isDone(recOf(s.id,a.id))).length;const base=T.length-exc;
+    return {a,done,base,pct:base?done/base*100:0};});
+  const people=[...new Map(L.flatMap(a=>targetsOf(a)).map(s=>[s.id,s])).values()];
+  const left=people.filter(s=>ciMFor(s).some(a=>{const r=recOf(s.id,a.id);return !isDone(r)&&!(r&&r.st==='excused');}));
+  el.innerHTML=`<div class="stack"><div class="ptitle"><span class="ico">📚</span><div><h2>ตรวจหลายงาน ${L.length} ชิ้น</h2><div class="small muted">ยังค้างอย่างน้อย 1 งาน: ${left.length} คน</div></div></div>
+    ${rows.map(x=>`<div class="cim-sum"><div class="row" style="justify-content:space-between"><b>${esc(x.a.title)}</b><span class="mono">${x.done}/${x.base}</span></div><div class="bar"><i style="width:${x.pct}%"></i></div></div>`).join('')}
+    <p class="small muted" style="margin:4px 0 0">แตะชื่อเพื่อแก้งานที่ส่ง · ✓ = ส่งครบทุกงานที่เลือก</p>
+    <div class="tablewrap"><table><thead><tr><th class="num">เลขที่</th><th>ชื่อ</th><th>ห้อง</th>${L.map(a=>`<th class="num" title="${esc(a.title)}">${esc(a.title.length>10?a.title.slice(0,9)+'…':a.title)}</th>`).join('')}</tr></thead><tbody>
+    ${people.sort((x,y)=>thCompare(x.cls,y.cls)||Number(x.no||0)-Number(y.no||0)).filter(s=>ciShow!=='todo'||left.includes(s)).map(s=>`<tr style="cursor:pointer" data-mpick="${esc(s.id)}"><td class="num">${esc(s.no||'')}</td><td class="name">${esc(s.name)}</td><td>${esc(s.cls)}</td>
+      ${L.map(a=>{if(!targetsOf(a).some(x=>x.id===s.id))return '<td class="num muted">·</td>';const r=recOf(s.id,a.id);return `<td class="num">${r?(r.st==='excused'?'ยก':r.st==='missing'?'ขาด':(r.score!=null?r.score:'✓')):'—'}</td>`;}).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div class="chips"><button class="chip ${ciShow!=='todo'?'active':''}" data-show="all">ทั้งหมด</button><button class="chip ${ciShow==='todo'?'active':''}" data-show="todo">ยังค้าง</button></div></div>`;
+  el.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{ciShow=b.dataset.show;renderCiRecent();});
+  el.querySelectorAll('[data-mpick]').forEach(r=>r.onclick=()=>{const s=findStudent(r.dataset.mpick);if(s)ciMEdit(s,ciMFor(s),ciMFor(s).map(a=>a.id),++ciMGroup);document.getElementById('ciMFound').scrollIntoView({behavior:'smooth',block:'center'});});
+}
+
 /* ---------- ค้นหาด้วยชื่อ/เลข + เลือกจากรายชื่อห้อง ---------- */
 let ciRoom=lsGet('ssv4s_ci_room')||'';
 const ST_CLS={ok:'ok',late:'late',missing:'missing',excused:'excused'};
-function ciTargets(){const a=curAssign();return a?targetsOf(a):DB.students;}
+function ciTargets(){if(multiActive())return [...new Map(ciMSel().flatMap(a=>targetsOf(a)).map(s=>[s.id,s])).values()];const a=curAssign();return a?targetsOf(a):DB.students;}
+function ciMLeft(s){return ciMFor(s).filter(a=>{const r=recOf(s.id,a.id);return !isDone(r)&&!(r&&r.st==='excused');}).length;}
 function ciNorm(t){return String(t||'').toLowerCase().replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|นาย|น\.ส\.)\s*/,'').replace(/\s+/g,'');}
 function ciMatches(q){
   q=String(q||'').trim();if(!q)return [];
@@ -2006,7 +2150,7 @@ function ciSuggest(){
   const box=document.getElementById('ciSug');const q=document.getElementById('ciId').value;
   const M=ciMatches(q);const a=curAssign();
   if(!q.trim()||!M.length){box.hidden=!q.trim()||/^\d{5,}$/.test(q.trim());if(!box.hidden)box.innerHTML='<div class="ci-hint" style="padding:10px 14px">ไม่พบชื่อนี้ในชิ้นงานนี้</div>';return;}
-  box.innerHTML=M.map((s,i)=>`<button type="button" class="${i===0?'on':''}" onmousedown="event.preventDefault()" onclick="ciTap('${esc(s.id)}')"><span class="no">${esc(s.cls)} #${esc(s.no||'-')}</span><span class="nm">${esc(s.name)}</span>${a?stBadge(recOf(s.id,a.id),a):''}</button>`).join('');
+  box.innerHTML=M.map((s,i)=>`<button type="button" class="${i===0?'on':''}" onmousedown="event.preventDefault()" onclick="ciTap('${esc(s.id)}')"><span class="no">${esc(s.cls)} #${esc(s.no||'-')}</span><span class="nm">${esc(s.name)}</span>${multiActive()?(ciMLeft(s)?`<span class="st" style="background:var(--warn-soft)">ค้าง ${ciMLeft(s)}</span>`:'<span class="st" style="background:var(--ok-soft)">ครบ</span>'):a?stBadge(recOf(s.id,a.id),a):''}</button>`).join('');
   box.hidden=false;box.dataset.first=M[0].id;
 }
 function ciSugHide(){const b=document.getElementById('ciSug');if(b)b.hidden=true;}
@@ -2020,12 +2164,20 @@ function ciKey(e){
 }
 function ciTap(id){
   ciSugHide();const inp=document.getElementById('ciId');inp.value='';
+  if(multiActive()){multiHandle(id);return;}
   if(!ciCur){toast('เลือกชิ้นงานก่อน');return;}
   const a=curAssign();if(recOf(id,a.id)&&ciMode!=='ask'){ciPick(id);return;}
   ciFind(id);
 }
 function renderCiRoster(){
   const rb=document.getElementById('ciRooms'),el=document.getElementById('ciRoster');if(!rb||!el)return;
+  if(multiActive()){const T=ciTargets();const rooms=[...new Set(T.map(s=>s.cls).filter(Boolean))].sort(thCompare);if(ciRoom&&!rooms.includes(ciRoom))ciRoom='';
+    rb.innerHTML=rooms.map(c=>`<button type="button" class="${c===ciRoom?'on':''}" onclick="ciSetRoom('${esc(c)}')">${esc(c)}<small>ค้าง ${T.filter(s=>s.cls===c&&ciMLeft(s)).length}</small></button>`).join('');
+    if(!ciRoom){el.innerHTML='';return;}
+    let L=T.filter(s=>s.cls===ciRoom).sort((x,y)=>Number(x.no||0)-Number(y.no||0)||String(x.id).localeCompare(String(y.id)));
+    if(document.getElementById('ciOnlyLeft').checked)L=L.filter(s=>ciMLeft(s));
+    el.innerHTML=L.length?L.map(s=>{const n=ciMLeft(s);return `<button type="button" class="rs ${n?'':'ok'}" onclick="ciTap('${esc(s.id)}')" title="${esc(s.name)}"><b>${esc(s.no||'-')}</b><span>${esc(firstName(s.name))}</span><i>${n?'ค้าง '+n:'✓'}</i></button>`;}).join(''):'<div class="ci-hint">ส่งครบทุกงานแล้ว 🎉</div>';
+    return;}
   const a=curAssign();if(!a){rb.innerHTML='';el.innerHTML='';return;}
   const T=ciTargets();const rooms=[...new Set(T.map(s=>s.cls).filter(Boolean))].sort(thCompare);
   if(ciRoom&&!rooms.includes(ciRoom))ciRoom='';
@@ -2043,6 +2195,7 @@ function renderCiRoster(){
 function ciSetRoom(c){ciRoom=ciRoom===c?'':c;lsSet('ssv4s_ci_room',ciRoom);renderCiRoster();}
 function renderCiRecent(){
   try{renderCiRoster();}catch(e){}
+  if(multiActive()){renderCiMultiSummary();return;}
   const el=document.getElementById('ciRecent');
   if(!ciCur){el.innerHTML=emptyBox('ยังไม่มีชิ้นงานให้ตรวจ','สร้างชิ้นงานที่หน้าชิ้นงานก่อน','📚');return;}
   const a=curAssign();if(!a){el.innerHTML='';return;}
