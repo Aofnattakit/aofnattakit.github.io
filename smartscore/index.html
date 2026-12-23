@@ -122,6 +122,12 @@ nav.tabs::-webkit-scrollbar{display:none}
 .tab svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab:hover{background:rgba(255,255,255,.2);color:#fff}
 .tab.active{background:#fff;color:var(--hero2);border-color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.tabs-wrap{position:relative}
+.tabs-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+  background:#fff;color:var(--hero2);font-size:22px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;place-items:center}
+.tabs-arr.l{left:-6px}.tabs-arr.r{right:-6px}.tabs-arr[hidden]{display:none}
+nav.tabs.drag{cursor:grabbing;user-select:none}
+@media (min-width:900px){nav.tabs{flex-wrap:wrap;overflow:visible;row-gap:8px}.tabs-arr{display:none!important}}
 .main{min-width:0;flex:1;padding-block:8px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .main-in{max-width:1100px;margin:0 auto}
 
@@ -814,6 +820,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 <div class="float f-avg" id="heroAvg"></div>
 </div>
     </div>
+    <div class="tabs-wrap"><button type="button" class="tabs-arr l" id="tabsL" aria-label="เลื่อนเมนูไปทางซ้าย" hidden>‹</button><button type="button" class="tabs-arr r" id="tabsR" aria-label="เลื่อนเมนูไปทางขวา" hidden>›</button>
     <nav class="tabs" id="teacherTabs">
       <button class="tab active" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>หน้าแรก</button>
       <button class="tab" data-view="checkin"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></svg>ตรวจงาน</button>
@@ -825,7 +832,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
       <button class="tab" data-view="reports"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg>รายงาน</button>
       <button class="tab" data-view="qr"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>บัตร QR</button>
       <button class="tab" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>ตั้งค่า</button>
-    </nav>
+    </nav></div>
   </div></header>
 
   <main class="main"><div class="main-in">
@@ -1594,14 +1601,29 @@ function studentForm(title,s,onSave){
 }
 
 /* ============ NAV ============ */
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showView(t.dataset.view));
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(TABDRAG.moved)return;showView(t.dataset.view);});
+/* เมนูแท็บ: จอคอมกว้างแสดงครบ (ขึ้นสองแถว) · จอแคบมีลูกศร ‹ › ล้อเมาส์ และลากเลื่อนได้ */
+const TABDRAG={on:false,moved:false,x:0,sl:0};
+function tabsArrows(){const n=document.getElementById('teacherTabs'),l=document.getElementById('tabsL'),r=document.getElementById('tabsR');if(!n||!l)return;
+  const over=n.scrollWidth>n.clientWidth+2;l.hidden=!over||n.scrollLeft<4;r.hidden=!over||n.scrollLeft+n.clientWidth>=n.scrollWidth-4;}
+function tabsCenter(){const n=document.getElementById('teacherTabs');const a=n&&n.querySelector('.tab.active');if(!a||n.scrollWidth<=n.clientWidth)return;
+  n.scrollTo({left:a.offsetLeft-(n.clientWidth-a.offsetWidth)/2,behavior:'smooth'});}
+(function(){const n=document.getElementById('teacherTabs');if(!n)return;
+  const step=d=>n.scrollBy({left:d*Math.max(160,n.clientWidth*.6),behavior:'smooth'});
+  document.getElementById('tabsL').onclick=()=>step(-1);document.getElementById('tabsR').onclick=()=>step(1);
+  n.addEventListener('scroll',tabsArrows,{passive:true});addEventListener('resize',tabsArrows);
+  n.addEventListener('wheel',e=>{if(n.scrollWidth<=n.clientWidth||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();n.scrollLeft+=e.deltaY;},{passive:false});
+  n.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||n.scrollWidth<=n.clientWidth)return;Object.assign(TABDRAG,{on:true,moved:false,x:e.clientX,sl:n.scrollLeft});});
+  addEventListener('pointermove',e=>{if(!TABDRAG.on)return;const dx=e.clientX-TABDRAG.x;if(Math.abs(dx)>6){TABDRAG.moved=true;n.classList.add('drag');}if(TABDRAG.moved)n.scrollLeft=TABDRAG.sl-dx;});
+  addEventListener('pointerup',()=>{if(!TABDRAG.on)return;TABDRAG.on=false;n.classList.remove('drag');setTimeout(()=>TABDRAG.moved=false,0);});
+  setTimeout(tabsArrows,300);})();
 let curView='home';
 function showView(v){
   if(v==='me'){if(!STU){openStuLogin();return;}if(!isPublic())setPublic(true);}
   else if(v!=='home'&&!TOKEN){openLogin();return;}
   if(v!=='home'&&v!=='me'&&isPublic())setPublic(false);
   curView=v;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));try{tabsCenter();setTimeout(tabsArrows,350);}catch(e){}
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('active',s.dataset.view===v));
   if(v==='students')renderStudents(),renderStuChips();
   if(v==='assign')renderAssignScope(),renderAssignTable();
