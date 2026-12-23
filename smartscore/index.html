@@ -548,6 +548,21 @@ body.locked #teacherTabs,body.locked .hero-btns,body.locked .float,body.locked .
 /* ===== phase 1.1 ===== */
 .type.g-post{background:#efe6fb;color:#7a3fc4}
 .type-seg button.on[data-t="mid"]{color:#c9640f} .type-seg button.on[data-t="post"]{color:#7a3fc4} .type-seg button.on[data-t="final"]{color:#c23a6a}
+#scanOv{position:fixed;inset:0;z-index:900;background:#07121f;color:#fff;display:flex;justify-content:center}
+#scanOv[hidden]{display:none}
+body.scanning{overflow:hidden}
+.sov-in{width:100%;max-width:560px;display:flex;flex-direction:column;height:100%;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));gap:10px}
+.sov-top{display:flex;align-items:center;gap:10px}.sov-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.sov-t b{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sov-t small{color:#b9c8dc;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sov-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:0 0 auto}
+.sov-cam{position:relative;flex:0 0 auto;width:100%;max-height:52vh;aspect-ratio:1;margin:0 auto;max-width:min(100%,52vh);border-radius:20px;overflow:hidden;background:#000}
+.sov-cam #camBox{border:0;border-radius:0;height:100%}.sov-cam #camBox video{height:100%!important;object-fit:cover}
+.sov-cam.flash{animation:sovf .45s ease}@keyframes sovf{0%{box-shadow:inset 0 0 0 6px #2fd27a}100%{box-shadow:inset 0 0 0 0 transparent}}
+.sov-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:.85rem;color:#fff;text-shadow:0 1px 3px #000;z-index:2;pointer-events:none}
+.sov-res{flex:1 1 auto;overflow:auto;display:flex;flex-direction:column;gap:10px;color:var(--ink);min-height:0}
+.sov-res .found{background:#fff}.sov-res .recent{background:rgba(255,255,255,.96);border-radius:14px;padding:8px}
+.sov-res .recent:empty{display:none}
+.sov-bar{display:flex;gap:8px}.sov-bar .btn{flex:1;min-height:48px}.sov-bar .btn.quiet{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
 .gd-mode{margin:0 0 14px;max-width:360px}
 .adj-chips{display:flex;flex-wrap:wrap;gap:6px}.adj-prev{padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.95rem}
 .ga-ctl{align-items:flex-end}
@@ -1916,7 +1931,7 @@ let ciCur=null, ciShow='all', ciMode=({full:'preset'})[lsGet('ssv4s_ci_mode')]||
 let PRESET={};try{PRESET=JSON.parse(lsGet('ssv4s_preset')||'{}');}catch(e){PRESET={};}
 function presetOf(a){const v=PRESET[a.id];return v==null||v>a.max?Number(a.max):v;}
 function setPreset(v){const a=curAssign();if(!a)return;v=Math.round(Number(v));if(isNaN(v)||v<0)return;if(v>a.max){toast(`คะแนนเต็มของงานนี้คือ ${a.max}`);v=a.max;}
-  PRESET[a.id]=v;lsSet('ssv4s_preset',JSON.stringify(PRESET));renderPreset();document.getElementById('ciId').focus();}
+  PRESET[a.id]=v;lsSet('ssv4s_preset',JSON.stringify(PRESET));renderPreset();scanTitle();if(!CAM)document.getElementById('ciId').focus();}
 function renderPreset(){
   const box=document.getElementById('presetBox');const a=curAssign();
   box.hidden=ciMode!=='preset'||!a;if(box.hidden)return;
@@ -2044,7 +2059,7 @@ function ciMultiToggle(){ciMOpen=!ciMOpen;renderCiMulti();}
 function ciMSetPreset(aid,v){const a=DB.assignments.find(x=>x.id===aid);if(!a)return;v=Math.round(Number(v));if(isNaN(v)||v<0)return;if(v>a.max){toast(`คะแนนเต็มของ ${a.title} คือ ${a.max}`);v=a.max;}
   PRESET[aid]=v;lsSet('ssv4s_preset',JSON.stringify(PRESET));}
 function renderCiMulti(){
-  const box=document.getElementById('ciMultiBox'),btn=document.getElementById('ciMultiBtn');if(!box)return;
+  const box=document.getElementById('ciMultiBox'),btn=document.getElementById('ciMultiBtn');if(!box)return;try{scanTitle();}catch(e){}
   const on=multiActive(),ids=ciMIds();
   btn.innerHTML=on?`☰ ตรวจหลายงาน: <b>${ids.length} ชิ้น</b> ${ciMOpen?'▴':'▾'}`:`☰ ตรวจหลายงานพร้อมกัน ${ciMOpen?'▴':'▾'}`;
   btn.classList.toggle('on',on);
@@ -2277,18 +2292,46 @@ function openRecEditor(sid,aid){
 let CAM=null,lastScan={id:'',t:0};
 async function toggleCam(){
   const box=document.getElementById('camBox'),btn=document.getElementById('camBtn');
-  if(CAM){const c=CAM;CAM=null;try{await c.stop();c.clear();}catch(e){}box.hidden=true;btn.innerHTML=btn.innerHTML.replace('ปิดกล้อง','เปิดกล้องสแกน');return;}
+  if(CAM){const c=CAM;CAM=null;try{await c.stop();c.clear();}catch(e){}box.hidden=true;scanOv(false);btn.innerHTML=btn.innerHTML.replace('ปิดกล้อง','เปิดกล้องสแกน');return;}
   if(typeof Html5Qrcode==='undefined'){toast('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อใช้กล้อง');return;}
-  box.hidden=false;
+  if(!ciCur&&!multiActive()){toast('เลือกชิ้นงานก่อน');return;}
+  scanOv(true);box.hidden=false;
   try{
     CAM=new Html5Qrcode('camBox',{formatsToSupport:[0],verbose:false});
-    await CAM.start({facingMode:'environment'},{fps:15,qrbox:(w,h)=>{const m=Math.min(w,h);return {width:Math.round(m*.7),height:Math.round(m*.7)};},aspectRatio:1.333,disableFlip:true},
-      txt=>{const id=String(txt).trim();const t=Date.now();if(id===lastScan.id&&t-lastScan.t<2500)return;lastScan={id,t};
-        if(document.getElementById('ciFound').classList.contains('show')&&ciMode==='ask'){return;}
-        document.getElementById('ciId').value=id;ciFind(id);},()=>{});
+    await CAM.start({facingMode:'environment'},{fps:15,qrbox:(w,h)=>{const m=Math.min(w,h);return {width:Math.round(m*.72),height:Math.round(m*.72)};},aspectRatio:1,disableFlip:true},
+      txt=>{const id=String(txt).trim();const t=Date.now();if(id===lastScan.id&&t-lastScan.t<8000){lastScan.t=t;return;}lastScan={id,t};   // บัตรเดิมค้างหน้ากล้อง ไม่นับซ้ำ
+        if(document.getElementById('ciFound').classList.contains('show')&&ciMode==='ask'&&!multiActive()){return;}
+        document.getElementById('ciId').value=id;ciFind(id);scanFlash();},()=>{});
     btn.innerHTML=btn.innerHTML.replace('เปิดกล้องสแกน','ปิดกล้อง');
-  }catch(e){CAM=null;box.hidden=true;toast('เปิดกล้องไม่ได้ ตรวจสอบสิทธิ์กล้องของเบราว์เซอร์ หรือใช้ปุ่ม 📷');}
+  }catch(e){CAM=null;box.hidden=true;scanOv(false);toast('เปิดกล้องไม่ได้ ตรวจสอบสิทธิ์กล้องของเบราว์เซอร์ หรือใช้ปุ่ม 📷');}
 }
+/* หน้าจอสแกนเต็มจอ: กล้องอยู่กับที่ ไม่เลื่อนหลุด ผลสแกนอยู่ใต้กล้อง */
+const SOV_MOVE=['camBox','ciFound','ciMFound','ciLast'];const SOV_HOME={};
+function scanOv(on){
+  let ov=document.getElementById('scanOv');
+  if(on){
+    if(!ov){ov=document.createElement('div');ov.id='scanOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','สแกนบัตร');
+      ov.innerHTML=`<div class="sov-in"><div class="sov-top"><div class="sov-t" id="sovTitle"></div><button type="button" class="sov-x" onclick="toggleCam()" aria-label="ปิดกล้อง">✕</button></div>
+        <div class="sov-cam" id="sovCam"><div class="sov-hint">วางบัตรให้ QR อยู่ในกรอบ</div></div><div class="sov-res" id="sovRes"></div>
+        <div class="sov-bar"><button type="button" class="btn quiet" onclick="undoLast()">↶ ย้อนกลับ</button><button type="button" class="btn quiet" id="sovSound" onclick="toggleSound();scanTitle()"></button><button type="button" class="btn" onclick="toggleCam()">ปิดกล้อง</button></div></div>`;
+      document.body.appendChild(ov);}
+    SOV_MOVE.forEach(id=>{const el=document.getElementById(id);if(!el||SOV_HOME[id])return;const ph=document.createComment('home-'+id);el.parentNode.insertBefore(ph,el);SOV_HOME[id]=ph;
+      (id==='camBox'?document.getElementById('sovCam'):document.getElementById('sovRes')).appendChild(el);});
+    document.body.classList.add('scanning');ov.hidden=false;scanTitle();
+    try{if(!(history.state&&history.state.scan))history.pushState({scan:1},'');}catch(e){}
+  }else{
+    SOV_MOVE.forEach(id=>{const el=document.getElementById(id),ph=SOV_HOME[id];if(el&&ph){ph.parentNode.insertBefore(el,ph);ph.remove();}delete SOV_HOME[id];});
+    if(ov)ov.hidden=true;document.body.classList.remove('scanning');
+    try{if(history.state&&history.state.scan)history.back();}catch(e){}
+  }
+}
+function scanTitle(){const el=document.getElementById('sovTitle');if(!el||!CAM&&document.getElementById('scanOv')?.hidden)return;
+  let t='';if(multiActive()){const S=ciMSel();t=`<b>ตรวจ ${S.length} งาน</b><small>${S.map(a=>esc(a.title)).join(' · ')} · ${ciMMode==='quick'?'⚡ สแกนทีเดียวจบ':'☑️ สแกนแล้วเลือกงาน'}</small>`;}
+  else{const a=curAssign();if(a)t=`<b>${esc(a.title)}</b><small>${ciMode==='preset'?`สแกนแล้วได้ ${presetOf(a)}/${a.max} คะแนน`:ciMode==='ask'?'ถามคะแนนทีละคน':'บันทึกว่าส่ง'}</small>`;}
+  el.innerHTML=t;const sb=document.getElementById('sovSound');if(sb)sb.textContent=SOUND?'🔊 เสียง':'🔇 ปิดเสียง';}
+function scanFlash(){const c=document.getElementById('sovCam');if(!c)return;c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
+addEventListener('popstate',()=>{if(CAM&&!(history.state&&history.state.scan))toggleCam();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CAM&&!document.querySelector('#modal:not([hidden])'))toggleCam();});
 async function scanPhoto(e){
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(typeof Html5Qrcode==='undefined'){toast('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่ออ่าน QR');return;}
