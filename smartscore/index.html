@@ -548,6 +548,24 @@ body.locked #teacherTabs,body.locked .hero-btns,body.locked .float,body.locked .
 /* ===== phase 1.1 ===== */
 .type.g-post{background:#efe6fb;color:#7a3fc4}
 .type-seg button.on[data-t="mid"]{color:#c9640f} .type-seg button.on[data-t="post"]{color:#7a3fc4} .type-seg button.on[data-t="final"]{color:#c23a6a}
+.gd-mode{margin:0 0 14px;max-width:360px}
+.adj-chips{display:flex;flex-wrap:wrap;gap:6px}.adj-prev{padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.95rem}
+.ga-ctl{align-items:flex-end}
+.ga-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ga-legend .ga{padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.ga-wrap{max-height:70vh;overflow:auto}
+table.ga-t{border-collapse:separate;border-spacing:0;font-size:.9rem}
+table.ga-t th,table.ga-t td{border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+table.ga-t thead th{position:sticky;top:0;background:var(--surface-solid);z-index:2;font-size:.78rem;line-height:1.2}
+table.ga-t thead th small{display:block;color:var(--muted);font-weight:400}
+table.ga-t .stick{position:sticky;left:0;background:var(--surface-solid);z-index:1;text-align:left;max-width:180px}
+table.ga-t thead .stick{z-index:3}
+.ga-name{border:0;background:none;font:inherit;color:var(--accent);text-align:left;cursor:pointer;padding:2px 0;display:flex;flex-direction:column;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.ga-name small{color:var(--muted);font-size:.72rem}
+td.ga{text-align:center;font-family:var(--f-mono);font-weight:700;cursor:pointer;min-width:52px}td.ga small{font-weight:400;font-size:.7rem;color:var(--muted);margin-left:2px}
+.ga.ok{background:transparent}.ga.late{background:var(--warn-soft)}.ga.miss{background:var(--bad-soft);color:#a12a2a}.ga.exc{background:var(--line);color:var(--muted)}
+.ga.none{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.035) 6px 12px)}.ga.na{color:var(--line-strong);cursor:default}
+td.tot{font-weight:800}td.tot small{font-weight:400;color:var(--muted)}td.left{color:#c0392b;font-weight:800}
+.ga-list{display:flex;flex-direction:column;gap:6px}.ga-li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.ga-li b{text-align:right}
 .ci-multi{display:flex;flex-direction:column;gap:10px}.ci-multi>#ciMultiBtn{align-self:flex-start}.ci-multi>#ciMultiBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #ciMultiBox{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface-solid);gap:10px}
 .cim-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
@@ -922,9 +940,10 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 <!-- ================= GRID ================= -->
 <section class="view" data-view="grid">
   <div class="head">
-    <div><h1>ตารางคะแนน</h1><p>กรอกคะแนนทั้งห้องในตารางเดียว กด <span class="kbd">Enter</span> เพื่อลงไปคนถัดไป แล้วกดบันทึกครั้งเดียว</p></div>
+    <div><h1>ตารางคะแนน</h1><p id="gdHeadP">กรอกคะแนนทั้งห้องในตารางเดียว กด <span class="kbd">Enter</span> เพื่อลงไปคนถัดไป แล้วกดบันทึกครั้งเดียว</p></div>
     <button class="btn" id="gdSaveBtn" onclick="gridSave()">บันทึกทั้งหมด</button>
   </div>
+  <div class="seg gd-mode" id="gdModeSeg"><button type="button" data-m="one">📝 ทีละงาน</button><button type="button" data-m="all">📊 ทุกงาน</button></div>
   <div class="panel stack" id="impPanel">
     <div class="panel-h" style="margin:0"><div class="ptitle"><span class="ico">📤</span><div><h2>อัปโหลดคะแนนจากไฟล์</h2><p>คะแนนสอบหรือแบบทดสอบที่ได้เป็นคะแนนรวมมาแล้ว ใช้ไฟล์ Excel, CSV, ผลแบบทดสอบ Google Forms หรือวางจากตาราง</p></div></div>
       <button class="btn quiet sm" id="impTgl" onclick="impToggle()">เปิด</button></div>
@@ -946,7 +965,8 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
     </div>
   </div>
 
-  <div class="panel stack">
+  <div class="panel stack" id="gdAll" hidden></div>
+  <div class="panel stack" id="gdOne">
     <div class="row">
       <div class="col" style="flex:2 1 260px"><label for="gdAssign">ชิ้นงาน</label><select id="gdAssign" onchange="renderGrid()"></select></div>
       <div class="col" style="flex:1 1 160px"><label for="gdCls">ห้อง</label><select id="gdCls" onchange="renderGrid()"></select></div>
@@ -954,6 +974,8 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
     <div class="row">
       <button class="btn quiet sm" onclick="gridBulk('full')">ทุกคนที่ยังว่าง → คะแนนเต็ม</button>
       <button class="btn quiet sm" onclick="gridBulk('missing')">ทุกคนที่ยังว่าง → ขาดส่ง</button>
+      <button class="btn quiet sm" onclick="gridAdjust()">± ปรับคะแนนทั้งห้อง</button>
+      <button class="btn text sm" id="gdAdjUndo" onclick="gridAdjUndo()" hidden></button>
       <span class="spacer"></span><span class="small muted" id="gdDirty"></span>
     </div>
     <div class="tablewrap"><div id="gdTable"></div></div>
@@ -2279,6 +2301,7 @@ async function scanPhoto(e){
 /* ============ GRID ENTRY ============ */
 let GRID={aid:null,cls:'__all',dirty:{}};
 function renderGrid(){
+  gdModeUI();if(GDMODE==='all'){renderGridAll();return;}
   const sa=document.getElementById('gdAssign'),sc=document.getElementById('gdCls');
   if(!DB.assignments.length){sa.innerHTML='<option value="">ยังไม่มีชิ้นงาน</option>';document.getElementById('gdTable').innerHTML=emptyBox('ยังไม่มีชิ้นงาน','สร้างชิ้นงานก่อน','📚');return;}
   const prevA=sa.value||GRID.aid||DB.assignments[DB.assignments.length-1].id;
@@ -2337,6 +2360,108 @@ function gridSave(){
   });
   if(!items.length){toast('ไม่มีอะไรเปลี่ยน');return;}
   save();op('bulkSetScores',{items});GRID.dirty={};toast(`บันทึก ${items.length} คนแล้ว`);renderGrid();
+}
+
+/* ---------- ตารางคะแนน: โหมดทุกงาน + ปรับคะแนนทั้งห้อง ---------- */
+let GDMODE=lsGet('ssv4s_gd_mode')==='all'?'all':'one', GDALL={cls:'__all',sort:'no',q:''};
+const ADJ=[];
+function gdSetMode(m){GDMODE=m;lsSet('ssv4s_gd_mode',m);renderGrid();}
+function gdModeUI(){
+  document.querySelectorAll('#gdModeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===GDMODE);b.onclick=()=>gdSetMode(b.dataset.m);});
+  const one=GDMODE==='one';
+  document.getElementById('gdOne').hidden=!one;document.getElementById('impPanel').hidden=!one;document.getElementById('gdSaveBtn').hidden=!one;
+  document.getElementById('gdAll').hidden=one;
+  document.getElementById('gdHeadP').innerHTML=one?'กรอกคะแนนทั้งห้องในตารางเดียว กด <span class="kbd">Enter</span> เพื่อลงไปคนถัดไป แล้วกดบันทึกครั้งเดียว':'ดูคะแนนทุกชิ้นงานของวิชานี้ในตารางเดียว แตะช่องเพื่อแก้ แตะชื่อเพื่อดูสรุปรายคน';
+  const u=document.getElementById('gdAdjUndo');if(u){const last=ADJ[ADJ.length-1];u.hidden=!last;if(last)u.textContent=`↶ ย้อนการปรับล่าสุด (${last.label})`;}
+}
+// ± ปรับคะแนนทั้งห้อง: เฉพาะคนที่ส่งแล้ว/ส่งช้าและมีคะแนน · ไม่เกินเต็ม ไม่ต่ำกว่า 0
+function gdAdjPlan(a,delta){
+  const list=targetsOf(a).filter(s=>GRID.cls==='__all'||s.cls===GRID.cls);
+  const ch=[];let capHi=0,capLo=0;
+  list.forEach(s=>{const r=recOf(s.id,a.id);if(!r||(r.st!=='ok'&&r.st!=='late')||r.score==null)return;
+    let v=Number(r.score)+delta;if(v>a.max){v=Number(a.max);capHi++;}if(v<0){v=0;capLo++;}
+    if(v!==Number(r.score))ch.push({s,r,v});});
+  return {ch,capHi,capLo,eligible:list.filter(s=>{const r=recOf(s.id,a.id);return r&&(r.st==='ok'||r.st==='late')&&r.score!=null;}).length};
+}
+function gridAdjust(){
+  const a=DB.assignments.find(x=>x.id===GRID.aid);if(!a)return;
+  if(Object.keys(GRID.dirty).length){toast('มีคะแนนที่แก้ไว้ยังไม่บันทึก กด "บันทึกทั้งหมด" ก่อน');return;}
+  const where=GRID.cls==='__all'?'ทุกห้อง':GRID.cls;
+  openModal({title:'± ปรับคะแนนทั้งห้อง',ok:'ปรับคะแนน',body:`<div class="stack">
+    <div><b>${esc(a.title)}</b> · เต็ม ${a.max} · ${esc(where)}</div>
+    <div class="adj-chips">${[-5,-2,-1,1,2,5].map(d=>`<button type="button" class="pchip" data-d="${d}">${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}</div>
+    <div class="row" style="align-items:center;gap:8px"><label for="adjN" style="margin:0">ปรับ</label><input id="adjN" class="mono" type="number" step="1" inputmode="numeric" value="1" style="width:100px;font-size:1.2rem;text-align:center"><span>คะแนน</span></div>
+    <div id="adjPrev" class="adj-prev"></div>
+    <p class="small muted" style="margin:0">ปรับเฉพาะคนที่ <b>ส่งแล้ว / ส่งช้า</b> · ขาดส่ง ยกเว้น และยังไม่ส่ง ไม่ถูกแตะ · กดย้อนการปรับได้ภายหลัง</p></div>`,
+    onOk:()=>{const d=Math.round(Number(document.getElementById('adjN').value));if(!d){toast('ใส่จำนวนคะแนนที่จะปรับ เช่น 2 หรือ -1');return false;}
+      const P=gdAdjPlan(a,d);if(!P.ch.length){toast('ไม่มีใครเปลี่ยนคะแนน');return false;}
+      const label=`${d>0?'+':'−'}${Math.abs(d)} ${a.title} · ${where}`;const items=[];const back=[];
+      P.ch.forEach(({s,r,v})=>{const rec=Object.assign({},r,{score:v});back.push({sid:s.id,old:JSON.parse(JSON.stringify(r))});
+        DB.scores[s.id][a.id]=rec;items.push({sid:s.id,aid:a.id,score:v,status:rec.st,at:rec.at,note:'ปรับคะแนนทั้งห้อง '+(d>0?'+':'')+d});
+        (DB.log=DB.log||[]).push({time:nowStr(),act:'ปรับทั้งห้อง',sid:s.id,aid:a.id,from:String(r.score),to:String(v),note:(d>0?'+':'')+d});});
+      ADJ.push({aid:a.id,label,back});save();op('bulkSetScores',{items});toast(`ปรับคะแนน ${P.ch.length} คนแล้ว`);renderGrid();}});
+  const prev=()=>{const d=Math.round(Number(document.getElementById('adjN').value))||0;const P=gdAdjPlan(a,d);
+    document.getElementById('adjPrev').innerHTML=d?`จะเปลี่ยน <b>${P.ch.length}</b> คน จากที่มีคะแนน ${P.eligible} คน${P.capHi?` · ${P.capHi} คนชนคะแนนเต็ม`:''}${P.capLo?` · ${P.capLo} คนเหลือ 0`:''}`:'ใส่จำนวนคะแนน';};
+  document.querySelectorAll('.adj-chips .pchip').forEach(b=>b.onclick=()=>{document.getElementById('adjN').value=b.dataset.d;prev();});
+  document.getElementById('adjN').oninput=prev;prev();
+}
+function gridAdjUndo(){
+  const u=ADJ.pop();if(!u)return;const a=DB.assignments.find(x=>x.id===u.aid);const items=[];
+  u.back.forEach(({sid,old})=>{DB.scores[sid]=DB.scores[sid]||{};DB.scores[sid][u.aid]=old;items.push({sid,aid:u.aid,score:old.score,status:old.st,at:old.at,note:'ย้อนการปรับทั้งห้อง'});
+    (DB.log=DB.log||[]).push({time:nowStr(),act:'ย้อนกลับ',sid,aid:u.aid,from:'',to:String(old.score),note:'ย้อนการปรับทั้งห้อง'});});
+  save();op('bulkSetScores',{items});toast('ย้อนการปรับแล้ว '+items.length+' คน');renderGrid();
+}
+// ตารางรวมทุกงาน
+function gaRows(){
+  const A=DB.assignments;const q=GDALL.q.trim().toLowerCase();
+  let S=DB.students.filter(s=>(GDALL.cls==='__all'||s.cls===GDALL.cls)&&A.some(a=>targetsOf(a).some(x=>x.id===s.id)));
+  if(q)S=S.filter(s=>String(s.name).toLowerCase().includes(q)||String(s.id).includes(q));
+  const R=S.map(s=>{let got=0,max=0,left=0;const cells=A.map(a=>{const t=targetsOf(a).some(x=>x.id===s.id);if(!t)return null;const r=recOf(s.id,a.id);const e=effScore(a,r);
+      if(e.counted&&!(r&&r.score==null&&r.st!=='missing')){got+=e.got;max+=Number(a.max)||0;}
+      if(!isDone(r)&&!(r&&r.st==='excused'))left++;return {a,r,e};});
+    return {s,cells,got,max,left,pct:max?got/max*100:0};});
+  const so=GDALL.sort,byNo=(x,y)=>thCompare(x.s.cls,y.s.cls)||Number(x.s.no||0)-Number(y.s.no||0);
+  R.sort((x,y)=>so==='score'?(y.pct-x.pct)||byNo(x,y):so==='left'?(y.left-x.left)||byNo(x,y):byNo(x,y));
+  return R;
+}
+function gaCell(c){if(!c)return '<td class="ga na">·</td>';const {a,r,e}=c;
+  if(!r)return `<td class="ga none" data-ga="${a.id}"></td>`;
+  const k={ok:'ok',late:'late',missing:'miss',excused:'exc'}[r.st]||'';
+  const t=r.st==='missing'?'ขาด':r.st==='excused'?'ยก':(r.score==null?'✓':(r.st==='late'&&e.got!==Number(r.score)?`${e.got}<small>(${r.score})</small>`:r.score));
+  return `<td class="ga ${k}" data-ga="${a.id}">${t}</td>`;}
+function renderGridAll(){
+  const box=document.getElementById('gdAll');const A=DB.assignments;
+  if(!A.length){box.innerHTML=emptyBox('ยังไม่มีชิ้นงาน','สร้างชิ้นงานก่อน','📚');return;}
+  const cls=classesList();if(GDALL.cls!=='__all'&&!cls.includes(GDALL.cls))GDALL.cls='__all';
+  const R=gaRows();const sumLeft=R.filter(x=>x.left).length;
+  const tl=t=>esc(String(t).length>14?String(t).slice(0,13)+'…':t);
+  box.innerHTML=`<div class="row ga-ctl">
+      <div class="col" style="flex:1 1 140px"><label for="gaCls">ห้อง</label><select id="gaCls"><option value="__all">ทุกห้อง</option>${cls.map(c=>`<option ${c===GDALL.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="col" style="flex:1 1 160px"><label for="gaSort">เรียงตาม</label><select id="gaSort">${[['no','เลขที่'],['score','คะแนนรวม มาก→น้อย'],['left','งานค้าง มาก→น้อย']].map(([v,l])=>`<option value="${v}" ${v===GDALL.sort?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="col" style="flex:2 1 180px"><label for="gaQ">ค้นหาชื่อ / เลขประจำตัว</label><input id="gaQ" value="${esc(GDALL.q)}" autocomplete="off"></div>
+      <button class="btn quiet sm" onclick="gaExport()" style="align-self:flex-end">⬇ ดาวน์โหลด Excel</button></div>
+    <div class="ga-legend small"><span class="ga ok">ส่งแล้ว</span><span class="ga late">ส่งช้า</span><span class="ga miss">ขาดส่ง</span><span class="ga exc">ยกเว้น</span><span class="ga none">ยังไม่ส่ง</span><span class="muted">· ${R.length} คน · ค้างอย่างน้อย 1 งาน ${sumLeft} คน · ส่งช้าแสดงคะแนนหลังหัก (คะแนนเดิมในวงเล็บ)</span></div>
+    <div class="tablewrap ga-wrap">${R.length?`<table class="ga-t"><thead><tr><th class="stick">ชื่อ</th>${A.map(a=>`<th class="num" title="${esc(a.title)}">${tl(a.title)}<small>/${a.max}</small></th>`).join('')}<th class="num">รวม</th><th class="num">ค้าง</th></tr></thead><tbody>
+      ${R.map(x=>`<tr data-gs="${esc(x.s.id)}"><th class="stick nm"><button type="button" class="ga-name"><small>${esc(x.s.cls)} #${esc(x.s.no||'-')}</small>${esc(x.s.name)}</button></th>${x.cells.map(gaCell).join('')}
+        <td class="num tot">${x.got}<small>/${x.max}</small></td><td class="num ${x.left?'left':''}">${x.left||'✓'}</td></tr>`).join('')}</tbody></table>`:emptyBox('ไม่พบนักเรียน','','👥')}</div>`;
+  document.getElementById('gaCls').onchange=e=>{GDALL.cls=e.target.value;renderGridAll();};
+  document.getElementById('gaSort').onchange=e=>{GDALL.sort=e.target.value;renderGridAll();};
+  const q=document.getElementById('gaQ');q.oninput=()=>{GDALL.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{const p=q.selectionStart;renderGridAll();const n=document.getElementById('gaQ');n.focus();try{n.setSelectionRange(p,p);}catch(e){}},250);};
+  box.querySelectorAll('td[data-ga]').forEach(td=>td.onclick=()=>openRecEditor(td.closest('tr').dataset.gs,td.dataset.ga));
+  box.querySelectorAll('.ga-name').forEach(b=>b.onclick=()=>gaStudent(b.closest('tr').dataset.gs));
+}
+function gaStudent(sid){
+  const x=gaRows().find(r=>r.s.id===sid)||(()=>{const o=GDALL.q;GDALL.q='';const r=gaRows().find(r=>r.s.id===sid);GDALL.q=o;return r;})();if(!x)return;
+  openModal({title:'สรุปคะแนนรายคน',ok:'ปิด',cancel:'',body:`<div class="stack"><div><b style="font-size:1.1rem">${esc(x.s.name)}</b><div class="small muted">${esc(x.s.cls)} · เลขที่ ${esc(x.s.no||'-')} · ${esc(x.s.id)}</div></div>
+    <div class="mini"><div class="tile t-teal"><div class="tn">${x.got}/${x.max}</div><div class="tl">คะแนนรวม</div></div><div class="tile t-orange"><div class="tn">${x.left}</div><div class="tl">งานค้าง</div></div></div>
+    <div class="ga-list">${x.cells.filter(Boolean).map(c=>`<div class="ga-li"><span>${esc(c.a.title)}<small class="muted"> · เต็ม ${c.a.max}</small></span>${stChip(c.a,c.r)}<b class="mono">${c.r&&c.r.score!=null&&c.r.st!=='missing'?c.e.got:'—'}</b></div>`).join('')}</div></div>`});
+  const cb=document.getElementById('mCancel');if(cb)cb.hidden=true;
+}
+function gaExport(){
+  if(typeof XLSX==='undefined'){toast('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อสร้างไฟล์ Excel');return;}
+  const A=DB.assignments;const R=gaRows();const lab={missing:'ขาดส่ง',excused:'ยกเว้น'};
+  const rows=[['ห้อง','เลขที่','เลขประจำตัว','ชื่อ-สกุล',...A.map(a=>`${a.title} (${a.max})`),'รวมที่ได้','รวมเต็ม','งานค้าง']].concat(R.map(x=>[x.s.cls,x.s.no,x.s.id,x.s.name,...x.cells.map(c=>!c?'':!c.r?'':lab[c.r.st]||(c.r.score==null?'ส่งแล้ว':c.e.got)),x.got,x.max,x.left]));
+  const sj=subjOf(DB);xlsxDownload(`คะแนนทุกงาน-${(sj&&sj.name)||'วิชา'}${GDALL.cls!=='__all'?'-'+GDALL.cls:''}.xlsx`,[['คะแนนทุกงาน',rows]]);
 }
 
 /* ============ ATTENDANCE ============ */
