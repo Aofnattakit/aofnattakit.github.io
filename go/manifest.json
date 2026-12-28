@@ -4,7 +4,7 @@
   "description": "แอปนักเรียน: คะแนน งานค้าง การเข้าเรียน และประกาศจากครู",
   "lang": "th",
   "start_url": "./",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0f3b2a",
   "theme_color": "#0f3b2a",

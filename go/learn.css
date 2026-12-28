@@ -200,3 +200,4 @@ html[data-theme="dark"] .demo{background:#3a2b12;color:#f4c06a}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .own{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;font-size:16px;cursor:pointer}.own input{width:20px;height:20px;flex:none}.own small{display:block;color:var(--muted);font-size:14px}
+.nx{background:var(--gold);color:#2b2000;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:600;margin:0 0 12px;text-align:center}

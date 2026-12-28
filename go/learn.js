@@ -138,26 +138,34 @@
   function anns() { return (VIEW && VIEW.announcements) || []; }
   function unread() { var seen = ls(LS_SEEN) || ''; return anns().filter(function (a) { return String(a.at) > seen; }).length; }
 
+  /* มาจาก ProofQuiz (?next=m3): เข้าเสร็จแล้วพากลับไปหน้าข้อสอบ · รับเฉพาะ exam หรือ m ตามด้วยตัวเลข */
+  var NEXT = (/[?&]next=(exam|m\d{1,2})(?:&|$)/.exec(location.search) || [])[1] || '';
+  function goNext() {
+    if (!NEXT || DEMO) return false;
+    if (!(ssOwn() || ls(LS_ME))) { NEXT = ''; toast('เบราว์เซอร์นี้ไม่ยอมให้จำการเข้าสู่ระบบ ลองเปิดด้วย Chrome หรือ Safari'); return false; }
+    location.replace('../exam/' + (NEXT === 'exam' ? '' : '#' + NEXT)); return true;
+  }
   /* ---------- หน้าเข้าสู่ระบบ (+ ปุ่มทางลัดเดิม) ---------- */
   function renderLogin(page) {
     var title = 'ห้องเรียน <span>ครูนัฎฐกิตติ์</span>';
     if (page) { var tt = String(page.title || '').split('|'); title = esc(tt[0].trim() || 'ห้องเรียน') + ' <span>' + esc(tt.slice(1).join(' ').trim() || page.name || '') + '</span>'; }
     var links = page ? (page.links || []) : ((window.LINKS && LINKS.student) || []).filter(function (l) { return !/smartscore\/\?mode=student/.test(l.url); });
     $('app').innerHTML = '<div class="login">' + (DEMO ? '<div class="demo">เดโม · ข้อมูลตัวอย่าง ใช้เลขประจำตัว <b>' + esc(window.SL_DEMO.code) + '</b> PIN <b>' + esc(window.SL_DEMO.pin) + '</b></div>' : '') +
-      '<div class="brand"><div class="logo"><i></i><i></i><i></i><i></i></div><div><h1>BJ1 Smart <span>Learn</span></h1><div class="sub">คะแนน · งานค้าง · การเข้าเรียน · ประกาศ ในแอปเดียว</div></div></div>' +
+      '<div class="brand"><div class="logo"><i></i><i></i><i></i><i></i></div><div><h1>BJ1 Smart <span>Learn</span></h1><div class="sub">คะแนน · งานค้าง · การเข้าเรียน · ประกาศ ในแอปเดียว</div></div></div>' + (NEXT ? '<div class="nx">📝 เข้าสู่ระบบก่อน แล้วจะพาไปหน้าข้อสอบ</div>' : '') +
       '<form class="card" id="lf" autocomplete="on"><div class="fld"><label for="lc">เลขประจำตัวนักเรียน</label><input id="lc" name="username" inputmode="numeric" autocomplete="username" maxlength="12" required></div>' +
       '<div class="fld"><label for="lp">PIN 4 หลัก</label><input id="lp" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></div>' +
       '<label class="own"><input type="checkbox" id="lo1"> <span>เครื่องนี้ใช้หลายคน <small>ปิดแล้วไม่จำ</small></span></label><button class="btn" id="lb">เข้าสู่ระบบ</button><p class="err" id="le" role="alert"></p>' +
       '<p class="note">PIN อยู่บนบัตร QR ที่ครูแจก · ลืม PIN ให้แจ้งครูประจำวิชา<br>เข้าครั้งเดียว ใช้ได้ทั้ง Smart Learn และ ProofQuiz</p></form>' +
       (links.length ? '<div class="sec">' + title + '</div><div class="links">' + links.map(linkTile).join('') + '</div>' : '') + '</div>';
     $('nav').hidden = true;
+    try { var why = sessionStorage.getItem('bj1-why'); if (why) { $('le').textContent = why; sessionStorage.removeItem('bj1-why'); } } catch (e) {}
     $('lf').onsubmit = function (e) {
       e.preventDefault(); var c = $('lc').value.trim(), p = $('lp').value.trim(), er = $('le'), b = $('lb');
       if (!c) { er.textContent = 'กรอกเลขประจำตัวก่อน'; return; } if (!p) { er.textContent = 'กรอก PIN ด้วย'; return; }
       b.disabled = true; b.textContent = 'กำลังตรวจสอบ…'; er.textContent = '';
       getView(c, p).then(function (v) {
         if (v && v.error) { er.textContent = v.error; return; }
-        ME = { code: c, pin: p }; keepMe($('lo1') && $('lo1').checked); setView(v); saveView(); TAB = 'home'; render(); window.scrollTo(0, 0);
+        ME = { code: c, pin: p }; keepMe($('lo1') && $('lo1').checked); setView(v); saveView(); if (goNext()) return; TAB = 'home'; render(); window.scrollTo(0, 0);
         toast('สวัสดี ' + firstName(B && B.student.name));
       }).catch(function () { er.textContent = navigator.onLine === false ? 'เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองอีกครั้ง' : 'ระบบยุ่งอยู่ ลองอีกครั้งในอีกสักครู่'; })
         .then(function () { b.disabled = false; b.textContent = 'เข้าสู่ระบบ'; });
@@ -165,7 +173,8 @@
   }
   function linkTile(l, i) {
     var u = safeUrl(l.url), soon = l.soon || !u;
-    return '<a class="lk' + (soon ? ' soon' : '') + '" ' + (u ? 'href="' + esc(u) + '"' : '') + ' target="_blank" rel="noopener"><span class="e">' + esc(l.emoji || '🔗') + '</span><span><b>' + esc(l.name) + '</b><small>' + esc(soon && l.soon ? 'เร็ว ๆ นี้' : (l.sub || '')) + '</small></span></a>';
+    var inApp = !!u && new URL(u, location.href).origin === location.origin; /* ระบบของครูเอง: เปิดในแอปเดิม จะได้ไม่ต้องเข้าระบบซ้ำ */
+    return '<a class="lk' + (soon ? ' soon' : '') + '" ' + (u ? 'href="' + esc(u) + '"' : '') + (inApp ? '' : ' target="_blank" rel="noopener"') + '><span class="e">' + esc(l.emoji || '🔗') + '</span><span><b>' + esc(l.name) + '</b><small>' + esc(soon && l.soon ? 'เร็ว ๆ นี้' : (l.sub || '')) + '</small></span></a>';
   }
 
   /* ---------- แอป ---------- */
@@ -231,7 +240,7 @@
     var news = a ? '<section class="card" style="margin-top:14px"><h2>ประกาศล่าสุด <button class="pill o" data-go="news">ดูทั้งหมด</button></h2>' + annHtml(a) + '</section>' : '';
     return hero + list + subs + news;
   }
-  function examPill() { var e = ((window.LINKS && LINKS.student) || []).filter(function (l) { return /\/exam\//.test(l.url); })[0]; return e ? '<a class="pill w" href="' + esc(e.url) + '" target="_blank" rel="noopener">📝 ทำข้อสอบ</a>' : ''; }
+  function examPill() { return '<a class="pill w" href="../exam/' + (B && B.student && (/(\d+)/.exec(B.student.cls) || [])[1] ? '#m' + /(\d+)/.exec(B.student.cls)[1] : '') + '">📝 ทำข้อสอบ</a>'; }
   function quick() { return '<div class="row"><button class="pill o" id="qrb">▦ QR ของฉัน</button></div>'; }
 
   /* หน้าคะแนนรายวิชา */
@@ -342,6 +351,7 @@
 
   /* ---------- เริ่ม ---------- */
   ME = ssOwn() || ls(LS_ME); SUBJ = ls(LS_SUBJ) || '';
+  if (ME && ME.code && ME.pin && goNext()) return;
   if (ME && !(ME.code && ME.pin)) ME = null;
   var cache = ls(LS_VIEW);
   if (ME && cache && cache.code === ME.code && cache.v) setView(cache.v, cache.at);

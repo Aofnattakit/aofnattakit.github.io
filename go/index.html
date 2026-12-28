@@ -15,20 +15,20 @@
 <script>try{var t=localStorage.getItem("kruaof.theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="learn.css?v=1798433100">
+<link rel="stylesheet" href="learn.css?v=1798433900">
 </head>
 <body>
 <script src="../sc/intro.js?v=1797735362"></script>
 <script>(function(){var t=(new URLSearchParams(location.search).get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,""),a="BJ1 Smart",b="Learn",sub="คะแนน · งานค้าง · ประกาศ",me=null;
 try{me=JSON.parse(localStorage.getItem("bj1learn.me")||"null");}catch(e){}
 if(t&&!me){a="ห้องเรียน";b="";try{var c=JSON.parse(localStorage.getItem("kruaof.page."+t)||"null");if(c){var tt=String(c.title||"").split("|");a=tt[0].trim()||"ห้องเรียน";b=tt.slice(1).join(" ").trim()||(c.name||"").trim();}}catch(e){}sub="สำหรับนักเรียน";}
-SCIntro({a:a,b:b,sub:sub,key:"go"+(t?"."+t:"")})})()</script>
+if(!/[?&]next=/.test(location.search))SCIntro({a:a,b:b,sub:sub,key:"go"+(t?"."+t:"")})})()</script>
 <main class="app" id="app"><div class="card empty"><b>กำลังเปิดแอป…</b></div></main>
 <nav class="nav" id="nav" hidden aria-label="เมนูหลัก"></nav>
 <div class="toast" id="toast" hidden role="status"></div>
 <script src="../sc/links.js?v=1797821672"></script>
 <script src="../sc/grade-core.js?v=1797821672"></script>
 <script src="../smartscore/lib/qrcode.min.js"></script>
-<script src="learn.js?v=1798433100"></script>
+<script src="learn.js?v=1798433900"></script>
 </body>
 </html>

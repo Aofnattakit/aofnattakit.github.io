@@ -602,6 +602,7 @@ html{overflow-x:clip}
 .prac-zone{margin-top:26px;border:2px dashed var(--ok);background:color-mix(in srgb,var(--ok-soft) 45%,transparent);border-radius:22px;padding:16px;scroll-margin-top:80px}.prac-zone>.note{margin:-6px 0 12px}
 .qc-sub{margin:-4px 0 0;font-size:15px;color:var(--muted);line-height:1.45}.td-row .td-s{color:var(--ink);font-size:15px}.rset{margin:0 0 8px;font:600 18px/1.4 var(--f-display)}
 @media (max-width:480px){#tlog{display:none}}.emptyb .btn{white-space:nowrap}
+.tolearn{display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:0 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font:600 15px var(--f-display);text-decoration:none;white-space:nowrap}
 .ownl{margin:2px 0 6px;min-height:44px;align-items:center}.ownl small{display:block;color:var(--muted);font-size:14px}
 .mybest.miss{color:var(--bad)}.tabbar button{position:relative}.tb-n{position:absolute;top:2px;left:calc(50% + 6px);min-width:19px;height:19px;border-radius:99px;background:var(--bad);color:#fff;font:700 12px/19px var(--f-num);font-style:normal;text-align:center;padding:0 4px}
 .idbox{border:2px solid var(--accent);display:grid;gap:4px;justify-items:start}.id-n{font:700 25px/1.35 var(--f-display)}.id-r{font-size:18px;margin-bottom:6px}
@@ -1994,7 +1995,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var stopFns = [];
   function cleanup() { stopFns.forEach(function (f) { try { f(); } catch (e) {} }); stopFns = []; }
   function route() { cleanup(); Theme.floatOn(true); document.body.classList.remove('screen-mode'); if (location.hash === '#teacher' || location.hash === '#screen') Grade.set(''); if (location.hash === '#teacher') return Teacher.mount(); if (location.hash === '#screen') return Screen.mount();
-    var m = /^#m(\d+)(?:-x([A-Za-z0-9_-]+))?$/.exec(location.hash); if (m) { ls('pq-grade', +m[1]); if (m[2]) { ss('pq-autostart', m[2]); history.replaceState(null, '', location.pathname + location.search + '#m' + m[1]); } return Student.login('', +m[1]); } /* #m5-x<รหัสรอบ> = มาจากปุ่ม "ไปสอบเลย" ใน Smart Learn */
+    var m = /^#m(\d+)(?:-x([A-Za-z0-9_-]+))?$/.exec(location.hash); if (m) { ls('pq-grade', +m[1]); if (m[2]) { ss('pq-autostart', m[2]); history.replaceState(null, '', location.pathname + location.search + '#m' + m[1]); } if (Student.toLearn(+m[1])) return; return Student.login('', +m[1]); } /* #m5-x<รหัสรอบ> = มาจากปุ่ม "ไปสอบเลย" ใน Smart Learn */
     if (!Student.has() && (location.hash === '#grades' || !ls('pq-grade'))) return Student.landing();
     return Student.login(); }
   window.addEventListener('hashchange', route);
@@ -2100,7 +2101,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }).join('') + '</div>' +
           (DEMO ? '<div class="demo">โหมดทดลอง · เลือก ม.5 แล้วใช้ <b>57001</b> PIN <b>1111</b> (รอบกำลังเปิด) · ม.3 ใช้ <b>31101</b> PIN <b>1111</b></div>' : '') +
           '<p class="foot"><a href="#teacher">สำหรับครู</a></p></div>';
-        each('.gcard', $app, function (b) { b.onclick = function () { ls('pq-grade', +b.dataset.g); login('', +b.dataset.g); }; });
+        each('.gcard', $app, function (b) { b.onclick = function () { ls('pq-grade', +b.dataset.g); if (!DEMO && !saved()) return goLearn(+b.dataset.g); login('', +b.dataset.g); }; });
       });
     }
 
@@ -2125,7 +2126,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function home(sid, pin, d, quiet) { cleanup(); ME = { sid: sid, pin: pin, d: d }; if (!ssMe()) meKeep(sid, pin, 0); hub(gradeNum(d.student.room) || ls('pq-grade'), '', quiet); }
 
+    /* นักเรียนเข้าสู่ระบบที่ BJ1 Smart Learn ที่เดียว แล้วกลับมาหน้านี้เอง (?next=m3) · โหมดทดลองใช้ฟอร์มเดิม */
+    function goLearn(n, why) { cleanup(); if (why) ss('bj1-why', why); ss('pq-bounce', String(Date.now())); location.href = '../go/?next=' + (n ? 'm' + n : 'exam'); }
+    function bounced() { return Date.now() - (+ss('pq-bounce') || 0) < 8000; }
     function loginSheet(msg, g, then) {
+      if (!DEMO) return goLearn(g && g.n, msg);
       sheet('<h2>เข้าสู่ระบบ</h2><p class="note">' + (DEMO ? 'ใช้เลขประจำตัวกับ PIN ที่ตั้งไว้ตอนลงทะเบียน' : 'เลขประจำตัวและ PIN เดียวกับ Smart Learn · เข้าครั้งเดียว ใช้ได้ทั้งสองระบบ') + '</p><form id="lsf" autocomplete="off">' +
         '<div class="field"><label for="sid">เลขประจำตัวนักเรียน</label><input id="sid" inputmode="numeric" required value="' + h(ls('pq-sid') || (bj1Me() || {}).sid || '') + '"></div>' +
         '<div class="field"><label for="pin">PIN 4 หลัก</label><input id="pin" inputmode="numeric" type="password" maxlength="4" required></div>' +
@@ -2193,7 +2198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       /* แบนเนอร์ */
       var bn;
-      if (!d) bn = { eye: g ? 'ม.' + g.n : 'ProofQuiz', t: 'เข้าสู่ระบบ<br><span class="hl2">ดูข้อสอบของห้องเธอ</span>', s: 'ใช้เลขประจำตัวกับ PIN เดียวกับ Smart Learn · จะเห็นเฉพาะข้อสอบของห้องตัวเอง', a: '<button class="btn hb-main" id="bnlog">' + ICON.user + 'เข้าสู่ระบบ</button>' };
+      if (!d) bn = { eye: g ? 'ม.' + g.n : 'ProofQuiz', t: 'เข้าสู่ระบบ<br><span class="hl2">ดูข้อสอบของห้องเธอ</span>', s: 'เข้าที่ Smart Learn ที่เดียว แล้วกลับมาหน้าข้อสอบให้เอง', a: '<button class="btn hb-main" id="bnlog">' + ICON.user + 'เข้าสู่ระบบ</button>' };
       else if (live) bn = { eye: '<span class="dot blink"></span> เปิดสอบอยู่ · ห้องของเธอ ม.' + h(st.room), t: '<span class="hl2">' + h(live.x.chapter) + '</span>', s: (live.x.closeAt ? 'ปิด ' + hm(live.x.closeAt) + ' · ' : '') + live.x.count + ' ข้อ' + (live.x.durationMin ? ' · ' + live.x.durationMin + ' นาที' : '') + (live.x.startCode ? ' · ใช้รหัสบนจอหน้าห้อง' : ''), a: '<button class="btn hb-main" data-start="' + h(live.x.examId) + '">' + ICON.bolt + (live.m.doing ? 'ทำต่อ' : live.m.used ? 'ทำอีกครั้ง' : 'เริ่มสอบ') + '</button>' };
       else if (next) bn = { eye: 'รอบถัดไปของห้อง ม.' + h(st.room), t: 'เตรียมตัวสอบ <span class="hl2">' + h(next.x.chapter) + '</span>', s: 'เปิด ' + when(next.x.openAt, now) + ' · อีก ' + rel(next.x.openAt - now), a: '<button class="btn hb-alt" data-jump="sec-prac">' + ICON.target + 'ไปโหมดฝึก</button>' };
       else bn = { eye: 'ห้องของเธอ ม.' + h(st.room), t: 'ตอนนี้ <span class="hl2">ไม่มีข้อสอบ</span>', s: 'ฝึกล่วงหน้าได้ไม่จำกัดครั้ง ไม่นับคะแนน', a: '<button class="btn hb-alt" data-jump="sec-prac">' + ICON.target + 'ไปโหมดฝึก</button>' };
@@ -2243,7 +2248,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       $app.innerHTML = '<div class="hub' + (quiet ? ' still' : '') + '">' +
         '<nav class="topnav"><div class="tn-in">' + brand(true) + '<div class="tn-links">' + [['sec-top', ICON.home, 'หน้าหลัก'], ['sec-exam', ICON.doc, 'สอบ'], ['sec-prac', ICON.target, 'ฝึก'], ['sec-rank', ICON.trophy, 'อันดับ'], ['sec-me', ICON.user, 'ผลของฉัน']].map(function (l, i) { return '<a href="#" data-jump="' + l[0] + '"' + (i === 0 ? ' class="on"' : '') + '>' + l[1] + l[2] + '</a>'; }).join('') + '</div>' +
-        '<div class="tn-r">' + ((CFG.grades || []).length > 1 && g && !d ? '<button class="gchip" id="chg" title="เปลี่ยนชั้น">ม.' + g.n + ICON.swap + '</button>' : '') + Theme.btn() + (d ? '<button class="avatar xs" data-jump="sec-me" title="' + h(st.name) + '">' + h(firstName(st.name).charAt(0)) + '</button>' : '<button class="btn small" id="tlog">เข้าสู่ระบบ</button>') + '</div></div></nav>' +
+        '<div class="tn-r">' + (d && !DEMO ? '<a class="tolearn" href="../go/"><span aria-hidden="true">‹</span> Smart Learn</a>' : '') + ((CFG.grades || []).length > 1 && g && !d ? '<button class="gchip" id="chg" title="เปลี่ยนชั้น">ม.' + g.n + ICON.swap + '</button>' : '') + Theme.btn() + (d ? '<button class="avatar xs" data-jump="sec-me" title="' + h(st.name) + '">' + h(firstName(st.name).charAt(0)) + '</button>' : '<button class="btn small" id="tlog">เข้าสู่ระบบ</button>') + '</div></div></nav>' +
         '<main class="hub-in" id="sec-top">' + todoBox +
         (todoOpen.length ? '' : '<section class="banner"><div class="bn-txt"><span class="bn-eye">' + bn.eye + '</span><h1>' + bn.t + '</h1><p>' + bn.s + '</p><div class="bn-act">' + bn.a + '</div></div>' + ILLU + '</section>') +
         '<div class="hstats"><div class="hst s1"><span class="hst-ic">' + ICON.doc + '</span><div><b data-count="' + H.stats.sets + '">0</b><span>ชุดข้อสอบ</span></div></div><div class="hst s2"><span class="hst-ic">' + ICON.check + '</span><div><b data-count="' + H.stats.day + '">0</b><span>ทำใน 24 ชม.</span></div></div><div class="hst s3"><span class="hst-ic">' + ICON.users + '</span><div><b data-count="' + H.stats.total + '">0</b><span>ทำไปแล้วทั้งหมด</span></div></div></div>' +
@@ -2354,7 +2359,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ok.onchange = upd; if (sc) sc.oninput = upd;
       if (DEMO && $('dcode')) { var dci = setInterval(function () { var el = $('dcode'); if (el) el.textContent = Core.currentCode(DemoStore, r.examId); }, 1000); stopFns.push(function () { clearInterval(dci); }); }
       $('back').onclick = function () { home(sid, pin, d); };
-      $('notme').onclick = function () { meOut(); hub(gradeNum(who.room), 'เข้าสู่ระบบด้วยบัญชีของตัวเอง'); };
+      $('notme').onclick = function () { meOut(); if (DEMO) return hub(gradeNum(who.room), 'เข้าสู่ระบบด้วยบัญชีของตัวเอง'); goLearn(gradeNum(who.room), 'เข้าสู่ระบบด้วยบัญชีของตัวเอง'); };
       go.onclick = function () {
         go.disabled = true; go.textContent = 'กำลังเตรียมข้อสอบ…';
         try { var de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); } catch (e) {}
@@ -2621,7 +2626,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         show();
       });
     }
-    return { has: function () { return !!saved(); }, login: login, landing: landing };
+    return { has: function () { return !!saved(); }, toLearn: function (n) { if (DEMO || saved() || bounced()) return false; goLearn(n); return true; }, login: login, landing: landing };
   })();
 
   /* ===================== TEACHER ===================== */
