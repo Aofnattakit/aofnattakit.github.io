@@ -522,7 +522,9 @@ var Core = (function () {
     if (awayMs >= 90000) add(20, 'awayLong', 'อยู่นอกหน้าข้อสอบนานเกิน 1.5 นาที'); else if (awayMs >= 30000) add(10, 'awayLong', 'อยู่นอกหน้าข้อสอบนานเกิน 30 วินาที');
     var copies = ev.filter(function (e) { return e.t === 'copy' || e.t === 'select' || e.t === 'longpress'; }).length;
     if (copies) add(Math.min(15, copies * 5), 'copy', 'พยายามคัดลอก/กดค้างที่โจทย์ ' + copies + ' ครั้ง');
-    var splits = ev.filter(function (e) { return e.t === 'split'; }).length;
+    /* 'splitv' = แบ่งจอที่แยกออกจากการหมุนจอแล้ว · 'split' (แบบเดิม) แยกไม่ได้ จึงไม่คิดคะแนน */
+    var splits = ev.filter(function (e) { return e.t === 'splitv'; }).length, turned = ev.filter(function (e) { return e.t === 'split'; }).length;
+    if (turned) add(0, 'turn', 'หน้าจอเปลี่ยนขนาด ' + turned + ' ครั้ง (อาจเป็นการหมุนจอ ไม่นับเป็นความเสี่ยง)');
     if (splits) add(Math.min(20, splits * 10), 'split', 'หน้าจอถูกย่อ/แบ่งจอ ' + splits + ' ครั้ง (อาจเปิดแอปอื่นคู่กัน)');
     var fsExit = ev.filter(function (e) { return e.t === 'fsexit'; }).length;
     if (fsExit) add(Math.min(12, fsExit * 4), 'fs', 'ออกจากโหมดเต็มจอ ' + fsExit + ' ครั้ง');

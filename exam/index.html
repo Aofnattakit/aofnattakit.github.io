@@ -1263,7 +1263,9 @@ var Core = (function () {
     if (awayMs >= 90000) add(20, 'awayLong', 'อยู่นอกหน้าข้อสอบนานเกิน 1.5 นาที'); else if (awayMs >= 30000) add(10, 'awayLong', 'อยู่นอกหน้าข้อสอบนานเกิน 30 วินาที');
     var copies = ev.filter(function (e) { return e.t === 'copy' || e.t === 'select' || e.t === 'longpress'; }).length;
     if (copies) add(Math.min(15, copies * 5), 'copy', 'พยายามคัดลอก/กดค้างที่โจทย์ ' + copies + ' ครั้ง');
-    var splits = ev.filter(function (e) { return e.t === 'split'; }).length;
+    /* 'splitv' = แบ่งจอที่แยกออกจากการหมุนจอแล้ว · 'split' (แบบเดิม) แยกไม่ได้ จึงไม่คิดคะแนน */
+    var splits = ev.filter(function (e) { return e.t === 'splitv'; }).length, turned = ev.filter(function (e) { return e.t === 'split'; }).length;
+    if (turned) add(0, 'turn', 'หน้าจอเปลี่ยนขนาด ' + turned + ' ครั้ง (อาจเป็นการหมุนจอ ไม่นับเป็นความเสี่ยง)');
     if (splits) add(Math.min(20, splits * 10), 'split', 'หน้าจอถูกย่อ/แบ่งจอ ' + splits + ' ครั้ง (อาจเปิดแอปอื่นคู่กัน)');
     var fsExit = ev.filter(function (e) { return e.t === 'fsexit'; }).length;
     if (fsExit) add(Math.min(12, fsExit * 4), 'fs', 'ออกจากโหมดเต็มจอ ' + fsExit + ' ครั้ง');
@@ -2582,7 +2584,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       resizeT = setTimeout(function () {
         if (!S) return;
         var hR = window.innerHeight / S.baseH, wR = window.innerWidth / S.baseW;
-        if ((hR < 0.72 || wR < 0.72) && !S.splitOn) { S.splitOn = true; log('split'); toast('ตรวจพบการย่อหรือแบ่งหน้าจอ · ระบบบันทึกแล้ว', true); }
+        /* หมุนจอ: ด้านหนึ่งยาวขึ้น อีกด้านสั้นลง (แบ่งจอ: สั้นลงอย่างเดียว) → ตั้งขนาดอ้างอิงใหม่ ไม่บันทึก */
+        if ((wR > 1.15 && hR < 0.95) || (hR > 1.15 && wR < 0.95)) { S.baseW = window.innerWidth; S.baseH = window.innerHeight; hR = wR = 1; S.splitOn = false; }
+        if ((hR < 0.72 || wR < 0.72) && !S.splitOn) { S.splitOn = true; log('splitv'); toast('ตรวจพบการย่อหรือแบ่งหน้าจอ · ระบบบันทึกแล้ว', true); }
         else if (hR > 0.9 && wR > 0.9) S.splitOn = false;
         if (Math.abs(window.innerWidth - S.lastW) > 30) { S.lastW = window.innerWidth; redraw(); }
       }, 400);
@@ -3637,7 +3641,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       call('detail', { pass: pass, sid: sid, examId: ex, no: no }).then(function (r) {
         if (!r.ok) return toast(r.error, true);
         var a = r.attempt, row = (u ? u.rows : data.rows).filter(function (x) { return x.sid === sid; })[0] || {};
-        var evName = { away: 'ออกจากหน้าข้อสอบ', copy: 'พยายามคัดลอก', longpress: 'กดค้างที่โจทย์', split: 'แบ่งจอ/ย่อหน้าต่าง', fsexit: 'ออกจากเต็มจอ', resume: 'เปิดหน้าข้อสอบใหม่', select: 'เลือกข้อความ' };
+        var evName = { away: 'ออกจากหน้าข้อสอบ', copy: 'พยายามคัดลอก', longpress: 'กดค้างที่โจทย์', splitv: 'แบ่งจอ/ย่อหน้าต่าง', split: 'หน้าจอเปลี่ยนขนาด (อาจหมุนจอ)', fsexit: 'ออกจากเต็มจอ', resume: 'เปิดหน้าข้อสอบใหม่', select: 'เลือกข้อความ' };
         sheet('<div class="dh"><div><h2>' + h(row.name) + '</h2><p class="note num">' + h(sid) + ' · ม.' + h(row.room) + '</p></div>' + (a.status === 'done' ? riskChip({ risk: a.risk, riskLevel: a.riskLevel }) : '') + '</div>' +
           (r.attempts.length > 1 ? '<div class="att-list">' + r.attempts.map(function (x) { return '<button class="att' + (x.no === a.no ? ' on' : '') + '" data-no="' + x.no + '">ครั้งที่ ' + x.no + '<b>' + (x.status === 'done' ? x.score : '…') + '</b></button>'; }).join('') + '</div>' : '') +
           (a.status === 'done' ? '<p>ครั้งที่ ' + a.no + ' · คะแนน <b class="num">' + a.score + '/' + r.full + '</b> · คะแนนดิบ <span class="num">' + a.raw + '/' + a.rawMax + '</span> · ถูก ' + a.correct + '/' + a.total + ' ข้อ · <span class="num">' + mmss(a.timeMs) + '</span> นาที' + (a.auto ? ' · <span class="chip warn">ส่งอัตโนมัติ (' + h(a.auto) + ')</span>' : '') + '</p>' : '<p><span class="chip acc">ครั้งที่ ' + a.no + ' กำลังทำข้อสอบ</span></p>' + (row.cur ? '<p class="note">ตอบแล้ว ' + row.cur.answered + ' ข้อ · ออกนอกหน้า ' + row.cur.aways + ' ครั้ง · เหลือเวลา ' + mmss(row.cur.deadline - data.serverNow) + (row.cur.ext ? ' · ได้เวลาเพิ่ม ' + row.cur.ext + ' นาที' : '') + '</p>' : '') + '<div class="extbox"><b>ต่อเวลาให้คนนี้คนเดียว</b><div class="row"><button class="btn soft" data-ex="5">+5 นาที</button><button class="btn soft" data-ex="10">+10 นาที</button></div></div>') +
