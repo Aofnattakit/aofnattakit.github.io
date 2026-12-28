@@ -53,7 +53,7 @@
         if (/ไม่พบเลขประจำตัว|PIN ไม่ถูกต้อง/.test(v.error)) { logout(); toast('กรุณาเข้าสู่ระบบใหม่: ' + v.error); return; }
         throw new Error(v.error);
       }
-      setView(v); ls(LS_VIEW, { v: v, at: AT, code: ME.code });
+      setView(v); saveView();
       if (!silent) toast('อัปเดตข้อมูลล่าสุดแล้ว');
     }).catch(function (e) {
       ERR = navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต แสดงข้อมูลที่จำไว้' : 'โหลดข้อมูลใหม่ไม่ได้ แสดงข้อมูลที่จำไว้';
@@ -147,8 +147,8 @@
       '<div class="brand"><div class="logo"><i></i><i></i><i></i><i></i></div><div><h1>BJ1 Smart <span>Learn</span></h1><div class="sub">คะแนน · งานค้าง · การเข้าเรียน · ประกาศ ในแอปเดียว</div></div></div>' +
       '<form class="card" id="lf" autocomplete="on"><div class="fld"><label for="lc">เลขประจำตัวนักเรียน</label><input id="lc" name="username" inputmode="numeric" autocomplete="username" maxlength="12" required></div>' +
       '<div class="fld"><label for="lp">PIN 4 หลัก</label><input id="lp" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></div>' +
-      '<button class="btn" id="lb">เข้าสู่ระบบ</button><p class="err" id="le" role="alert"></p>' +
-      '<p class="note">PIN อยู่บนบัตร QR ที่ครูแจก · ลืม PIN ให้แจ้งครูประจำวิชา<br>ใช้เครื่องเพื่อน? อย่าลืมกด <b>ออกจากระบบ</b> ในแท็บ "ฉัน" เมื่อใช้เสร็จ</p></form>' +
+      '<label class="own"><input type="checkbox" id="lo1"> <span>เครื่องนี้ใช้หลายคน <small>ปิดแล้วไม่จำ</small></span></label><button class="btn" id="lb">เข้าสู่ระบบ</button><p class="err" id="le" role="alert"></p>' +
+      '<p class="note">PIN อยู่บนบัตร QR ที่ครูแจก · ลืม PIN ให้แจ้งครูประจำวิชา<br>เข้าครั้งเดียว ใช้ได้ทั้ง Smart Learn และ ProofQuiz</p></form>' +
       (links.length ? '<div class="sec">' + title + '</div><div class="links">' + links.map(linkTile).join('') + '</div>' : '') + '</div>';
     $('nav').hidden = true;
     $('lf').onsubmit = function (e) {
@@ -157,7 +157,7 @@
       b.disabled = true; b.textContent = 'กำลังตรวจสอบ…'; er.textContent = '';
       getView(c, p).then(function (v) {
         if (v && v.error) { er.textContent = v.error; return; }
-        ME = { code: c, pin: p }; ls(LS_ME, ME); setView(v); ls(LS_VIEW, { v: v, at: AT, code: c }); TAB = 'home'; render(); window.scrollTo(0, 0);
+        ME = { code: c, pin: p }; keepMe($('lo1') && $('lo1').checked); setView(v); saveView(); TAB = 'home'; render(); window.scrollTo(0, 0);
         toast('สวัสดี ' + firstName(B && B.student.name));
       }).catch(function () { er.textContent = navigator.onLine === false ? 'เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองอีกครั้ง' : 'ระบบยุ่งอยู่ ลองอีกครั้งในอีกสักครู่'; })
         .then(function () { b.disabled = false; b.textContent = 'เข้าสู่ระบบ'; });
@@ -321,7 +321,14 @@
   function closeQR() { var d = $('qrv'); if (d) d.remove(); try { if (wake) wake.release(); } catch (e) {} wake = null; }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeQR(); });
 
-  function logout() { closeQR(); ME = null; VIEW = null; B = null; ls(LS_ME, null); ls(LS_VIEW, null); ls(LS_SEEN, null); TAB = 'home'; render(); }
+  /* เข้าครั้งเดียวใช้ร่วมกับ ProofQuiz: จำที่ bj1learn.me · "เครื่องนี้ใช้หลายคน" จำเฉพาะแท็บนี้ (pq-me own:1) */
+  function ssOwn() { try { var k = JSON.parse(sessionStorage.getItem('pq-me') || 'null'); return k && k.own && k.sid && k.pin ? { code: k.sid, pin: k.pin, own: 1 } : null; } catch (e) { return null; } }
+  function keepMe(own) {
+    try { sessionStorage.setItem('pq-me', JSON.stringify(own ? { sid: ME.code, pin: ME.pin, own: 1 } : { sid: ME.code, pin: ME.pin, v: 2 })); } catch (e) {}
+    if (own) { ME.own = 1; ls(LS_ME, null); ls(LS_VIEW, null); } else ls(LS_ME, { code: ME.code, pin: ME.pin });
+  }
+  function saveView() { if (ME && !ME.own) ls(LS_VIEW, { v: VIEW, at: AT, code: ME.code }); }
+  function logout() { closeQR(); try { sessionStorage.removeItem('pq-me'); localStorage.removeItem('ssv4_student_v1'); } catch (e) {} ME = null; VIEW = null; B = null; ls(LS_ME, null); ls(LS_VIEW, null); ls(LS_SEEN, null); TAB = 'home'; render(); }
 
   /* หน้าทางลัดของครูแต่ละท่าน (?t=slug) เมื่อยังไม่เข้าระบบ */
   function loadPage() {
@@ -334,12 +341,12 @@
   }
 
   /* ---------- เริ่ม ---------- */
-  ME = ls(LS_ME); SUBJ = ls(LS_SUBJ) || '';
+  ME = ssOwn() || ls(LS_ME); SUBJ = ls(LS_SUBJ) || '';
   if (ME && !(ME.code && ME.pin)) ME = null;
   var cache = ls(LS_VIEW);
   if (ME && cache && cache.code === ME.code && cache.v) setView(cache.v, cache.at);
   render();
   if (ME) refresh(true);
   var lastHide = 0;
-  document.addEventListener('visibilitychange', function () { if (document.hidden) lastHide = Date.now(); else if (ME && Date.now() - lastHide > 60e3) refresh(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { lastHide = Date.now(); return; } var now = ssOwn() || ls(LS_ME); if (!DEMO && (ME ? !now || now.code !== ME.code : !!now)) return location.reload(); if (ME && Date.now() - lastHide > 60e3) refresh(true); });
 })();

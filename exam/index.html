@@ -602,6 +602,7 @@ html{overflow-x:clip}
 .prac-zone{margin-top:26px;border:2px dashed var(--ok);background:color-mix(in srgb,var(--ok-soft) 45%,transparent);border-radius:22px;padding:16px;scroll-margin-top:80px}.prac-zone>.note{margin:-6px 0 12px}
 .qc-sub{margin:-4px 0 0;font-size:15px;color:var(--muted);line-height:1.45}.td-row .td-s{color:var(--ink);font-size:15px}.rset{margin:0 0 8px;font:600 18px/1.4 var(--f-display)}
 @media (max-width:480px){#tlog{display:none}}.emptyb .btn{white-space:nowrap}
+.ownl{margin:2px 0 6px;min-height:44px;align-items:center}.ownl small{display:block;color:var(--muted);font-size:14px}
 .mybest.miss{color:var(--bad)}.tabbar button{position:relative}.tb-n{position:absolute;top:2px;left:calc(50% + 6px);min-width:19px;height:19px;border-radius:99px;background:var(--bad);color:#fff;font:700 12px/19px var(--f-num);font-style:normal;text-align:center;padding:0 4px}
 .idbox{border:2px solid var(--accent);display:grid;gap:4px;justify-items:start}.id-n{font:700 25px/1.35 var(--f-display)}.id-r{font-size:18px;margin-bottom:6px}
 .nonebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:14px;padding:10px 14px;margin:0 0 12px}.nonebar .btn{min-height:44px}
@@ -1994,7 +1995,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function cleanup() { stopFns.forEach(function (f) { try { f(); } catch (e) {} }); stopFns = []; }
   function route() { cleanup(); Theme.floatOn(true); document.body.classList.remove('screen-mode'); if (location.hash === '#teacher' || location.hash === '#screen') Grade.set(''); if (location.hash === '#teacher') return Teacher.mount(); if (location.hash === '#screen') return Screen.mount();
     var m = /^#m(\d+)(?:-x([A-Za-z0-9_-]+))?$/.exec(location.hash); if (m) { ls('pq-grade', +m[1]); if (m[2]) { ss('pq-autostart', m[2]); history.replaceState(null, '', location.pathname + location.search + '#m' + m[1]); } return Student.login('', +m[1]); } /* #m5-x<รหัสรอบ> = มาจากปุ่ม "ไปสอบเลย" ใน Smart Learn */
-    if (location.hash === '#grades' || !ls('pq-grade')) return Student.landing();
+    if (!Student.has() && (location.hash === '#grades' || !ls('pq-grade'))) return Student.landing();
     return Student.login(); }
   window.addEventListener('hashchange', route);
 
@@ -2105,20 +2106,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     /* ---------- หน้ารวมของชั้น (แดชบอร์ด) ---------- */
     var ME = null;
-    function meSave(m) { ME = m; ss('pq-me', m ? JSON.stringify({ sid: m.sid, pin: m.pin }) : null); }
+    /* เข้าครั้งเดียวใช้ได้ทั้ง ProofQuiz และ Smart Learn: จำไว้ที่ bj1learn.me (localStorage) จนกว่าจะกดออก
+       "เครื่องนี้ใช้หลายคน" = จำเฉพาะแท็บนี้ (sessionStorage pq-me · own:1) ปิดแล้วหาย */
+    function ssMe() { try { var k = JSON.parse(ss('pq-me') || 'null'); return k && k.sid && k.pin ? k : null; } catch (e) { return null; } }
+    function meKeep(sid, pin, own) {
+      if (!DEMO && !own) { var o = bj1Me(); if (!o || o.sid !== sid || o.pin !== pin) ls('bj1learn.me', { code: sid, pin: pin }); if (!o || o.sid !== sid) { ls('bj1learn.view', null); ls('bj1learn.seen', null); } }
+      ss('pq-me', JSON.stringify(own ? { sid: sid, pin: pin, own: 1 } : { sid: sid, pin: pin, v: 2 }));
+    }
+    function meOut() { ME = null; ss('pq-me', null); if (!DEMO) ['bj1learn.me', 'bj1learn.view', 'bj1learn.seen', 'ssv4_student_v1'].forEach(function (k) { ls(k, null); }); }
+    function saved() { var k = ssMe(); if (DEMO || (k && k.own)) return k; if (k && !k.v && !bj1Me()) { meKeep(k.sid, k.pin, 0); return k; } /* เข้าไว้จากหน้าเว็บรุ่นก่อน: ย้ายมาให้ ไม่ต้องเข้าใหม่ */ return bj1Me(); }
+    /* ออกอัตโนมัติเฉพาะเมื่อเลขหรือ PIN ใช้ไม่ได้แล้ว (เช่น ครูเปลี่ยน PIN) ไม่ใช่ตอนระบบขัดข้อง */
+    function badLogin(r) { return !r.ok && !r.net && /PIN|ไม่พบเลข/.test(r.error || ''); }
     function login(msg, gn) {
       gn = +(gn || ls('pq-grade') || 0);
-      var keep = (function () { var k = ss('pq-me'); try { k = k ? JSON.parse(k) : null; } catch (e) { k = null; } return k && k.sid ? k : null; })() || (DEMO ? null : bj1Me());
-      if (!ME && keep) { return call('login', keep).then(function (r) { if (r.ok) { ME = { sid: keep.sid, pin: keep.pin, d: r }; ls('pq-grade', gradeNum(r.student.room) || gn); return hub(gradeNum(r.student.room) || gn); } if (r.net) { var loc = Offline.find(keep.sid, keep.pin); if (loc) { toast('ไม่มีสัญญาณ ทำข้อสอบต่อจากที่บันทึกไว้ในเครื่อง', true); return exam(keep.sid, keep.pin, { offline: true, local: loc }); } } else meSave(null); hub(gn, msg); }); }
+      var keep = saved(); if (ME && (!keep || keep.sid !== ME.sid)) ME = null;
+      if (!ME && keep) { return call('login', { sid: keep.sid, pin: keep.pin }).then(function (r) { if (r.ok) { ME = { sid: keep.sid, pin: keep.pin, d: r }; ls('pq-grade', gradeNum(r.student.room) || gn); return hub(gradeNum(r.student.room) || gn); } if (r.net) { var loc = Offline.find(keep.sid, keep.pin); if (loc) { toast('ไม่มีสัญญาณ ทำข้อสอบต่อจากที่บันทึกไว้ในเครื่อง', true); return exam(keep.sid, keep.pin, { offline: true, local: loc }); } } else if (badLogin(r)) { meOut(); msg = 'กรุณาเข้าสู่ระบบใหม่: ' + r.error; } else if (!msg) toast(r.error, true); hub(gn, msg); }); }
       hub(gn, msg);
     }
-    function home(sid, pin, d, quiet) { cleanup(); ME = { sid: sid, pin: pin, d: d }; ss('pq-me', JSON.stringify({ sid: sid, pin: pin })); hub(gradeNum(d.student.room) || ls('pq-grade'), '', quiet); }
+    function home(sid, pin, d, quiet) { cleanup(); ME = { sid: sid, pin: pin, d: d }; if (!ssMe()) meKeep(sid, pin, 0); hub(gradeNum(d.student.room) || ls('pq-grade'), '', quiet); }
 
     function loginSheet(msg, g, then) {
-      sheet('<h2>เข้าสู่ระบบ</h2><p class="note">' + (DEMO ? 'ใช้เลขประจำตัวกับ PIN ที่ตั้งไว้ตอนลงทะเบียน' : 'ใช้เลขประจำตัวและ PIN เดียวกับ BJ1 Smart Score / Smart Learn') + '</p><form id="lsf" autocomplete="off">' +
+      sheet('<h2>เข้าสู่ระบบ</h2><p class="note">' + (DEMO ? 'ใช้เลขประจำตัวกับ PIN ที่ตั้งไว้ตอนลงทะเบียน' : 'เลขประจำตัวและ PIN เดียวกับ Smart Learn · เข้าครั้งเดียว ใช้ได้ทั้งสองระบบ') + '</p><form id="lsf" autocomplete="off">' +
         '<div class="field"><label for="sid">เลขประจำตัวนักเรียน</label><input id="sid" inputmode="numeric" required value="' + h(ls('pq-sid') || (bj1Me() || {}).sid || '') + '"></div>' +
         '<div class="field"><label for="pin">PIN 4 หลัก</label><input id="pin" inputmode="numeric" type="password" maxlength="4" required></div>' +
-        '<p class="err" id="le">' + h(msg || '') + '</p><button class="btn big" id="lgo">เข้าสู่ระบบ ' + ICON.arrow + '</button>' +
+        (DEMO ? '' : '<label class="toggle ownl"><input type="checkbox" id="own"> <span>เครื่องนี้ใช้หลายคน <small>ปิดแล้วไม่จำ</small></span></label>') + '<p class="err" id="le">' + h(msg || '') + '</p><button class="btn big" id="lgo">เข้าสู่ระบบ ' + ICON.arrow + '</button>' +
         (CFG.canRegister ? '<button type="button" class="btn ghost" id="lreg">เข้าครั้งแรก? ลงทะเบียน</button>' : '') +
         (DEMO ? '<div class="demo">โหมดทดลอง · ม.5/7 <b>57001</b> PIN <b>1111</b> · ม.3/11 <b>31101</b> PIN <b>1111</b></div>' : '') + '</form>', function (el, close) {
         var q = function (id) { return el.querySelector('#' + id); };
@@ -2129,7 +2140,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           call('login', { sid: sid, pin: pin }).then(function (r2) {
             go.disabled = false;
             if (!r2.ok) { var loc = r2.net && Offline.find(sid, pin); if (loc) { close(); toast('ไม่มีสัญญาณ ทำข้อสอบต่อจากที่บันทึกไว้ในเครื่อง', true); return exam(sid, pin, { offline: true, local: loc }); } q('le').textContent = r2.error; Fx.shake(q('lsf')); return; }
-            close(); ls('pq-sid', sid); ME = { sid: sid, pin: pin, d: r2 }; ss('pq-me', JSON.stringify({ sid: sid, pin: pin }));
+            close(); var own = q('own') && q('own').checked; ls('pq-sid', own ? null : sid); ME = { sid: sid, pin: pin, d: r2 }; if (own && !DEMO) { var o2 = bj1Me(); if (o2) ['bj1learn.me', 'bj1learn.view', 'bj1learn.seen'].forEach(function (k) { ls(k, null); }); } meKeep(sid, pin, own);
             var n = gradeNum(r2.student.room);
             if (n) { if (g && g.n !== n) toast('คุณอยู่ ม.' + n + ' พาไปหน้า ม.' + n + ' ให้แล้ว'); ls('pq-grade', n); }
             if (then && (!g || g.n === n)) then(); else hub(n || (g && g.n));
@@ -2160,7 +2171,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var jobs = [call('hub', { grade: g.n, v: 2 })];
         if (ME) jobs.push(call('login', { sid: ME.sid, pin: ME.pin }));
         Promise.all(jobs).then(function (rs) {
-          var H = rs[0]; if (rs[1]) { if (rs[1].ok) ME.d = rs[1]; else if (!rs[1].net) meSave(null); }
+          var H = rs[0]; if (rs[1]) { if (rs[1].ok) ME.d = rs[1]; else if (badLogin(rs[1])) { meOut(); msg = 'กรุณาเข้าสู่ระบบใหม่: ' + rs[1].error; } }
           if (!H.ok) H = { ok: true, items: [], practice: [], top: [], stats: { sets: 0, day: 0, total: 0 }, serverNow: Date.now(), offline: true };
           renderHub(g, H, msg, quiet);
         });
@@ -2232,7 +2243,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       $app.innerHTML = '<div class="hub' + (quiet ? ' still' : '') + '">' +
         '<nav class="topnav"><div class="tn-in">' + brand(true) + '<div class="tn-links">' + [['sec-top', ICON.home, 'หน้าหลัก'], ['sec-exam', ICON.doc, 'สอบ'], ['sec-prac', ICON.target, 'ฝึก'], ['sec-rank', ICON.trophy, 'อันดับ'], ['sec-me', ICON.user, 'ผลของฉัน']].map(function (l, i) { return '<a href="#" data-jump="' + l[0] + '"' + (i === 0 ? ' class="on"' : '') + '>' + l[1] + l[2] + '</a>'; }).join('') + '</div>' +
-        '<div class="tn-r">' + ((CFG.grades || []).length > 1 && g ? '<button class="gchip" id="chg" title="เปลี่ยนชั้น">ม.' + g.n + ICON.swap + '</button>' : '') + Theme.btn() + (d ? '<button class="avatar xs" data-jump="sec-me" title="' + h(st.name) + '">' + h(firstName(st.name).charAt(0)) + '</button>' : '<button class="btn small" id="tlog">เข้าสู่ระบบ</button>') + '</div></div></nav>' +
+        '<div class="tn-r">' + ((CFG.grades || []).length > 1 && g && !d ? '<button class="gchip" id="chg" title="เปลี่ยนชั้น">ม.' + g.n + ICON.swap + '</button>' : '') + Theme.btn() + (d ? '<button class="avatar xs" data-jump="sec-me" title="' + h(st.name) + '">' + h(firstName(st.name).charAt(0)) + '</button>' : '<button class="btn small" id="tlog">เข้าสู่ระบบ</button>') + '</div></div></nav>' +
         '<main class="hub-in" id="sec-top">' + todoBox +
         (todoOpen.length ? '' : '<section class="banner"><div class="bn-txt"><span class="bn-eye">' + bn.eye + '</span><h1>' + bn.t + '</h1><p>' + bn.s + '</p><div class="bn-act">' + bn.a + '</div></div>' + ILLU + '</section>') +
         '<div class="hstats"><div class="hst s1"><span class="hst-ic">' + ICON.doc + '</span><div><b data-count="' + H.stats.sets + '">0</b><span>ชุดข้อสอบ</span></div></div><div class="hst s2"><span class="hst-ic">' + ICON.check + '</span><div><b data-count="' + H.stats.day + '">0</b><span>ทำใน 24 ชม.</span></div></div><div class="hst s3"><span class="hst-ic">' + ICON.users + '</span><div><b data-count="' + H.stats.total + '">0</b><span>ทำไปแล้วทั้งหมด</span></div></div></div>' +
@@ -2265,7 +2276,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if ($('tlog')) $('tlog').onclick = function () { loginSheet('', g); };
       if ($('jin')) $('jin').onclick = function () { loginSheet('', g); };
       if ($('jreg')) $('jreg').onclick = function () { register(g); };
-      if ($('out')) $('out').onclick = function () { meSave(null); toast('ออกจากระบบแล้ว'); hub(g && g.n); };
+      if ($('out')) $('out').onclick = function () { meOut(); toast(DEMO ? 'ออกจากระบบแล้ว' : 'ออกจาก ProofQuiz และ Smart Learn แล้ว'); hub(g && g.n); };
       if (msg) loginSheet(msg, g);
       if (d) {
         var seen = ls('pq-badges|' + st.sid) || [], fresh = B.filter(function (b) { return b.on && seen.indexOf(b.k) < 0; });
@@ -2343,7 +2354,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ok.onchange = upd; if (sc) sc.oninput = upd;
       if (DEMO && $('dcode')) { var dci = setInterval(function () { var el = $('dcode'); if (el) el.textContent = Core.currentCode(DemoStore, r.examId); }, 1000); stopFns.push(function () { clearInterval(dci); }); }
       $('back').onclick = function () { home(sid, pin, d); };
-      $('notme').onclick = function () { meSave(null); hub(gradeNum(who.room), 'เข้าสู่ระบบด้วยบัญชีของตัวเอง'); };
+      $('notme').onclick = function () { meOut(); hub(gradeNum(who.room), 'เข้าสู่ระบบด้วยบัญชีของตัวเอง'); };
       go.onclick = function () {
         go.disabled = true; go.textContent = 'กำลังเตรียมข้อสอบ…';
         try { var de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); } catch (e) {}
@@ -2610,7 +2621,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         show();
       });
     }
-    return { login: login, landing: landing };
+    return { has: function () { return !!saved(); }, login: login, landing: landing };
   })();
 
   /* ===================== TEACHER ===================== */
