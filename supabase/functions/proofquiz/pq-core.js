@@ -405,12 +405,56 @@ var Core = (function () {
   function intList(v) { var seen = {}, out = []; (Array.isArray(v) ? v : []).forEach(function (x) { x = Math.round(+x); if (x > 0 && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
   function normRound(r) {
     var pick = intList(r.pick).slice(0, 120);
-    return { examId: String(r.examId), title: String(r.title || 'รอบสอบ'), setId: String(r.setId || ''), rooms: (r.rooms || []).map(String).filter(Boolean),
+    var o = { examId: String(r.examId), title: String(r.title || 'รอบสอบ'), setId: String(r.setId || ''), rooms: (r.rooms || []).map(String).filter(Boolean),
       pick: pick, pool: intList(r.pool).slice(0, 500),
       count: pick.length ? pick.length : Math.max(3, Math.min(120, +r.count || 10)), durationMin: Math.max(0, Math.min(180, r.durationMin == null || r.durationMin === '' ? 20 : +r.durationMin)),
       maxAttempts: Math.max(0, Math.min(20, r.maxAttempts == null || r.maxAttempts === '' ? 1 : +r.maxAttempts)),
       status: ['open', 'closed', 'scheduled'].indexOf(r.status) >= 0 ? r.status : 'closed', openAt: +r.openAt || 0, closeAt: +r.closeAt || 0, created: +r.created || 0,
       startCode: r.startCode === true || r.startCode === 'true', revealed: !!r.revealed, sids: (r.sids || []).map(String).filter(Boolean), retakeOf: String(r.retakeOf || ''), capScore: Math.max(0, +r.capScore || 0) };
+    /* ต่อเวลา/ปิดเฉพาะห้อง: ext = ประวัติการต่อเวลา · roomClose = เวลาปิดของห้องที่ต่างจากรอบ · roomOff = ห้องที่ครูปิดแล้ว (เก็บเมื่อมีเท่านั้น) */
+    var ext = (r.ext || []).slice(-200).map(function (e) { return { id: String(e.id), room: String(e.room || ''), sid: String(e.sid || ''), min: Math.max(1, Math.min(60, +e.min || 0)), at: +e.at || 0 }; });
+    var off = (r.roomOff || []).map(String).filter(function (x) { return o.rooms.indexOf(x) >= 0; }), rc = {}, k;
+    for (k in (r.roomClose || {})) if (o.rooms.indexOf(k) >= 0 && +r.roomClose[k]) rc[k] = +r.roomClose[k];
+    if (ext.length) o.ext = ext; if (off.length) o.roomOff = off; if (Object.keys(rc).length) o.roomClose = rc;
+    return o;
+  }
+  /* รอบที่ดูแลเป็นก้อนเดียว (สอบซ่อมตามรายชื่อ หรือไม่ได้เลือกห้อง) */
+  function whole(r) { return !!(r.sids && r.sids.length) || !r.rooms.length; }
+  /* มุมมองของรอบสำหรับนักเรียน/ห้องหนึ่ง: เวลาปิดและสถานะของห้องนั้นจริง ๆ */
+  function forStu(r, st) {
+    if (!r.ext && !r.roomOff && !r.roomClose) return r;
+    var o = {}, k; for (k in r) if (k !== 'roomOff' && k !== 'roomClose' && k !== 'ext') o[k] = r[k];
+    if (r.setGrade) tagGrade(o, r.setGrade);
+    if (!whole(r)) { if ((r.roomOff || []).indexOf(String(st.room)) >= 0) o.status = 'closed'; if ((r.roomClose || {})[st.room]) o.closeAt = r.roomClose[st.room]; }
+    if (o.closeAt && st.sid) (r.ext || []).forEach(function (e) { if (e.sid && e.sid === String(st.sid)) o.closeAt += e.min * 60000; });
+    return o;
+  }
+  /* เวลาปิดช้าที่สุดของรอบ (รวมห้อง/คนที่ต่อเวลา) */
+  function closeMax(r) {
+    if (!r.closeAt || (!r.ext && !r.roomOff && !r.roomClose)) return r.closeAt;
+    var m = 0, off = r.roomOff || [], per = {};
+    (whole(r) ? [''] : r.rooms.filter(function (x) { return off.indexOf(x) < 0; })).forEach(function (x) { m = Math.max(m, (r.roomClose || {})[x] || r.closeAt); });
+    (r.ext || []).forEach(function (e) { if (e.sid && off.indexOf(e.room) < 0) per[e.sid] = Math.max(per[e.sid] || 0, forStu(r, { sid: e.sid, room: e.room }).closeAt); });
+    for (var k in per) m = Math.max(m, per[k]);
+    return m || r.closeAt;
+  }
+  /* บวกเวลาที่ครูต่อให้ลงในกำหนดส่งของครั้งที่กำลังทำ · คิดจาก dl0 (กำหนดเดิม) ทุกครั้ง จึงไม่บวกซ้ำ */
+  function applyExt(a, r, room) {
+    if (a.status !== 'doing' || !r || (!r.ext && a.dl0 == null)) return a;
+    var m = 0; (r.ext || []).forEach(function (e) { if (e.at >= a.startedAt && (e.sid ? e.sid === String(a.sid) : whole(r) || !e.room || e.room === String(room))) m += e.min; });
+    if (m || a.dl0 != null) { if (a.dl0 == null) a.dl0 = a.deadline; a.deadline = a.dl0 + m * 60000; }
+    a.extMin = m; return a;
+  }
+  /* ทุกที่ที่อ่านครั้งที่ทำ ได้กำหนดส่งที่รวมเวลาต่อแล้ว */
+  function withExt(store) {
+    var w = Object.create(store), rm = null, by = null;
+    function round(ex) { if (!by) { by = {}; (store.getRounds() || []).forEach(function (r) { by[r.examId] = r; }); } var r = by[ex]; return r && r.ext ? normRound(r) : r ? { rooms: [], ext: null } : null; }
+    function room(a) { if (a.room) return a.room; if (!rm) { rm = {}; (store.getRoster() || []).forEach(function (x) { rm[x.sid] = x.room; }); } return rm[a.sid] || ''; }
+    function ap(list, ex) { if (list.some(function (a) { return a.status === 'doing'; })) { var r = round(ex); if (r) list.forEach(function (a) { applyExt(a, r, room(a)); }); } return list; }
+    w.getAttempts = function (ex, sid) { return ap(store.getAttempts(ex, sid), String(ex)); };
+    w.listAttempts = function (ex) { return ap(store.listAttempts(ex), String(ex)); };
+    w.saveRounds = function (v) { by = null; return store.saveRounds(v); };
+    return w;
   }
   /* รอบที่ไม่ได้เลือกห้อง (ข้อมูลเก่า): ใช้ได้เฉพาะชั้นของชุดข้อสอบ · เก็บชั้นไว้แบบไม่ถูกบันทึก (non-enumerable) */
   function tagGrade(r, g) { Object.defineProperty(r, 'setGrade', { value: g || '', enumerable: false, configurable: true }); return r; }
@@ -426,7 +470,7 @@ var Core = (function () {
     if (r.status === 'open') return 'open';
     if (r.status === 'closed') return 'closed';
     if (now < r.openAt) return 'upcoming';
-    if (r.closeAt && now >= r.closeAt) return 'ended';
+    if (r.closeAt && now >= closeMax(r)) return 'ended';
     return 'open';
   }
   function roomOk(r, room) { return r.rooms.length ? r.rooms.indexOf(String(room)) >= 0 : !r.setGrade || gradeOf(room) === r.setGrade; }
@@ -439,7 +483,9 @@ var Core = (function () {
   function codeSlot(s, now) { return s.codeMin > 0 ? Math.floor(now / codeWin(s)) : 'all'; }
   function codeOk(s, r, code, now) { var w = codeSlot(s, now); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || (s.codeMin > 0 && code === codeAt(s, r.examId, w - 1)); }
   function gradeOf(room) { var m = String(room || '').match(/^(\d+)/); return m ? 'ม.' + m[1] : ''; }
-  function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); if (r.setGrade) tagGrade(o, r.setGrade); return o; }
+  function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); if (r.setGrade) tagGrade(o, r.setGrade);
+    o.closeMax = closeMax(r); o.perRoom = (whole(r) ? [''] : r.rooms).map(function (x) { var v = forStu(r, { sid: '', room: x }); return { room: x, state: state(v, now), closeAt: v.status === 'scheduled' ? v.closeAt : 0 }; });
+    return o; }
 
   /* ---------- นักเรียน ---------- */
   function findStudent(store, sid) { sid = String(sid || '').trim(); var r = store.getRoster() || []; for (var i = 0; i < r.length; i++) if (String(r[i].sid) === sid) return r[i]; return null; }
@@ -522,7 +568,7 @@ var Core = (function () {
   function isExpired(att, round, now) { return att.status === 'doing' && (now > att.deadline + GRACE || (state(round, now) !== 'open' && now - att.lastSeen > GRACE)); }
   function sweep(store, s, round, set, list, now) {
     var changed = false;
-    list.forEach(function (a) { if (isExpired(a, round, now)) { finalize(store, s, round, set, a, now, now > a.deadline ? 'หมดเวลา' : 'ปิดรอบสอบ'); changed = true; } });
+    list.forEach(function (a) { if (a.status === 'doing' && isExpired(a, forStu(round, { sid: a.sid, room: a.room || (findStudent(store, a.sid) || {}).room }), now)) { finalize(store, s, round, set, a, now, now > a.deadline ? 'หมดเวลา' : 'ปิดรอบสอบ'); changed = true; } });
     return changed;
   }
   function best(list) {
@@ -556,7 +602,7 @@ var Core = (function () {
     var all = rounds(store), sets = allSets(store), summ = (store.listSummary() || []).filter(function (x) { return String(x.sid) === String(st.sid); }), sm = {};
     summ.forEach(function (x) { sm[x.examId] = x; });
     var list = [], history = [], closed = [];
-    all.filter(function (r) { return canSee(r, st); }).forEach(function (r) {
+    all.filter(function (r) { return canSee(r, st); }).map(function (r) { return forStu(r, st); }).forEach(function (r) {
       var stt = state(r, now), set = findSet(sets, r.setId) || {}, sum = sm[r.examId];
       var used = sum ? sum.attempts : 0, doing = false;
       if (stt === 'open') {
@@ -644,7 +690,7 @@ var Core = (function () {
   }
   function result(store, s, round, set, att, now) {
     var g = grade(att, s, round, set), list = store.getAttempts(round.examId, att.sid), b = best(list), done = list.filter(function (a) { return a.status === 'done'; });
-    var stt = state(round, now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
+    var stt = state(forStu(round, { sid: att.sid, room: att.room || (findStudent(store, att.sid) || {}).room }), now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
     var out = { ok: true, done: true, examId: round.examId, setId: set.engine === 'bank' && !set.practice ? '' : set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
       best: b ? b.score : att.score, bestNo: b ? b.no : att.no, used: done.length, maxAttempts: round.maxAttempts, left: left, canRetry: stt === 'open' && left !== 0,
       attempts: done.map(function (a) { return { no: a.no, score: a.score, correct: a.correct, total: a.total, timeMs: a.timeMs, at: a.submittedAt }; }) };
@@ -659,6 +705,7 @@ var Core = (function () {
   /* ======================= actions ======================= */
   function handle(action, p, store, now) {
     p = p || {}; now = now || Date.now();
+    store = withExt(store);
     var s = settings(store), au, c, att, list;
     switch (action) {
       case 'hub': return hub(store, settings(store), p, now);
@@ -684,6 +731,7 @@ var Core = (function () {
         au = auth(store, p); if (au.e) return au.e;
         c = roundCtx(store, p.examId); if (c.e) return c.e;
         if (!canSee(c.r, au.st)) return err(c.r.sids.length ? 'รอบสอบนี้สำหรับนักเรียนที่มีรายชื่อสอบซ่อมเท่านั้น' : 'รอบสอบนี้สำหรับ' + (c.r.rooms.length ? 'ห้อง ' + c.r.rooms.join(', ') : ' ' + c.r.setGrade) + ' เท่านั้น');
+        c.r = forStu(c.r, au.st);
         list = store.getAttempts(c.r.examId, au.st.sid);
         if (sweep(store, s, c.r, c.set, list, now)) list = store.getAttempts(c.r.examId, au.st.sid);
         var stt = state(c.r, now);
@@ -698,7 +746,7 @@ var Core = (function () {
         if (!att) {
           var dl = now + (c.r.durationMin ? c.r.durationMin * 60000 : 180 * 60000), capped = false;
           if (c.r.status === 'scheduled' && c.r.closeAt && c.r.closeAt < dl) { dl = c.r.closeAt; capped = true; }
-          att = { examId: c.r.examId, sid: au.st.sid, no: list.length ? Math.max.apply(null, list.map(function (a) { return a.no; })) + 1 : 1, token: token(), startedAt: now, deadline: dl, capped: capped,
+          att = { examId: c.r.examId, sid: au.st.sid, room: String(au.st.room || ''), no: list.length ? Math.max.apply(null, list.map(function (a) { return a.no; })) + 1 : 1, token: token(), startedAt: now, deadline: dl, capped: capped,
             status: 'doing', current: 0, answered: 0, lastSeen: now, answers: [], events: [] };
         } else { att.token = token(); att.lastSeen = now; mergeEvents(att, [{ t: 'resume', at: now }]); }
         store.putAttempt(att);
@@ -715,9 +763,9 @@ var Core = (function () {
         if (att.status === 'done') return { ok: true, status: 'done' };
         att.answers = sanitizeAnswers(p.answers, c.r.count); att.current = +p.current || 0;
         att.answered = att.answers.filter(function (x) { return x.choice >= 0; }).length;
-        att.lastSeen = now; att.away = !!p.away; mergeEvents(att, p.events);
+        att.lastSeen = now; if (!p.away) att.awayAt = 0; else if (!att.away || !att.awayAt) att.awayAt = now; att.away = !!p.away; mergeEvents(att, p.events);
         store.putAttempt(att);
-        return { ok: true, status: state(c.r, now) === 'open' ? 'doing' : 'closed', deadline: att.deadline, serverNow: now };
+        return { ok: true, status: state(forStu(c.r, { sid: att.sid, room: att.room || (findStudent(store, att.sid) || {}).room }), now) === 'open' ? 'doing' : 'closed', deadline: att.deadline, serverNow: now };
       }
 
       case 'submit': {
@@ -768,6 +816,7 @@ var Core = (function () {
         var sel = (p.examId && findRound(withSt, p.examId)) || cur || nxt || withSt.slice().sort(function (a, b) { return b.created - a.created; })[0] || null;
         var out = { ok: true, settings: pubSettings(s), sets: sets.map(setMeta), rounds: withSt, current: cur ? cur.examId : '', next: nxt ? nxt.examId : '', round: sel, serverNow: now, rosterCount: (store.getRoster() || []).length, rows: [], board: [], itemStats: [], medianMs: 0 };
         if (!sel) return out;
+        var main = sel, build = function (sel) {
         var set = findSet(sets, sel.setId);
         var atts = store.listAttempts(sel.examId);
         if (set && sweep(store, s, sel, set, atts, now)) atts = store.listAttempts(sel.examId);
@@ -775,11 +824,11 @@ var Core = (function () {
         var summRows = (store.listSummary() || []).filter(function (x) { return x.examId === sel.examId; }), sumBy = {};
         summRows.forEach(function (x) { sumBy[x.sid] = x; });
         var times = summRows.map(function (x) { return x.timeMs; }).sort(function (a, b) { return a - b; }), median = times.length ? times[Math.floor(times.length / 2)] : 0;
-        out.medianMs = median;
-        out.rows = (store.getRoster() || []).filter(function (x) { return canSee(sel, x); }).map(function (stu) {
+        if (sel === main) out.medianMs = median;
+        var rowsX = (store.getRoster() || []).filter(function (x) { return canSee(sel, x); }).map(function (stu) {
           var my = (bySid[stu.sid] || []).sort(function (a, b) { return a.no - b.no; }), dn = my.filter(function (a) { return a.status === 'done'; }), doing = latestDoing(my), sm = sumBy[stu.sid];
           var row = { sid: stu.sid, name: stu.name, room: stu.room, self: !!stu.self, status: doing ? 'doing' : dn.length ? 'done' : 'none', used: dn.length };
-          if (doing) { row.cur = { no: doing.no, answered: doing.answered || 0, away: !!doing.away, online: now - doing.lastSeen < 45000, deadline: doing.deadline, aways: (doing.events || []).filter(function (e) { return e.t === 'away' && e.ms >= 2000; }).length }; }
+          if (doing) { row.cur = { no: doing.no, answered: doing.answered || 0, away: !!doing.away, awayFor: doing.away && doing.awayAt ? now - doing.awayAt : 0, seenAgo: now - doing.lastSeen, ext: doing.extMin || 0, online: now - doing.lastSeen < 45000, deadline: doing.deadline, aways: (doing.events || []).filter(function (e) { return e.t === 'away' && e.ms >= 2000; }).length }; }
           if (sm) {
             var worst = dn.slice().sort(function (a, b) { return (+b.risk || 0) - (+a.risk || 0); })[0] || {};
             row.best = { score: sm.score, raw: sm.raw, rawMax: sm.rawMax, correct: sm.correct, total: sm.total, timeMs: sm.timeMs, no: sm.bestNo };
@@ -789,6 +838,12 @@ var Core = (function () {
           }
           return row;
         });
+        return { set: set, atts: atts, summRows: summRows, rows: rowsX };
+        };
+        var X = build(main), set = X.set, atts = X.atts, summRows = X.summRows;
+        out.rows = X.rows;
+        /* หน้าคุมสอบบนมือถือ: ทุกรอบที่เปิดอยู่ในครั้งเดียว */
+        if (p.all) out.open = openNow.map(function (r) { return { examId: r.examId, rows: r.examId === main.examId ? null : build(r).rows }; });
         out.board = rankRows(summRows.slice());
         out.itemStats = itemStats(s, sel, set, atts);
         return out;
@@ -836,6 +891,11 @@ var Core = (function () {
             merged.examId = id;
             if (!x.title) merged.title = set3.title + ' · ม.' + ((merged.rooms || []).join(', ') || 'ทุกห้อง');
           } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId || JSON.stringify(intList(merged.pick)) !== JSON.stringify(ex.pick) || JSON.stringify(intList(merged.pool)) !== JSON.stringify(ex.pool))) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
+          /* แก้เวลา/สถานะของรอบเอง → เลิกใช้เวลาปิดรายห้องเดิม · แก้อย่างอื่นโดยเวลาเท่าเดิม (ช่องเวลามีแค่นาที) → คงไว้ */
+          if (ex) {
+            ['openAt', 'closeAt'].forEach(function (k) { if (x[k] !== undefined && Math.floor(+x[k] / 60000) === Math.floor(ex[k] / 60000)) merged[k] = ex[k]; });
+            if (merged.status !== ex.status || +merged.openAt !== ex.openAt || +merged.closeAt !== ex.closeAt) { delete merged.roomOff; delete merged.roomClose; }
+          }
           var nr = normRound(merged);
           if (!nr.rooms.length && !nr.sids.length && (x.isNew || x.rooms !== undefined)) return err('รอบ "' + nr.title + '" ต้องเลือกห้องที่สอบอย่างน้อย 1 ห้อง');
           if (nr.status === 'scheduled' && !(nr.openAt && nr.closeAt && nr.closeAt > nr.openAt)) return err('รอบ "' + nr.title + '" เวลาปิดต้องหลังเวลาเปิด');
@@ -999,6 +1059,41 @@ var Core = (function () {
         return { ok: true, roster: list2 };
       }
       case 'roster': { if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง'); return { ok: true, roster: store.getRoster() || [] }; }
+      /* ต่อเวลา: ทั้งห้อง (room) หรือคนเดียว (sid) · undo = id ที่ได้ตอนต่อเวลา */
+      case 'extend': {
+        if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง');
+        var allX = rounds(store), rx = findRound(allX, p.examId), e0, sign = 1; if (!rx) return err('ไม่พบรอบสอบนี้');
+        if (p.undo) { e0 = (rx.ext || []).filter(function (e) { return e.id === String(p.undo); })[0]; if (!e0) return err('ย้อนไม่ได้แล้ว'); sign = -1; rx.ext = rx.ext.filter(function (e) { return e !== e0; }); }
+        else {
+          e0 = { id: token().slice(0, 10), room: String(p.room || ''), sid: String(p.sid || ''), min: Math.round(+p.min), at: now };
+          if (!(e0.min >= 1 && e0.min <= 60)) return err('ต่อเวลาได้ครั้งละ 1–60 นาที');
+          if (e0.sid) { var sx = findStudent(store, e0.sid); if (!sx || !canSee(rx, sx)) return err('ไม่พบนักเรียนคนนี้ในรอบสอบ'); e0.room = String(sx.room || ''); }
+          else if (!whole(rx) && rx.rooms.length > 1 && rx.rooms.indexOf(e0.room) < 0) return err('เลือกห้องที่จะต่อเวลา');
+          if (state(forStu(rx, { sid: e0.sid, room: e0.room || rx.rooms[0] || '' }), now) !== 'open') return err('ปิดสอบไปแล้ว ต่อเวลาไม่ได้');
+          rx.ext = (rx.ext || []).concat([e0]);
+        }
+        if (!e0.sid && rx.status === 'scheduled') {
+          var dx = sign * e0.min * 60000;
+          if (whole(rx) || rx.rooms.length === 1) rx.closeAt += dx;
+          else { rx.roomClose = rx.roomClose || {}; rx.roomClose[e0.room] = (rx.roomClose[e0.room] || rx.closeAt) + dx; if (rx.roomClose[e0.room] === rx.closeAt) delete rx.roomClose[e0.room]; }
+        }
+        store.saveRounds(allX.map(normRound));
+        return { ok: true, id: e0.id, round: withState(normRound(rx), now) };
+      }
+      /* ปิดเฉพาะห้อง · ปิดครบทุกห้องแล้ว = ปิดทั้งรอบ */
+      case 'closeRoom': {
+        if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง');
+        var allC = rounds(store), rc = findRound(allC, p.examId), rmC = String(p.room || ''); if (!rc) return err('ไม่พบรอบสอบนี้');
+        if (whole(rc) || rc.rooms.length === 1) rc.status = 'closed';
+        else {
+          if (rc.rooms.indexOf(rmC) < 0) return err('ไม่พบห้องนี้ในรอบสอบ');
+          rc.roomOff = (rc.roomOff || []).filter(function (x) { return x !== rmC; }).concat([rmC]);
+          if (rc.roomOff.length === rc.rooms.length) { rc.status = 'closed'; delete rc.roomOff; }
+        }
+        store.saveRounds(allC.map(normRound));
+        return { ok: true, round: withState(normRound(rc), now) };
+      }
+
       case 'reset': {
         if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง');
         store.deleteAttempts(String(p.examId), String(p.sid)); store.deleteSummary(String(p.examId), String(p.sid));

@@ -4,7 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6c47ff">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* ---------- หน้าครูบนมือถือ ---------- */
+.extbox{display:grid;gap:8px;background:var(--accent-soft);border-radius:14px;padding:12px}
+.rmf{margin:10px 0 0}.tundo{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;padding:4px 0 4px 14px;min-height:36px}
+.btn.pm-big{flex-direction:column;gap:0;min-height:68px;font-size:20px}.pm-big small{font-size:14px;font-weight:400}
+body.tmob{padding-bottom:190px}body.tmob .toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;bottom:calc(152px + env(safe-area-inset-bottom,0px))}body.tmob #T{padding-top:14px}
+.pm h1,.pm-h h1{font-size:24px}.pm>h2{font-size:18px;margin:20px 0 8px}
+.pm-h{display:flex;align-items:center;gap:12px;justify-content:flex-start;margin-bottom:12px}.pm-h h1{flex:1}
+.pm-rooms,.pm-f{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}.pm-rooms::-webkit-scrollbar,.pm-f::-webkit-scrollbar{display:none}
+.pm-rooms button,.pm-f button{flex:none;min-height:44px;padding:6px 16px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);font-family:var(--f-display);font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.pm-rooms button{flex:1 0 auto;justify-content:center}.pm-f button{border-radius:99px;font-size:15px}
+.pm-rooms [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.pm-f [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pm em,.pm-dock em{font-style:normal}#hd .rsel{display:block;margin-bottom:12px}#hd .rsel select{max-width:100%}.pm-rooms em,.pm-acts em{background:var(--bad);color:var(--paper);border-radius:10px;font-size:13px;line-height:20px;min-width:20px;padding:0 6px;text-align:center;font-weight:700}
+.pm-hero{background:#2f279f;color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}.pm-hero p{margin:0;font-size:14px;color:#dcd9ff}
+.pm-hero .t{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.pm-hero .t>div{min-width:0}.pm-hero .c{text-align:right;flex:none}.pm-hero .c b{font-size:38px;line-height:1.1;font-weight:700}.pm-hero .c b[data-w]{font-size:24px;font-family:var(--f-display);font-weight:600}
+.pm-hero .pmb{display:flex;gap:3px;height:12px;margin:14px 0 10px}.pm-hero .pmb i{border-radius:4px}.pm-hero i.d{background:#3ee0a0}.pm-hero i.g{background:#a9a5ff}.pm-hero i.n{background:rgba(255,255,255,.35)}
+.pm-hero .leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pm-hero .leg b{display:block;font-size:24px;line-height:1.25}.pm-hero .leg b small{font-size:15px}.pm-hero .leg span{font-size:14px}.pm-hero .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.pm-u{display:flex;align-items:center;gap:6px;border:1.5px solid;border-radius:16px;margin-bottom:8px;padding:4px 8px 4px 4px}.pm-u.bad{background:var(--bad-soft);border-color:var(--bad)}.pm-u.wn{background:var(--warn-soft);border-color:var(--warn)}
+.pm-u .m{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 10px}.pm-u .m b{display:block;font-family:var(--f-display);font-weight:500;font-size:17px;line-height:1.4}.pm-u .m span{font-size:15px;font-weight:600}.pm-u.bad .m span{color:var(--bad)}.pm-u.wn .m span{color:var(--warn)}
+.pm-u .k{flex:none;min-height:46px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-family:var(--f-display);font-weight:500}
+.pm-calm{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0}
+.pm-li{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pm-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 14px;background:none;border:0;text-align:left;line-height:1.45}.pm-r+.pm-r{border-top:1px solid var(--line)}.pm-r:disabled{cursor:default;color:var(--ink);opacity:1}
+.pm-r small{display:block;color:var(--muted);font-size:13px}.pm-r>span:last-child{font-size:14px;font-weight:600;text-align:right;color:var(--muted)}.pm-r i{display:block;font-style:normal}.pm-r .ok,.pm-r>.ok:last-child{color:var(--ok)}.pm-r .bad,.pm-r>.bad:last-child{color:var(--bad)}.pm-r .wn,.pm-r>.wn:last-child{color:var(--warn)}
+.pm-r.rk{grid-template-columns:30px minmax(0,1fr) auto}.pm-r.rk>span:last-child{font-size:17px}
+.pm-room{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:8px}.pm-room b{font-family:var(--f-display);font-weight:500;font-size:18px}.pm-room .s{grid-column:1/-1;font-size:15px;color:var(--muted)}
+.pm-full{width:100%;margin-top:14px}.pm-idle{text-align:center;display:grid;gap:14px;justify-items:center;padding:48px 8px}.pm-idle p{margin:0}
+.pm-names{margin:0;padding:10px 14px 10px 40px;background:var(--bg);border-radius:12px;max-height:40vh;overflow:auto}
+.pm-qr{background:#fff;border-radius:16px;padding:10px;width:min(270px,100%);margin:0 auto;box-sizing:border-box}.pm-qr svg{display:block;width:100%;height:auto}
+.pm-quick{margin-bottom:18px;display:grid;gap:10px}.pm-quick p{margin:0}.pm-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pm-pick.four{grid-template-columns:repeat(4,minmax(0,1fr))}.pm-pick button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-family:var(--f-display);font-weight:500}.pm-pick [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.pm-dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.pm-dock>*{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px;margin:0 auto}
+.pm-dock button{border:0;background:none;font-family:var(--f-display);font-weight:500;font-size:14px;line-height:1.3;position:relative}.pm-dock svg{display:block;margin:0 auto 3px;width:23px;height:23px}
+.pm-acts{gap:8px;padding:10px 12px 4px}.pm-acts button{background:var(--accent-soft);border-radius:14px;min-height:62px;padding:6px 2px}.pm-acts .p{background:var(--accent);color:var(--accent-ink)}.pm-acts .x{background:var(--bad-soft);color:var(--bad)}.pm-acts em{position:absolute;top:4px;right:8px}
+.pm-nav button{min-height:56px;color:var(--muted)}.pm-nav [aria-current]{color:var(--accent)}
+</style>
 <title>ProofQuiz</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1112,12 +1146,56 @@ var Core = (function () {
   function intList(v) { var seen = {}, out = []; (Array.isArray(v) ? v : []).forEach(function (x) { x = Math.round(+x); if (x > 0 && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
   function normRound(r) {
     var pick = intList(r.pick).slice(0, 120);
-    return { examId: String(r.examId), title: String(r.title || 'รอบสอบ'), setId: String(r.setId || ''), rooms: (r.rooms || []).map(String).filter(Boolean),
+    var o = { examId: String(r.examId), title: String(r.title || 'รอบสอบ'), setId: String(r.setId || ''), rooms: (r.rooms || []).map(String).filter(Boolean),
       pick: pick, pool: intList(r.pool).slice(0, 500),
       count: pick.length ? pick.length : Math.max(3, Math.min(120, +r.count || 10)), durationMin: Math.max(0, Math.min(180, r.durationMin == null || r.durationMin === '' ? 20 : +r.durationMin)),
       maxAttempts: Math.max(0, Math.min(20, r.maxAttempts == null || r.maxAttempts === '' ? 1 : +r.maxAttempts)),
       status: ['open', 'closed', 'scheduled'].indexOf(r.status) >= 0 ? r.status : 'closed', openAt: +r.openAt || 0, closeAt: +r.closeAt || 0, created: +r.created || 0,
       startCode: r.startCode === true || r.startCode === 'true', revealed: !!r.revealed, sids: (r.sids || []).map(String).filter(Boolean), retakeOf: String(r.retakeOf || ''), capScore: Math.max(0, +r.capScore || 0) };
+    /* ต่อเวลา/ปิดเฉพาะห้อง: ext = ประวัติการต่อเวลา · roomClose = เวลาปิดของห้องที่ต่างจากรอบ · roomOff = ห้องที่ครูปิดแล้ว (เก็บเมื่อมีเท่านั้น) */
+    var ext = (r.ext || []).slice(-200).map(function (e) { return { id: String(e.id), room: String(e.room || ''), sid: String(e.sid || ''), min: Math.max(1, Math.min(60, +e.min || 0)), at: +e.at || 0 }; });
+    var off = (r.roomOff || []).map(String).filter(function (x) { return o.rooms.indexOf(x) >= 0; }), rc = {}, k;
+    for (k in (r.roomClose || {})) if (o.rooms.indexOf(k) >= 0 && +r.roomClose[k]) rc[k] = +r.roomClose[k];
+    if (ext.length) o.ext = ext; if (off.length) o.roomOff = off; if (Object.keys(rc).length) o.roomClose = rc;
+    return o;
+  }
+  /* รอบที่ดูแลเป็นก้อนเดียว (สอบซ่อมตามรายชื่อ หรือไม่ได้เลือกห้อง) */
+  function whole(r) { return !!(r.sids && r.sids.length) || !r.rooms.length; }
+  /* มุมมองของรอบสำหรับนักเรียน/ห้องหนึ่ง: เวลาปิดและสถานะของห้องนั้นจริง ๆ */
+  function forStu(r, st) {
+    if (!r.ext && !r.roomOff && !r.roomClose) return r;
+    var o = {}, k; for (k in r) if (k !== 'roomOff' && k !== 'roomClose' && k !== 'ext') o[k] = r[k];
+    if (r.setGrade) tagGrade(o, r.setGrade);
+    if (!whole(r)) { if ((r.roomOff || []).indexOf(String(st.room)) >= 0) o.status = 'closed'; if ((r.roomClose || {})[st.room]) o.closeAt = r.roomClose[st.room]; }
+    if (o.closeAt && st.sid) (r.ext || []).forEach(function (e) { if (e.sid && e.sid === String(st.sid)) o.closeAt += e.min * 60000; });
+    return o;
+  }
+  /* เวลาปิดช้าที่สุดของรอบ (รวมห้อง/คนที่ต่อเวลา) */
+  function closeMax(r) {
+    if (!r.closeAt || (!r.ext && !r.roomOff && !r.roomClose)) return r.closeAt;
+    var m = 0, off = r.roomOff || [], per = {};
+    (whole(r) ? [''] : r.rooms.filter(function (x) { return off.indexOf(x) < 0; })).forEach(function (x) { m = Math.max(m, (r.roomClose || {})[x] || r.closeAt); });
+    (r.ext || []).forEach(function (e) { if (e.sid && off.indexOf(e.room) < 0) per[e.sid] = Math.max(per[e.sid] || 0, forStu(r, { sid: e.sid, room: e.room }).closeAt); });
+    for (var k in per) m = Math.max(m, per[k]);
+    return m || r.closeAt;
+  }
+  /* บวกเวลาที่ครูต่อให้ลงในกำหนดส่งของครั้งที่กำลังทำ · คิดจาก dl0 (กำหนดเดิม) ทุกครั้ง จึงไม่บวกซ้ำ */
+  function applyExt(a, r, room) {
+    if (a.status !== 'doing' || !r || (!r.ext && a.dl0 == null)) return a;
+    var m = 0; (r.ext || []).forEach(function (e) { if (e.at >= a.startedAt && (e.sid ? e.sid === String(a.sid) : whole(r) || !e.room || e.room === String(room))) m += e.min; });
+    if (m || a.dl0 != null) { if (a.dl0 == null) a.dl0 = a.deadline; a.deadline = a.dl0 + m * 60000; }
+    a.extMin = m; return a;
+  }
+  /* ทุกที่ที่อ่านครั้งที่ทำ ได้กำหนดส่งที่รวมเวลาต่อแล้ว */
+  function withExt(store) {
+    var w = Object.create(store), rm = null, by = null;
+    function round(ex) { if (!by) { by = {}; (store.getRounds() || []).forEach(function (r) { by[r.examId] = r; }); } var r = by[ex]; return r && r.ext ? normRound(r) : r ? { rooms: [], ext: null } : null; }
+    function room(a) { if (a.room) return a.room; if (!rm) { rm = {}; (store.getRoster() || []).forEach(function (x) { rm[x.sid] = x.room; }); } return rm[a.sid] || ''; }
+    function ap(list, ex) { if (list.some(function (a) { return a.status === 'doing'; })) { var r = round(ex); if (r) list.forEach(function (a) { applyExt(a, r, room(a)); }); } return list; }
+    w.getAttempts = function (ex, sid) { return ap(store.getAttempts(ex, sid), String(ex)); };
+    w.listAttempts = function (ex) { return ap(store.listAttempts(ex), String(ex)); };
+    w.saveRounds = function (v) { by = null; return store.saveRounds(v); };
+    return w;
   }
   /* รอบที่ไม่ได้เลือกห้อง (ข้อมูลเก่า): ใช้ได้เฉพาะชั้นของชุดข้อสอบ · เก็บชั้นไว้แบบไม่ถูกบันทึก (non-enumerable) */
   function tagGrade(r, g) { Object.defineProperty(r, 'setGrade', { value: g || '', enumerable: false, configurable: true }); return r; }
@@ -1133,7 +1211,7 @@ var Core = (function () {
     if (r.status === 'open') return 'open';
     if (r.status === 'closed') return 'closed';
     if (now < r.openAt) return 'upcoming';
-    if (r.closeAt && now >= r.closeAt) return 'ended';
+    if (r.closeAt && now >= closeMax(r)) return 'ended';
     return 'open';
   }
   function roomOk(r, room) { return r.rooms.length ? r.rooms.indexOf(String(room)) >= 0 : !r.setGrade || gradeOf(room) === r.setGrade; }
@@ -1146,7 +1224,9 @@ var Core = (function () {
   function codeSlot(s, now) { return s.codeMin > 0 ? Math.floor(now / codeWin(s)) : 'all'; }
   function codeOk(s, r, code, now) { var w = codeSlot(s, now); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || (s.codeMin > 0 && code === codeAt(s, r.examId, w - 1)); }
   function gradeOf(room) { var m = String(room || '').match(/^(\d+)/); return m ? 'ม.' + m[1] : ''; }
-  function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); if (r.setGrade) tagGrade(o, r.setGrade); return o; }
+  function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); if (r.setGrade) tagGrade(o, r.setGrade);
+    o.closeMax = closeMax(r); o.perRoom = (whole(r) ? [''] : r.rooms).map(function (x) { var v = forStu(r, { sid: '', room: x }); return { room: x, state: state(v, now), closeAt: v.status === 'scheduled' ? v.closeAt : 0 }; });
+    return o; }
 
   /* ---------- นักเรียน ---------- */
   function findStudent(store, sid) { sid = String(sid || '').trim(); var r = store.getRoster() || []; for (var i = 0; i < r.length; i++) if (String(r[i].sid) === sid) return r[i]; return null; }
@@ -1229,7 +1309,7 @@ var Core = (function () {
   function isExpired(att, round, now) { return att.status === 'doing' && (now > att.deadline + GRACE || (state(round, now) !== 'open' && now - att.lastSeen > GRACE)); }
   function sweep(store, s, round, set, list, now) {
     var changed = false;
-    list.forEach(function (a) { if (isExpired(a, round, now)) { finalize(store, s, round, set, a, now, now > a.deadline ? 'หมดเวลา' : 'ปิดรอบสอบ'); changed = true; } });
+    list.forEach(function (a) { if (a.status === 'doing' && isExpired(a, forStu(round, { sid: a.sid, room: a.room || (findStudent(store, a.sid) || {}).room }), now)) { finalize(store, s, round, set, a, now, now > a.deadline ? 'หมดเวลา' : 'ปิดรอบสอบ'); changed = true; } });
     return changed;
   }
   function best(list) {
@@ -1263,7 +1343,7 @@ var Core = (function () {
     var all = rounds(store), sets = allSets(store), summ = (store.listSummary() || []).filter(function (x) { return String(x.sid) === String(st.sid); }), sm = {};
     summ.forEach(function (x) { sm[x.examId] = x; });
     var list = [], history = [], closed = [];
-    all.filter(function (r) { return canSee(r, st); }).forEach(function (r) {
+    all.filter(function (r) { return canSee(r, st); }).map(function (r) { return forStu(r, st); }).forEach(function (r) {
       var stt = state(r, now), set = findSet(sets, r.setId) || {}, sum = sm[r.examId];
       var used = sum ? sum.attempts : 0, doing = false;
       if (stt === 'open') {
@@ -1351,7 +1431,7 @@ var Core = (function () {
   }
   function result(store, s, round, set, att, now) {
     var g = grade(att, s, round, set), list = store.getAttempts(round.examId, att.sid), b = best(list), done = list.filter(function (a) { return a.status === 'done'; });
-    var stt = state(round, now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
+    var stt = state(forStu(round, { sid: att.sid, room: att.room || (findStudent(store, att.sid) || {}).room }), now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
     var out = { ok: true, done: true, examId: round.examId, setId: set.engine === 'bank' && !set.practice ? '' : set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
       best: b ? b.score : att.score, bestNo: b ? b.no : att.no, used: done.length, maxAttempts: round.maxAttempts, left: left, canRetry: stt === 'open' && left !== 0,
       attempts: done.map(function (a) { return { no: a.no, score: a.score, correct: a.correct, total: a.total, timeMs: a.timeMs, at: a.submittedAt }; }) };
@@ -1366,6 +1446,7 @@ var Core = (function () {
   /* ======================= actions ======================= */
   function handle(action, p, store, now) {
     p = p || {}; now = now || Date.now();
+    store = withExt(store);
     var s = settings(store), au, c, att, list;
     switch (action) {
       case 'hub': return hub(store, settings(store), p, now);
@@ -1391,6 +1472,7 @@ var Core = (function () {
         au = auth(store, p); if (au.e) return au.e;
         c = roundCtx(store, p.examId); if (c.e) return c.e;
         if (!canSee(c.r, au.st)) return err(c.r.sids.length ? 'รอบสอบนี้สำหรับนักเรียนที่มีรายชื่อสอบซ่อมเท่านั้น' : 'รอบสอบนี้สำหรับ' + (c.r.rooms.length ? 'ห้อง ' + c.r.rooms.join(', ') : ' ' + c.r.setGrade) + ' เท่านั้น');
+        c.r = forStu(c.r, au.st);
         list = store.getAttempts(c.r.examId, au.st.sid);
         if (sweep(store, s, c.r, c.set, list, now)) list = store.getAttempts(c.r.examId, au.st.sid);
         var stt = state(c.r, now);
@@ -1405,7 +1487,7 @@ var Core = (function () {
         if (!att) {
           var dl = now + (c.r.durationMin ? c.r.durationMin * 60000 : 180 * 60000), capped = false;
           if (c.r.status === 'scheduled' && c.r.closeAt && c.r.closeAt < dl) { dl = c.r.closeAt; capped = true; }
-          att = { examId: c.r.examId, sid: au.st.sid, no: list.length ? Math.max.apply(null, list.map(function (a) { return a.no; })) + 1 : 1, token: token(), startedAt: now, deadline: dl, capped: capped,
+          att = { examId: c.r.examId, sid: au.st.sid, room: String(au.st.room || ''), no: list.length ? Math.max.apply(null, list.map(function (a) { return a.no; })) + 1 : 1, token: token(), startedAt: now, deadline: dl, capped: capped,
             status: 'doing', current: 0, answered: 0, lastSeen: now, answers: [], events: [] };
         } else { att.token = token(); att.lastSeen = now; mergeEvents(att, [{ t: 'resume', at: now }]); }
         store.putAttempt(att);
@@ -1422,9 +1504,9 @@ var Core = (function () {
         if (att.status === 'done') return { ok: true, status: 'done' };
         att.answers = sanitizeAnswers(p.answers, c.r.count); att.current = +p.current || 0;
         att.answered = att.answers.filter(function (x) { return x.choice >= 0; }).length;
-        att.lastSeen = now; att.away = !!p.away; mergeEvents(att, p.events);
+        att.lastSeen = now; if (!p.away) att.awayAt = 0; else if (!att.away || !att.awayAt) att.awayAt = now; att.away = !!p.away; mergeEvents(att, p.events);
         store.putAttempt(att);
-        return { ok: true, status: state(c.r, now) === 'open' ? 'doing' : 'closed', deadline: att.deadline, serverNow: now };
+        return { ok: true, status: state(forStu(c.r, { sid: att.sid, room: att.room || (findStudent(store, att.sid) || {}).room }), now) === 'open' ? 'doing' : 'closed', deadline: att.deadline, serverNow: now };
       }
 
       case 'submit': {
@@ -1475,6 +1557,7 @@ var Core = (function () {
         var sel = (p.examId && findRound(withSt, p.examId)) || cur || nxt || withSt.slice().sort(function (a, b) { return b.created - a.created; })[0] || null;
         var out = { ok: true, settings: pubSettings(s), sets: sets.map(setMeta), rounds: withSt, current: cur ? cur.examId : '', next: nxt ? nxt.examId : '', round: sel, serverNow: now, rosterCount: (store.getRoster() || []).length, rows: [], board: [], itemStats: [], medianMs: 0 };
         if (!sel) return out;
+        var main = sel, build = function (sel) {
         var set = findSet(sets, sel.setId);
         var atts = store.listAttempts(sel.examId);
         if (set && sweep(store, s, sel, set, atts, now)) atts = store.listAttempts(sel.examId);
@@ -1482,11 +1565,11 @@ var Core = (function () {
         var summRows = (store.listSummary() || []).filter(function (x) { return x.examId === sel.examId; }), sumBy = {};
         summRows.forEach(function (x) { sumBy[x.sid] = x; });
         var times = summRows.map(function (x) { return x.timeMs; }).sort(function (a, b) { return a - b; }), median = times.length ? times[Math.floor(times.length / 2)] : 0;
-        out.medianMs = median;
-        out.rows = (store.getRoster() || []).filter(function (x) { return canSee(sel, x); }).map(function (stu) {
+        if (sel === main) out.medianMs = median;
+        var rowsX = (store.getRoster() || []).filter(function (x) { return canSee(sel, x); }).map(function (stu) {
           var my = (bySid[stu.sid] || []).sort(function (a, b) { return a.no - b.no; }), dn = my.filter(function (a) { return a.status === 'done'; }), doing = latestDoing(my), sm = sumBy[stu.sid];
           var row = { sid: stu.sid, name: stu.name, room: stu.room, self: !!stu.self, status: doing ? 'doing' : dn.length ? 'done' : 'none', used: dn.length };
-          if (doing) { row.cur = { no: doing.no, answered: doing.answered || 0, away: !!doing.away, online: now - doing.lastSeen < 45000, deadline: doing.deadline, aways: (doing.events || []).filter(function (e) { return e.t === 'away' && e.ms >= 2000; }).length }; }
+          if (doing) { row.cur = { no: doing.no, answered: doing.answered || 0, away: !!doing.away, awayFor: doing.away && doing.awayAt ? now - doing.awayAt : 0, seenAgo: now - doing.lastSeen, ext: doing.extMin || 0, online: now - doing.lastSeen < 45000, deadline: doing.deadline, aways: (doing.events || []).filter(function (e) { return e.t === 'away' && e.ms >= 2000; }).length }; }
           if (sm) {
             var worst = dn.slice().sort(function (a, b) { return (+b.risk || 0) - (+a.risk || 0); })[0] || {};
             row.best = { score: sm.score, raw: sm.raw, rawMax: sm.rawMax, correct: sm.correct, total: sm.total, timeMs: sm.timeMs, no: sm.bestNo };
@@ -1496,6 +1579,12 @@ var Core = (function () {
           }
           return row;
         });
+        return { set: set, atts: atts, summRows: summRows, rows: rowsX };
+        };
+        var X = build(main), set = X.set, atts = X.atts, summRows = X.summRows;
+        out.rows = X.rows;
+        /* หน้าคุมสอบบนมือถือ: ทุกรอบที่เปิดอยู่ในครั้งเดียว */
+        if (p.all) out.open = openNow.map(function (r) { return { examId: r.examId, rows: r.examId === main.examId ? null : build(r).rows }; });
         out.board = rankRows(summRows.slice());
         out.itemStats = itemStats(s, sel, set, atts);
         return out;
@@ -1543,6 +1632,11 @@ var Core = (function () {
             merged.examId = id;
             if (!x.title) merged.title = set3.title + ' · ม.' + ((merged.rooms || []).join(', ') || 'ทุกห้อง');
           } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId || JSON.stringify(intList(merged.pick)) !== JSON.stringify(ex.pick) || JSON.stringify(intList(merged.pool)) !== JSON.stringify(ex.pool))) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
+          /* แก้เวลา/สถานะของรอบเอง → เลิกใช้เวลาปิดรายห้องเดิม · แก้อย่างอื่นโดยเวลาเท่าเดิม (ช่องเวลามีแค่นาที) → คงไว้ */
+          if (ex) {
+            ['openAt', 'closeAt'].forEach(function (k) { if (x[k] !== undefined && Math.floor(+x[k] / 60000) === Math.floor(ex[k] / 60000)) merged[k] = ex[k]; });
+            if (merged.status !== ex.status || +merged.openAt !== ex.openAt || +merged.closeAt !== ex.closeAt) { delete merged.roomOff; delete merged.roomClose; }
+          }
           var nr = normRound(merged);
           if (!nr.rooms.length && !nr.sids.length && (x.isNew || x.rooms !== undefined)) return err('รอบ "' + nr.title + '" ต้องเลือกห้องที่สอบอย่างน้อย 1 ห้อง');
           if (nr.status === 'scheduled' && !(nr.openAt && nr.closeAt && nr.closeAt > nr.openAt)) return err('รอบ "' + nr.title + '" เวลาปิดต้องหลังเวลาเปิด');
@@ -1706,6 +1800,41 @@ var Core = (function () {
         return { ok: true, roster: list2 };
       }
       case 'roster': { if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง'); return { ok: true, roster: store.getRoster() || [] }; }
+      /* ต่อเวลา: ทั้งห้อง (room) หรือคนเดียว (sid) · undo = id ที่ได้ตอนต่อเวลา */
+      case 'extend': {
+        if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง');
+        var allX = rounds(store), rx = findRound(allX, p.examId), e0, sign = 1; if (!rx) return err('ไม่พบรอบสอบนี้');
+        if (p.undo) { e0 = (rx.ext || []).filter(function (e) { return e.id === String(p.undo); })[0]; if (!e0) return err('ย้อนไม่ได้แล้ว'); sign = -1; rx.ext = rx.ext.filter(function (e) { return e !== e0; }); }
+        else {
+          e0 = { id: token().slice(0, 10), room: String(p.room || ''), sid: String(p.sid || ''), min: Math.round(+p.min), at: now };
+          if (!(e0.min >= 1 && e0.min <= 60)) return err('ต่อเวลาได้ครั้งละ 1–60 นาที');
+          if (e0.sid) { var sx = findStudent(store, e0.sid); if (!sx || !canSee(rx, sx)) return err('ไม่พบนักเรียนคนนี้ในรอบสอบ'); e0.room = String(sx.room || ''); }
+          else if (!whole(rx) && rx.rooms.length > 1 && rx.rooms.indexOf(e0.room) < 0) return err('เลือกห้องที่จะต่อเวลา');
+          if (state(forStu(rx, { sid: e0.sid, room: e0.room || rx.rooms[0] || '' }), now) !== 'open') return err('ปิดสอบไปแล้ว ต่อเวลาไม่ได้');
+          rx.ext = (rx.ext || []).concat([e0]);
+        }
+        if (!e0.sid && rx.status === 'scheduled') {
+          var dx = sign * e0.min * 60000;
+          if (whole(rx) || rx.rooms.length === 1) rx.closeAt += dx;
+          else { rx.roomClose = rx.roomClose || {}; rx.roomClose[e0.room] = (rx.roomClose[e0.room] || rx.closeAt) + dx; if (rx.roomClose[e0.room] === rx.closeAt) delete rx.roomClose[e0.room]; }
+        }
+        store.saveRounds(allX.map(normRound));
+        return { ok: true, id: e0.id, round: withState(normRound(rx), now) };
+      }
+      /* ปิดเฉพาะห้อง · ปิดครบทุกห้องแล้ว = ปิดทั้งรอบ */
+      case 'closeRoom': {
+        if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง');
+        var allC = rounds(store), rc = findRound(allC, p.examId), rmC = String(p.room || ''); if (!rc) return err('ไม่พบรอบสอบนี้');
+        if (whole(rc) || rc.rooms.length === 1) rc.status = 'closed';
+        else {
+          if (rc.rooms.indexOf(rmC) < 0) return err('ไม่พบห้องนี้ในรอบสอบ');
+          rc.roomOff = (rc.roomOff || []).filter(function (x) { return x !== rmC; }).concat([rmC]);
+          if (rc.roomOff.length === rc.rooms.length) { rc.status = 'closed'; delete rc.roomOff; }
+        }
+        store.saveRounds(allC.map(normRound));
+        return { ok: true, round: withState(normRound(rc), now) };
+      }
+
       case 'reset': {
         if (needTeacher(s, p)) return err('รหัสครูไม่ถูกต้อง');
         store.deleteAttempts(String(p.examId), String(p.sid)); store.deleteSummary(String(p.examId), String(p.sid));
@@ -1769,6 +1898,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, bad ? 4500 : 2600);
   }
   function sheet(html, onMount, wide) {
+    if ($('toast')) $('toast').hidden = true;
     var bg = document.createElement('div'); bg.className = 'sheet-bg';
     bg.innerHTML = '<div class="sheet' + (wide ? ' wide-sheet' : '') + '" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.appendChild(bg);
@@ -2467,7 +2597,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (tm) { tm.textContent = mmss(left); tm.className = 'timer' + (left < 60000 ? ' crit' : left < 180000 ? ' low' : ''); }
       if (left < 180000 && left > 60000 && !S.warned[3]) { S.warned[3] = 1; toast('เหลือเวลา 3 นาที'); }
       if (left < 60000 && left > 0 && !S.warned[1]) { S.warned[1] = 1; toast('เหลือเวลา 1 นาที ระบบจะส่งให้อัตโนมัติเมื่อหมดเวลา', true); }
-      if (left <= 0 && !S.submitting) submit(true);
+      if (left <= 0 && !S.submitting) {
+        /* ถามเซิร์ฟเวอร์ก่อนส่ง 1 ครั้ง เผื่อครูเพิ่งต่อเวลา · ไม่มีเน็ตหรือไม่ตอบใน 5 วินาที ส่งตามปกติ */
+        if (S.net === 'offline' || S.lastAsk === S.deadline && now - S.askAt > 5000) return submit(true);
+        if (S.lastAsk !== S.deadline) { S.lastAsk = S.deadline; S.askAt = now; syncing = false; sync(); }
+        else if (!syncing) submit(true);
+      }
     }
     function render() {
       var q = S.Q[S.cur], a = S.ans[S.cur];
@@ -2506,6 +2641,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!r.ok) { S.events = evs.concat(S.events); Offline.save(S); if (r.net) { S.net = 'offline'; netUI(); } else toast(r.error, true); return; }
         S.dirty = false; S.net = 'saved'; netUI(); Offline.save(S);
         if (r.serverNow) S.skew = r.serverNow - Date.now();
+        if (r.deadline && Math.abs(r.deadline - S.deadline) > 1000) {
+          var plus = Math.round((r.deadline - S.deadline) / 60000); S.deadline = r.deadline; S.warned = {}; Offline.save(S);
+          if (plus > 0) toast('ครูเพิ่มเวลาให้ ' + plus + ' นาที');
+        }
         if (r.status === 'closed') { toast('รอบสอบนี้ปิดแล้ว ระบบส่งคำตอบให้อัตโนมัติ', true); submit(true); }
         if (r.status === 'done') { var sid = S.sid, pin = S.pin, ex = S.examId; cleanup(); S = null; call('result', { sid: sid, pin: pin, examId: ex }).then(function (x) { result(sid, pin, x); }); }
       });
@@ -2632,14 +2771,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ===================== TEACHER ===================== */
   var Teacher = (function () {
     var pass = ss('pq-tp'), data = null, tab = ss('pq-tab') || 'live', filter = 'all', follow = ss('pq-follow') !== '0', examId = ss('pq-round') || '', anaScope = 'round', bookRoom = '';
+    var MQ = window.matchMedia('(max-width:760px)'), dRoom = '', uKey = ss('pq-unit') || '', seen = {}, pDown = false, recvAt = 0, mfil = 'all', Q = null;
+    function mob() { return MQ.matches; }
     function mount() {
       Theme.floatOn(false);
       if (!pass && !DEMO && bj1Jwt()) pass = '·google';
       if (!pass) return loginView();
       $app.innerHTML = '<div class="wide" id="T"><p class="note" style="padding-top:30px">กำลังโหลด…</p></div>';
       load(true);
-      var iv = setInterval(function () { if (!document.hidden && !document.querySelector('.sheet-bg')) load(); }, 4000);
-      stopFns.push(function () { clearInterval(iv); });
+      var iv = setInterval(function () { if (!document.hidden && !document.querySelector('.sheet-bg')) load(); }, 4000), cv = setInterval(pmClock, 1000);
+      var dn = function () { pDown = true; }, up = function () { setTimeout(function () { pDown = false; }, 80); }, rs = function () { if (data) draw(); };
+      document.addEventListener('pointerdown', dn); ['pointerup', 'pointercancel'].forEach(function (e) { document.addEventListener(e, up); }); MQ.addEventListener('change', rs);
+      stopFns.push(function () { clearInterval(iv); clearInterval(cv); document.removeEventListener('pointerdown', dn); ['pointerup', 'pointercancel'].forEach(function (e) { document.removeEventListener(e, up); }); MQ.removeEventListener('change', rs); document.body.classList.remove('tmob'); });
     }
     function loginView(msg) {
       Theme.floatOn(true);
@@ -2654,12 +2797,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!DEMO) $('f').insertAdjacentHTML('afterend', '<p class="note" style="text-align:center">หรือเข้า <a href="../smartscore/" target="_blank" rel="noopener">BJ1 Smart Score</a> ด้วย Google ในเบราว์เซอร์นี้ แล้วกลับมารีเฟรชหน้านี้ ไม่ต้องใช้รหัสครู</p>');
     }
     function load(first) {
-      return call('teacher', { pass: pass, examId: follow ? '' : examId }).then(function (r) {
+      return call('teacher', { pass: pass, examId: follow ? '' : examId, all: mob() }).then(function (r) {
         if (!r.ok) { if (/รหัส/.test(r.error)) { var g0 = pass === '·google'; pass = null; ss('pq-tp', null); return loginView(g0 ? 'บัญชี Google นี้ยังไม่ได้เป็นครูใน BJ1 หรือหมดเวลา ใส่รหัสครูแทน' : r.error); } return; }
         var prevSel = data && data.round && data.round.examId;
-        data = r; if (r.round) { examId = r.round.examId; ss('pq-round', examId); }
+        data = r; recvAt = Date.now(); if (prevSel && r.round && prevSel !== r.round.examId) dRoom = ''; if (r.round) { examId = r.round.examId; ss('pq-round', examId); }
         var live = ['live', 'rank'].indexOf(tab) >= 0;
-        if (first || live || (prevSel && r.round && prevSel !== r.round.examId)) draw(); else { drawHead(); if (tab === 'sched') drawSched($('body')); }
+        if (!first && mob() && (pDown || tab === 'more')) return;
+        if (first || live || (prevSel && r.round && prevSel !== r.round.examId)) draw(); else { drawHead(); if (tab === 'sched' && !mob()) drawSched($('body')); }
       });
     }
     function setTab(t) { tab = t; ss('pq-tab', t); draw(); }
@@ -2670,10 +2814,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function setOf(id) { return (data.sets || []).filter(function (x) { return x.id === id; })[0] || { grade: '', chapter: id, title: id, types: [] }; }
     function roomsTxt(r) { return r.rooms.length ? 'ม.' + r.rooms.join(', ม.') : 'ทุกห้อง'; }
     function timeTxt(r) { return r.status === 'scheduled' ? dshort(r.openAt) + ' ' + hm(r.openAt) + '–' + hm(r.closeAt) : r.status === 'open' ? 'เปิดเอง' : 'ปิด'; }
+    /* มุมมองแยกห้องบนคอม (รอบเดียวหลายห้อง) */
+    function vr() { return (data.rows || []).filter(function (x) { return !dRoom || x.room === dRoom; }); }
+    function vb() {
+      if (!dRoom) return data.board; var rk = 0, pv = null;
+      return data.board.filter(function (x) { return x.room === dRoom; }).map(function (x, i) { if (!pv || pv.raw !== x.raw || pv.timeMs !== x.timeMs) rk = i + 1; pv = x; var y = {}; for (var k in x) y[k] = x[k]; y.rank = rk; return y; });
+    }
+    function dUnit() { var r = data.round, pr = r.perRoom || []; return dRoom ? unitOf(r, pr.filter(function (x) { return x.room === dRoom; })[0], data.rows) : pr.length === 1 ? unitOf(r, pr[0], data.rows) : null; }
     function pick(id) { follow = false; ss('pq-follow', '0'); examId = id; ss('pq-round', id); filter = 'all'; load(true); }
 
     function draw() {
       var T = $('T'); if (!T || !data) return;
+      if (mob()) return pmDraw(T);
+      document.body.classList.remove('tmob'); if (tab === 'more') tab = 'live';
       var TABS = [['live', 'ห้องสอบสด'], ['rank', 'อันดับ'], ['report', 'รายงานหลังสอบ'], ['ana', 'วิเคราะห์'], ['sched', 'ตารางสอบ'], ['book', 'สมุดคะแนน'], ['sets', 'คลังข้อสอบ'], ['sys', 'รายชื่อและระบบ']];
       T.innerHTML = '<div id="hd"></div><nav class="tabs">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</nav><div id="body"></div>';
       each('.tabs button', T, function (b) { b.onclick = function () { setTab(b.dataset.t); }; });
@@ -2684,7 +2837,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function drawHead() {
       var H = $('hd'); if (!H) return;
-      var r = data.round, rows = data.rows || [], now = data.serverNow, R = data.rounds;
+      if (mob()) return pmHead(H);
+      var r = data.round, rows = vr(), now = data.serverNow, R = data.rounds;
       var cur = R.filter(function (x) { return x.examId === data.current; })[0], nxt = R.filter(function (x) { return x.examId === data.next; })[0];
       var done = rows.filter(function (x) { return x.used; }), doing = rows.filter(function (x) { return x.status === 'doing'; });
       var high = done.filter(function (x) { return x.riskLevel === 'high'; }).length, watch = done.filter(function (x) { return x.riskLevel === 'watch'; }).length;
@@ -2697,11 +2851,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (r ? '<div class="selrow"><label class="rsel"><span class="sr">เลือกรอบสอบ</span><select id="rs">' + sorted.map(function (x) { return '<option value="' + h(x.examId) + '"' + (x.examId === r.examId ? ' selected' : '') + '>' + (x.state === 'open' ? '● ' : '') + roomsTxt(x) + ' · ' + h(setOf(x.setId).chapter) + ' · ' + timeTxt(x) + '</option>'; }).join('') + '</select></label>' +
           '<label class="toggle small"><input type="checkbox" id="fl"' + (follow ? ' checked' : '') + '> ตามคาบปัจจุบันอัตโนมัติ</label>' +
           '<div class="selmeta">' + stateChip(r.state, true) + noRoom(r) + (r.retakeOf ? '<span class="chip warn">สอบซ่อม ' + r.sids.length + ' คน' + (r.capScore ? ' · นับสูงสุด ' + r.capScore : '') + '</span>' : '') + (r.startCode ? (data.settings.codeMin === -1 ? '<span class="chip warn">ปิดรหัสทุกรอบอยู่</span>' : '<span class="chip acc">ใช้รหัสเริ่มสอบ</span>') : '') + '<span class="note">' + h(r.title) + ' · ' + r.count + ' ข้อ · ' + (r.durationMin ? r.durationMin + ' นาที' : 'ถึงเวลาปิด') + ' · ' + (r.maxAttempts ? 'ทำได้ ' + r.maxAttempts + ' ครั้ง' : 'ไม่จำกัดครั้ง') + '</span>' +
-          (r.state === 'open' ? '<button class="btn small danger" id="cls">ปิดรอบนี้</button>' : '<button class="btn small" id="opn">เปิดรอบนี้ตอนนี้</button>') + '<button class="btn small ghost" id="edr">แก้ไขรอบ</button></div></div>' +
+          (r.state === 'open' ? '<button class="btn small danger" id="cls">ปิดทั้งรอบ</button>' : '<button class="btn small" id="opn">เปิดรอบนี้ตอนนี้</button>') + (dUnit() && dUnit().on ? '<button class="btn small soft" id="dext">+ ต่อเวลา' + (dRoom ? ' ม.' + h(dRoom) : '') + '</button>' : '') + (dRoom && dUnit() && dUnit().on ? '<button class="btn small ghost" id="dcls">ปิดเฉพาะ ม.' + h(dRoom) + '</button>' : '') + '<button class="btn small ghost" id="edr">แก้ไขรอบ</button></div></div>' +
+          (r.rooms.length > 1 ? '<div class="filters rmf" role="group" aria-label="แยกห้อง">' + [''].concat(r.rooms).map(function (k) { var pr = (r.perRoom || []).filter(function (x) { return x.room === k; })[0]; return '<button data-dr="' + h(k) + '" class="' + (dRoom === k ? 'on' : '') + '">' + (k ? 'ม.' + h(k) + (pr && r.state === 'open' ? (pr.state !== 'open' ? ' · ปิดแล้ว' : pr.closeAt ? ' · ปิด ' + hm(pr.closeAt) : '') : '') : 'ทุกห้องในรอบนี้') + '</button>'; }).join('') + '</div>' : '') +
           '<div class="stats"><div class="stat ok"><b>' + done.length + '<small class="note">/' + rows.length + '</small></b><span>ส่งแล้ว</span></div><div class="stat"><b>' + doing.length + '</b><span>กำลังทำ</span></div>' +
           '<div class="stat ' + (awayNow ? 'bad' : '') + '"><b>' + awayNow + '</b><span>อยู่นอกหน้าข้อสอบตอนนี้</span></div><div class="stat bad"><b>' + high + '</b><span>เสี่ยงสูง</span></div><div class="stat warn"><b>' + watch + '</b><span>เฝ้าระวัง</span></div><div class="stat"><b>' + avg + '</b><span>คะแนนเฉลี่ย / ' + data.settings.fullScore + '</span></div></div>' : '');
       var rs = $('rs'); if (rs) rs.onchange = function () { pick(rs.value); };
       var fl = $('fl'); if (fl) fl.onchange = function () { follow = fl.checked; ss('pq-follow', follow ? '1' : '0'); load(true); };
+      each('[data-dr]', H, function (b) { b.onclick = function () { dRoom = b.dataset.dr; draw(); }; });
+      if ($('dext')) $('dext').onclick = function () { extSheet(dUnit()); };
+      if ($('dcls')) $('dcls').onclick = function () { stopSheet(dUnit()); };
       var cls = $('cls'), opn = $('opn'), edr = $('edr');
       if (cls) cls.onclick = function () { inlineConfirm(cls, 'กดอีกครั้งเพื่อปิด', function () { saveRounds([{ examId: r.examId, status: 'closed' }], 'ปิดรอบแล้ว นักเรียนที่ยังทำอยู่จะถูกส่งอัตโนมัติ'); }); };
       if (opn) opn.onclick = function () { saveRounds([{ examId: r.examId, status: 'open' }], 'เปิดรอบแล้ว (เปิดเอง ไม่มีเวลาปิด)'); };
@@ -2849,18 +3007,197 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }, true);
     }
 
+
+    /* ---------- ต่อเวลา / ปิดเฉพาะห้อง (ใช้ทั้งมือถือและคอม) ---------- */
+    function unitOf(r, pr, rows) {
+      var one = !!(r.sids && r.sids.length) || !r.rooms.length, L = one ? rows : rows.filter(function (x) { return x.room === pr.room; });
+      var u = { r: r, room: pr.room, key: r.examId + '|' + pr.room, closeAt: pr.closeAt, state: pr.state, rows: L, set: setOf(r.setId) };
+      u.name = one ? (r.retakeOf ? 'สอบซ่อม' : 'ทุกห้อง') : 'ม.' + pr.room; u.on = pr.state === 'open';
+      u.done = L.filter(function (x) { return x.used && x.status !== 'doing'; }); u.doing = L.filter(function (x) { return x.status === 'doing'; }); u.none = L.filter(function (x) { return x.status === 'none'; });
+      u.urg = u.doing.filter(function (x) { return x.cur.away || !x.cur.online; });
+      return u;
+    }
+    function toastUndo(msg, fn) {
+      toast(msg); var el = $('toast'), b = document.createElement('button'); b.className = 'tundo'; b.textContent = 'ย้อนกลับ'; b.onclick = function () { el.hidden = true; fn(); }; el.appendChild(b);
+      clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 8000);
+    }
+    function doExt(o, msg) {
+      o.pass = pass;
+      call('extend', o).then(function (x) {
+        if (!x.ok) return toast(x.error, true);
+        toastUndo(msg, function () { call('extend', { pass: pass, examId: o.examId, undo: x.id }).then(function (y) { toast(y.ok ? 'ย้อนเวลากลับแล้ว' : y.error, !y.ok); load(true); }); });
+        load(true);
+      });
+    }
+    function extSheet(u) {
+      sheet('<h2>ต่อเวลา ' + h(u.name) + '</h2><p class="note">' + (u.closeAt ? 'ปิดเดิม ' + hm(u.closeAt) + ' · ' : '') + 'เวลาบนเครื่องนักเรียนที่กำลังทำจะเพิ่มให้เองภายใน 15 วินาที' + (u.r.rooms.length > 1 ? ' ห้องอื่นไม่เปลี่ยน' : '') + '</p>' +
+        '<div class="row">' + [5, 10].map(function (m) { return '<button class="btn pm-big" data-m="' + m + '">+' + m + ' นาที' + (u.closeAt ? '<small>ปิด ' + hm(u.closeAt + m * 60000) + '</small>' : '') + '</button>'; }).join('') + '</div><button class="btn soft" data-x>ยกเลิก</button>', function (el, close) {
+        el.querySelector('[data-x]').onclick = close;
+        each('[data-m]', el, function (b) { b.onclick = function () { close(); doExt({ examId: u.r.examId, room: u.room, min: +b.dataset.m }, 'ต่อเวลา ' + u.name + ' ' + b.dataset.m + ' นาทีแล้ว'); }; });
+      });
+    }
+    function stopSheet(u) {
+      sheet('<h2>ปิดสอบ ' + h(u.name) + ' ตอนนี้?</h2><p>' + (u.doing.length ? 'ยังมี <b>' + u.doing.length + ' คน</b>กำลังทำอยู่ ระบบจะส่งคำตอบเท่าที่ทำไว้ให้อัตโนมัติ' : 'ไม่มีคนกำลังทำอยู่') + (u.none.length ? ' · ยังไม่เข้า ' + u.none.length + ' คน จะเข้าสอบไม่ได้แล้ว' : '') + '</p>' + (u.r.rooms.length > 1 ? '<p class="note">ห้องอื่นในรอบเดียวกันสอบต่อตามปกติ</p>' : '') +
+        '<div class="row"><button class="btn soft" data-x>ยกเลิก</button><button class="btn danger" data-ok>ปิดสอบ</button></div>', function (el, close) {
+        el.querySelector('[data-x]').onclick = close;
+        el.querySelector('[data-ok]').onclick = function () { this.disabled = true; call('closeRoom', { pass: pass, examId: u.r.examId, room: u.room }).then(function (x) { close(); toast(x.ok ? 'ปิดสอบ ' + u.name + ' แล้ว' : x.error, !x.ok); load(true); }); };
+      });
+    }
+    function copyNone(r, list, label, closeAt, open) {
+      var L = list.slice().sort(function (a, b) { return (a.room < b.room ? -1 : a.room > b.room ? 1 : 0) || (a.sid < b.sid ? -1 : 1); }), many = L.some(function (x) { return x.room !== L[0].room; });
+      copyText('📢 ยังไม่ได้สอบ ' + L.length + ' คน\nเรื่อง ' + (setOf(r.setId).title || setOf(r.setId).chapter || r.title) + ' · ' + label + (closeAt ? '\nปิดสอบ ' + when(closeAt, data.serverNow) : '') + '\n\n' + L.map(function (x, i) { return (i + 1) + '. ' + x.name + (many ? ' (ม.' + x.room + ')' : ''); }).join('\n') +
+        (open ? '\n\nเข้าสอบที่ ' + location.href.split('#')[0] : ''), 'คัดลอกแล้ว ' + L.length + ' คน เปิด LINE แล้ววางได้เลย');
+    }
+
+    /* ---------- หน้าครูบนมือถือ ---------- */
+    var PI = { live: SV('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), sched: SV('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'), rank: SV('<path d="M5 21V11M12 21V4M19 21v-7"/>'), more: SV('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+      none: SV('<circle cx="10" cy="8" r="4"/><path d="M3 21c0-5 3-7 7-7M16 15l5 5M21 15l-5 5"/>'), stop: SV('<rect x="5" y="5" width="14" height="14" rx="3"/>'), time: SV('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>') };
+    var MORE = [['report', 'รายงานหลังสอบ'], ['ana', 'วิเคราะห์รายข้อ'], ['book', 'สมุดคะแนน'], ['sets', 'คลังข้อสอบ'], ['sys', 'รายชื่อและระบบ']], NAME = { rank: 'ผลสอบ', sched: 'ตารางสอบ', more: 'เพิ่มเติม' };
+    MORE.forEach(function (x) { NAME[x[0]] = x[1]; });
+    function units() {
+      var out = [], got = {};
+      function add(ex, rows) { var r = data.rounds.filter(function (x) { return x.examId === ex; })[0]; if (!r || got[ex]) return; got[ex] = 1; (r.perRoom || []).forEach(function (pr) { out.push(unitOf(r, pr, rows)); }); }
+      (data.open || []).forEach(function (o) { add(o.examId, o.rows || data.rows); });
+      if (data.round) add(data.round.examId, data.rows);
+      out.forEach(function (u) { u.tab = u.name + (out.some(function (z) { return z !== u && z.name === u.name; }) ? ' ' + u.set.chapter.slice(0, 14) : ''); });
+      out.sort(function (a, b) { return (b.on - a.on) || ((a.closeAt || 9e15) - (b.closeAt || 9e15)) || (a.name < b.name ? -1 : 1); });
+      /* ดูแล้ว: ซ่อนไว้จนกว่านักเรียนกลับมาปกติ แล้วเกิดซ้ำอีก */
+      out.forEach(function (u) { u.urgAll = u.urg.length; u.doing.forEach(function (x) { var k = u.r.examId + '|' + x.sid; if (!x.cur.away && x.cur.online) delete seen[k]; }); u.urg = u.urg.filter(function (x) { return !seen[u.r.examId + '|' + x.sid]; }); u.urg.sort(function (a, b) { return (b.cur.away - a.cur.away) || b.cur.awayFor - a.cur.awayFor || b.cur.seenAgo - a.cur.seenAgo; }); });
+      return out;
+    }
+    function curUnit(U) { return U.filter(function (u) { return u.key === uKey; })[0] || (uKey === 'all' && U.filter(function (u) { return u.on; }).length > 1 ? null : U[0]); }
+    function secs(ms) { var s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? s + ' วินาที' : s < 3600 ? Math.floor(s / 60) + ' นาที' + (s % 60 ? ' ' + s % 60 + ' วินาที' : '') : 'กว่า 1 ชม.'; }
+    function pmWhy(x) { var c = x.cur; return c.away ? 'ออกนอกหน้าสอบ' + (c.awayFor ? ' ' + secs(c.awayFor) : '') + '<br>ครั้งที่ ' + (c.aways + 1) : 'ขาดการเชื่อมต่อ ' + secs(c.seenAgo) + '<br>เน็ตหลุดหรือปิดหน้าสอบ'; }
+    function pmRow(u, x) {
+      var st = x.status === 'doing' ? (x.cur.away ? '<span class="bad">ออกนอกหน้า</span>' : !x.cur.online ? '<span class="wn">ขาดการเชื่อมต่อ</span>' : '<span class="num">ทำ ' + x.cur.answered + '/' + u.r.count + (x.cur.ext ? ' · +' + x.cur.ext + ' น.' : '') + '</span>') :
+        x.best ? '<span class="ok">ส่งแล้ว <b class="num">' + x.best.score + '/' + data.settings.fullScore + '</b>' + (x.riskLevel === 'high' ? '<i class="bad">เสี่ยงสูง</i>' : x.riskLevel === 'watch' ? '<i class="wn">เฝ้าระวัง</i>' : '') + '</span>' : '<span>' + (u.on ? 'ยังไม่เข้า' : u.state === 'upcoming' ? 'รอเปิด' : 'ไม่ได้สอบ') + '</span>';
+      return '<button class="pm-r" data-stu="' + h(x.sid) + '" data-u="' + h(u.key) + '"' + (x.status === 'none' ? ' disabled' : '') + '><span>' + h(x.name) + '<small class="num">' + h(x.sid) + '</small></span>' + st + '</button>';
+    }
+    function pmClock() { var el = $('pmck'); if (el && data) el.textContent = mmss(+el.dataset.t - data.serverNow - (Date.now() - recvAt)); }
+    function pmDraw(T) {
+      document.body.classList.add('tmob');
+      var main = ['live', 'sched', 'rank'].indexOf(tab) >= 0 ? tab : 'more', of = T.querySelector('.pm-f'), or = T.querySelector('.pm-rooms'), sf = of ? of.scrollLeft : 0, sr = or ? or.scrollLeft : 0, act = document.activeElement, ak = act && T.contains(act) && act.dataset ? JSON.stringify(act.dataset) : '';
+      var U = units(), u = curUnit(U);
+      T.innerHTML = '<div id="hd"></div><div id="body" class="pm"></div><div class="pm-dock">' + (tab === 'live' && u && u.on ? '<div class="pm-acts"><button class="p" data-act="ext">' + PI.time + 'ต่อเวลา</button><button data-act="none">' + (u.none.length ? '<em class="num">' + u.none.length + '</em>' : '') + PI.none + 'ยังไม่เข้า</button><button data-act="qr">' + ICON.qr + 'QR เข้าสอบ</button><button class="x" data-act="stop">' + PI.stop + 'ปิดสอบ</button></div>' : '') +
+        '<nav class="pm-nav" aria-label="เมนูครู">' + [['live', 'คุมสอบ'], ['sched', 'ตารางสอบ'], ['rank', 'ผลสอบ'], ['more', 'เพิ่มเติม']].map(function (x) { return '<button data-go="' + x[0] + '"' + (main === x[0] ? ' aria-current="page"' : '') + '>' + PI[x[0]] + x[1] + '</button>'; }).join('') + '</nav></div>';
+      each('[data-go]', T, function (b) { b.onclick = function () { setTab(b.dataset.go); window.scrollTo(0, 0); if (data.round && !follow && data.round.examId !== examId) load(true); }; });
+      each('[data-act]', T, function (b) { b.onclick = function () { ({ ext: extSheet, stop: stopSheet, none: noneSheet, qr: qrOne })[b.dataset.act](u); }; });
+      pmHead($('hd'));
+      var B = $('body');
+      if (tab === 'live') pmLive(B, U, u); else if (tab === 'more') pmMore(B); else if (tab === 'sched') { drawSched(B); pmQuick(B); }
+      else if (!data.round && ['rank', 'ana', 'report'].indexOf(tab) >= 0) B.innerHTML = '<p class="pm-calm">ยังไม่มีรอบสอบ</p>';
+      else if (tab === 'rank') pmRank(B); else ({ report: drawReport, ana: drawAna, book: drawBook, sets: drawSets, sys: drawSys })[tab](B);
+      each('[data-stu]', B, function (b) { b.onclick = function () { var x = U.filter(function (y) { return y.key === b.dataset.u; })[0]; if (x) detail(b.dataset.stu, undefined, x); }; });
+      if (T.querySelector('.pm-f')) T.querySelector('.pm-f').scrollLeft = sf; if (T.querySelector('.pm-rooms')) T.querySelector('.pm-rooms').scrollLeft = sr;
+      if (ak) each('button', T, function (b) { if (ak !== '{}' && JSON.stringify(b.dataset) === ak) b.focus({ preventScroll: true }); });
+    }
+    function pmHead(H) {
+      if (!H || tab === 'live' || tab === 'more') return;
+      var chooser = ['rank', 'report', 'ana'].indexOf(tab) >= 0 && data.round;
+      H.innerHTML = '<div class="pm-h">' + (['rank', 'sched'].indexOf(tab) < 0 ? '<button class="btn small soft" id="pmb">‹ เพิ่มเติม</button>' : '') + '<h1>' + NAME[tab] + '</h1></div>' + (chooser ? '<label class="rsel"><span class="sr">เลือกรอบสอบ</span><select id="rs">' + data.rounds.slice().sort(function (a, b) { return (b.openAt || b.created) - (a.openAt || a.created); }).map(function (x) { return '<option value="' + h(x.examId) + '"' + (x.examId === data.round.examId ? ' selected' : '') + '>' + (x.state === 'open' ? '● ' : '') + roomsTxt(x) + ' · ' + h(setOf(x.setId).chapter) + ' · ' + timeTxt(x) + '</option>'; }).join('') + '</select></label>' : '');
+      if ($('pmb')) $('pmb').onclick = function () { setTab('more'); window.scrollTo(0, 0); };
+      if ($('rs')) $('rs').onchange = function () { dRoom = ''; pick($('rs').value); };
+    }
+    function pmLive(B, U, u) {
+      var on = U.filter(function (x) { return x.on; }), nx = data.rounds.filter(function (x) { return x.examId === data.next; })[0];
+      if (!U.length || !on.length && u.state === 'upcoming') {
+        B.innerHTML = '<div class="pm-idle"><h1>ยังไม่มีห้องที่กำลังสอบ</h1>' + (nx ? '<p>รอบถัดไป <b>' + roomsTxt(nx) + '</b> ' + h(setOf(nx.setId).chapter) + '<br>เปิด ' + when(nx.openAt, data.serverNow) + ' (อีก ' + rel(nx.openAt - data.serverNow) + ')</p>' : '') + '<button class="btn big" id="pmq">เปิดสอบด่วน</button></div>';
+        $('pmq').onclick = function () { setTab('sched'); window.scrollTo(0, 0); }; return;
+      }
+      var tabs = U.length > 1 ? '<div class="pm-rooms" role="group" aria-label="เลือกห้อง">' + (on.length > 1 ? '<button data-un="all" aria-pressed="' + !u + '">ทุกห้อง</button>' : '') + U.map(function (x) { return '<button data-un="' + h(x.key) + '" aria-pressed="' + (x === u) + '">' + h(x.tab) + (!x.on ? ' · ' + (x.state === 'upcoming' ? 'รอเปิด' : 'ปิดแล้ว') : x.urg.length ? '<em class="num">' + x.urg.length + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
+      function urgH(L, many) { return '<h2>ต้องดูก่อน' + (L.length ? ' ' + L.length + ' คน' : '') + '</h2>' + (L.length ? L.map(function (o) { return '<div class="pm-u ' + (o.x.cur.away ? 'bad' : 'wn') + '"><button class="m" data-stu="' + h(o.x.sid) + '" data-u="' + h(o.u.key) + '"><b>' + (many ? h(o.u.name) + ' · ' : '') + h(o.x.name) + '</b><span>' + pmWhy(o.x) + '</span></button><button class="k" data-seen="' + h(o.u.r.examId + '|' + o.x.sid) + '" data-nm="' + h(o.x.name) + '">ดูแล้ว</button></div>'; }).join('') : '<p class="pm-calm">ตอนนี้เรียบร้อยดี ถ้ามีคนออกนอกหน้าสอบหรือขาดการเชื่อมต่อ จะขึ้นตรงนี้เอง</p>'); }
+      if (!u) {
+        var all = []; on.forEach(function (x) { x.urg.forEach(function (y) { all.push({ u: x, x: y }); }); }); all.sort(function (a, b) { return (b.x.cur.away - a.x.cur.away) || b.x.cur.awayFor - a.x.cur.awayFor || b.x.cur.seenAgo - a.x.cur.seenAgo; });
+        B.innerHTML = tabs + urgH(all, true) + '<h2>ห้องที่กำลังสอบ</h2>' + on.map(function (x) { return '<button class="pm-room" data-un="' + h(x.key) + '"><b>' + h(x.name) + '</b><span class="r num">' + (x.closeAt ? 'ปิด ' + hm(x.closeAt) : 'เปิดเอง') + '</span><span class="s">' + h(x.set.chapter) + '</span><span class="s">ส่งแล้ว ' + x.done.length + ' · กำลังทำ ' + x.doing.length + ' · ยังไม่เข้า ' + x.none.length + '</span></button>'; }).join('');
+      } else {
+        var none = u.on ? 'ยังไม่เข้า' : u.state === 'upcoming' ? 'รอเปิด' : 'ไม่ได้สอบ', F = { all: ['ทั้งหมด', u.rows], doing: ['กำลังทำ', u.doing], none: [none, u.none], done: ['ส่งแล้ว', u.done], risk: ['น่าสงสัย', u.rows.filter(function (x) { return x.riskLevel === 'high' || x.riskLevel === 'watch'; })] };
+        B.innerHTML = tabs + '<section class="pm-hero"><div class="t"><div><h1>' + h(u.name) + '</h1><p>' + h(u.set.chapter) + (u.set.title && u.set.title !== u.set.chapter ? '<br>' + h(u.set.title) : '') + '</p></div><div class="c"><p>' + (u.on ? (u.closeAt ? 'ปิด ' + hm(u.closeAt) + ' เหลือ' : 'เปิดเอง') : u.state === 'upcoming' ? 'เปิด ' + when(u.r.openAt, data.serverNow) : 'รอบนี้') + '</p><b class="num"' + (u.on && u.closeAt ? ' id="pmck" data-t="' + u.closeAt + '">' : ' data-w>' + (u.on ? 'ไม่จำกัด' : u.state === 'upcoming' ? 'รอเปิด' : 'ปิดแล้ว')) + '</b></div></div>' +
+          '<div class="pmb" aria-hidden="true"><i style="flex:' + u.done.length + '" class="d"></i><i style="flex:' + u.doing.length + '" class="g"></i><i style="flex:' + u.none.length + '" class="n"></i></div><div class="leg"><div><b class="num">' + u.done.length + '</b><span><i class="d"></i>ส่งแล้ว</span></div><div><b class="num">' + u.doing.length + '</b><span><i class="g"></i>กำลังทำ</span></div><div><b class="num">' + u.none.length + '</b><span><i class="n"></i>' + none + '</span></div></div></section>' +
+          (u.on || u.doing.length ? urgH(u.urg.map(function (x) { return { u: u, x: x }; })) : u.state !== 'upcoming' ? '<button class="btn pm-full" id="pmres">ดูผลสอบ ' + h(u.name) + '</button>' : '') +
+          '<h2>นักเรียน</h2><div class="pm-f" role="group" aria-label="กรองนักเรียน">' + Object.keys(F).map(function (k) { return '<button data-mf="' + k + '" aria-pressed="' + (mfil === k) + '">' + F[k][0] + ' ' + F[k][1].length + '</button>'; }).join('') + '</div>' + (F[mfil][1].length ? '<div class="pm-li">' + F[mfil][1].map(function (x) { return pmRow(u, x); }).join('') + '</div>' : '<p class="pm-calm">ไม่มีนักเรียนในกลุ่มนี้</p>');
+        if ($('pmres')) $('pmres').onclick = function () { dRoom = u.r.rooms.length > 1 ? u.room : ''; tab = 'rank'; ss('pq-tab', tab); pick(u.r.examId); window.scrollTo(0, 0); };
+      }
+      pmClock();
+      each('[data-un]', B, function (b) { b.onclick = function () { uKey = b.dataset.un; ss('pq-unit', uKey); mfil = 'all'; if (uKey !== 'all') { follow = false; ss('pq-follow', '0'); examId = uKey.slice(0, uKey.lastIndexOf('|')); ss('pq-round', examId); } draw(); window.scrollTo(0, 0); }; });
+      each('[data-mf]', B, function (b) { b.onclick = function () { mfil = b.dataset.mf; draw(); }; });
+      each('[data-seen]', B, function (b) { b.onclick = function () { var k = b.dataset.seen; seen[k] = 1; draw(); toastUndo('รับทราบ ' + b.dataset.nm + ' แล้ว', function () { delete seen[k]; draw(); }); }; });
+    }
+    function noneSheet(u) {
+      sheet(u.none.length ? '<h2>' + h(u.name) + ' ยังไม่เข้า ' + u.none.length + ' คน</h2><ol class="pm-names">' + u.none.map(function (x) { return '<li>' + h(x.name) + '</li>'; }).join('') + '</ol><div class="row"><button class="btn soft" data-x>ปิด</button><button class="btn" data-cp>คัดลอกส่ง LINE</button></div>' : '<h2>' + h(u.name) + ' เข้าสอบครบแล้ว</h2><button class="btn soft" data-x>ปิด</button>', function (el, close) {
+        el.querySelector('[data-x]').onclick = close;
+        if (el.querySelector('[data-cp]')) el.querySelector('[data-cp]').onclick = function () { close(); copyNone(u.r, u.none, u.name, u.closeAt, u.on); };
+      });
+    }
+    function qrOne(u) {
+      var g = gradeNum(u.room || u.set.grade), link = location.href.split('#')[0] + (g ? '#m' + g : '#grades');
+      sheet('<h2>QR เข้าสอบ ' + (g ? 'ม.' + g : '') + '</h2><p class="note">ยื่นให้นักเรียนสแกนจากมือถือครูได้เลย นักเรียนเห็นเฉพาะข้อสอบห้องตัวเอง</p><div class="pm-qr">' + qrSvg(link) + '</div><p class="note qrlink" style="text-align:center">' + h(link) + '</p><div class="row"><button class="btn soft" data-x>ปิด</button><button class="btn" data-cp>คัดลอกลิงก์</button></div>', function (el, close) {
+        el.querySelector('[data-x]').onclick = close; el.querySelector('[data-cp]').onclick = function () { copyText(link, 'คัดลอกลิงก์แล้ว'); };
+      });
+    }
+    function pmRank(B) {
+      var r = data.round, list = vb(), full = data.settings.fullScore, pm = data.settings.passMark || Math.ceil(full * .6), rows = vr(), avg = list.length ? (list.reduce(function (a, x) { return a + x.score; }, 0) / list.length).toFixed(1) : '-', u = { r: r, key: 'rank', rows: data.rows };
+      B.innerHTML = (r.rooms.length > 1 ? '<div class="pm-rooms">' + [''].concat(r.rooms).map(function (k) { return '<button data-rr="' + h(k) + '" aria-pressed="' + (dRoom === k) + '">' + (k ? 'ม.' + h(k) : 'ทุกห้อง') + '</button>'; }).join('') + '</div>' : '') +
+        '<section class="pm-hero"><div class="leg"><div><b class="num">' + avg + '</b><span>เฉลี่ย เต็ม ' + full + '</span></div><div><b class="num">' + list.length + '<small>/' + rows.length + '</small></b><span>ส่งแล้ว</span></div><div><b class="num">' + list.filter(function (x) { return x.score < pm; }).length + '</b><span>ไม่ผ่าน ' + pm + '</span></div></div></section>' +
+        (list.length ? '<div class="pm-li">' + list.map(function (x) { return '<button class="pm-r rk" data-rk="' + h(x.sid) + '"><b class="num">' + x.rank + '</b><span>' + h(x.name) + '<small>' + (dRoom || r.rooms.length === 1 ? '' : 'ม.' + h(x.room) + ' · ') + 'ถูก ' + x.correct + '/' + x.total + ' · ' + mmss(x.timeMs) + ' นาที</small></span><span class="' + (x.score < pm ? 'bad' : 'ok') + '"><b class="num">' + x.score + '/' + full + '</b></span></button>'; }).join('') + '</div><button class="btn soft pm-full" id="pmcp">คัดลอกตารางคะแนน</button>' : '<p class="pm-calm">ยังไม่มีคนส่ง</p>');
+      each('[data-rr]', B, function (b) { b.onclick = function () { dRoom = b.dataset.rr; draw(); }; });
+      each('[data-rk]', B, function (b) { b.onclick = function () { detail(b.dataset.rk, undefined, u); }; });
+      if ($('pmcp')) $('pmcp').onclick = function () { copyText('อันดับ\tเลขประจำตัว\tชื่อ\tห้อง\tคะแนน(เต็ม ' + full + ')\n' + list.map(function (x) { return [x.rank, x.sid, x.name, x.room, x.score].join('\t'); }).join('\n'), 'คัดลอกแล้ว วางใน Excel หรือ Google Sheet ได้เลย'); };
+    }
+    function pmMore(B) {
+      B.innerHTML = '<div class="pm-h"><h1>เพิ่มเติม</h1>' + Theme.btn() + '</div><div class="pm-li">' + MORE.map(function (x) { return '<button class="pm-r" data-go2="' + x[0] + '"><span>' + x[1] + '</span><span>›</span></button>'; }).join('') + '<button class="pm-r" id="pmscr"><span>จอโปรเจกเตอร์</span><span>›</span></button><button class="pm-r" id="pmqr"><span>QR ลิงก์นักเรียนทุกชั้น</span><span>›</span></button></div><button class="btn soft pm-full" id="pmlo">ออกจากระบบครู</button>';
+      each('[data-go2]', B, function (b) { b.onclick = function () { setTab(b.dataset.go2); window.scrollTo(0, 0); }; });
+      $('pmscr').onclick = function () { location.hash = '#screen'; }; $('pmqr').onclick = qrSheet; $('pmlo').onclick = function () { pass = null; ss('pq-tp', null); location.hash = ''; };
+      Theme.apply();
+    }
+    /* เปิดสอบด่วน: ห้อง + ชุด + เวลา · ค่าอื่นใช้ตามรอบล่าสุดของชุดเดียวกัน */
+    function pmQuick(B) {
+      var rooms = data.settings.roomList; if (!rooms.length || !data.sets.length) return;
+      var last = data.rounds.slice().sort(function (a, b) { return b.created - a.created; });
+      Q = Q || { room: rooms[0], set: '', min: 20, link: true };
+      if (rooms.indexOf(Q.room) < 0) Q.room = rooms[0];
+      var L = data.sets.filter(function (x) { return x.grade === 'ม.' + gradeNum(Q.room); }), at = function (x) { var z = last.filter(function (r) { return r.setId === x.id; })[0]; return z ? z.created : 0; }; if (!L.length) L = data.sets.slice();
+      L.sort(function (a, b) { return at(b) - at(a); }); if (!L.some(function (x) { return x.id === Q.set; })) Q.set = L[0].id;
+      var ref = last.filter(function (r) { return r.setId === Q.set && !r.retakeOf; })[0], lk = ref && data.bj1 && last.map(function (r) { return r.setId === Q.set && !r.retakeOf && data.bj1[r.examId]; }).filter(Boolean)[0], st = setOf(Q.set), cnt = ref ? ref.count : st.engine === 'bank' ? st.items.length : 10;
+      var box = document.createElement('section'); box.className = 'panel pm-quick';
+      box.innerHTML = '<h2>เปิดสอบด่วน</h2><div class="flabel">ห้อง</div><div class="pm-pick">' + rooms.map(function (x) { return '<button data-q="room" data-v="' + h(x) + '" aria-pressed="' + (Q.room === x) + '">ม.' + h(x) + '</button>'; }).join('') + '</div>' +
+        '<div class="field"><label for="q-set">ชุดข้อสอบ</label><select id="q-set">' + L.map(function (x) { return '<option value="' + h(x.id) + '"' + (x.id === Q.set ? ' selected' : '') + '>' + h(x.chapter) + (x.title && x.title !== x.chapter ? ' · ' + h(x.title) : '') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="flabel">เวลา (นาที)</div><div class="pm-pick four">' + [10, 20, 30, 50].map(function (x) { return '<button data-q="min" data-v="' + x + '" aria-pressed="' + (Q.min === x) + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<p class="note">' + cnt + ' ข้อ · ทำได้ ' + (ref ? (ref.maxAttempts || 'ไม่จำกัด') : 1) + (ref && !ref.maxAttempts ? '' : ' ครั้ง') + ' · ไม่ใช้รหัสเริ่มสอบ' + (ref ? ' (ตามรอบล่าสุดของชุดนี้)' : '') + '</p>' +
+        (lk ? '<label class="toggle"><input type="checkbox" id="q-lk"' + (Q.link ? ' checked' : '') + '> ลงคะแนนใน Smart Score ช่อง "' + h(lk.title) + '"</label>' : '<p class="note">รอบนี้จะยังไม่ลงคะแนนใน Smart Score เลือกช่องคะแนนได้ทีหลังที่ปุ่ม "แก้ไข"</p>') +
+        '<p class="err" id="q-e"></p><button class="btn big" id="q-go">เปิดสอบ ม.' + h(Q.room) + ' ตอนนี้</button>';
+      B.insertBefore(box, B.firstChild);
+      function re() { box.remove(); pmQuick(B); }
+      each('[data-q]', box, function (b) { b.onclick = function () { Q[b.dataset.q] = b.dataset.q === 'min' ? +b.dataset.v : b.dataset.v; re(); }; });
+      box.querySelector('#q-set').onchange = function () { Q.set = this.value; re(); };
+      if ($('q-lk')) $('q-lk').onchange = function () { Q.link = this.checked; };
+      $('q-go').onclick = function () {
+        var go = this, dup = data.rounds.filter(function (r) { return !r.retakeOf && (r.perRoom || []).some(function (p) { return p.room === Q.room && p.state === 'open'; }); })[0];
+        if (dup && !go.dataset.arm) { go.dataset.arm = 1; $('q-e').textContent = 'ม.' + Q.room + ' มีรอบ "' + setOf(dup.setId).chapter + '" เปิดอยู่แล้ว ถ้าต้องการเปิดเพิ่ม กดอีกครั้ง'; return; }
+        go.disabled = true; var now = data.serverNow + (Date.now() - recvAt), o = { isNew: true, setId: Q.set, rooms: [Q.room], status: 'scheduled', openAt: Math.floor(now / 60000) * 60000, closeAt: Math.ceil(now / 60000 + Q.min) * 60000, count: cnt, durationMin: 0, maxAttempts: ref ? ref.maxAttempts : 1, startCode: false };
+        if (ref && ref.pick && ref.pick.length) o.pick = ref.pick; if (ref && ref.pool && ref.pool.length) o.pool = ref.pool;
+        call('saveRounds', { pass: pass, rounds: [o] }).then(function (x) {
+          if (!x.ok) { go.disabled = false; $('q-e').textContent = x.error; return; }
+          var nr = x.rounds[0], P = lk && Q.link ? call('bj1Link', { pass: pass, examIds: [nr.examId], assignmentId: lk.assignment }) : Promise.resolve({ ok: true });
+          P.then(function (y) {
+            toast(y.ok ? 'เปิดสอบ ม.' + Q.room + ' แล้ว ปิด ' + hm(nr.closeAt) : 'เปิดสอบแล้ว แต่ผูกคะแนนไม่สำเร็จ: ' + y.error, !y.ok);
+            uKey = nr.examId + '|' + Q.room; ss('pq-unit', uKey); tab = 'live'; ss('pq-tab', 'live'); pick(nr.examId); window.scrollTo(0, 0);
+          });
+        });
+      };
+    }
+
     /* ---------- แท็บต่าง ๆ ---------- */
     function noRoom(r) { return r.rooms.length || (r.sids && r.sids.length) ? '' : '<span class="chip bad">ยังไม่ได้เลือกห้อง ทุกห้องในชั้นเข้าสอบได้</span>'; }
     function drawLive(B) {
-      var rows = data.rows.slice(), now = data.serverNow, r = data.round, F = {
+      var rows = vr().slice(), now = data.serverNow, r = data.round, F = {
         all: function () { return true; }, risk: function (x) { return (x.cur && x.cur.away) || x.riskLevel === 'high' || x.riskLevel === 'watch'; },
         doing: function (x) { return x.status === 'doing'; }, done: function (x) { return x.used > 0; }, none: function (x) { return x.status === 'none'; } };
       var names = { all: 'ทั้งหมด', risk: 'น่าสงสัย', doing: 'กำลังทำ', done: 'ส่งแล้ว', none: 'ยังไม่เข้า' }, order = { doing: 0, done: 1, none: 2 };
       rows.sort(function (a, b) { return ((b.cur && b.cur.away ? 1 : 0) - (a.cur && a.cur.away ? 1 : 0)) || (order[a.status] - order[b.status]) || ((b.risk || 0) - (a.risk || 0)) || (a.sid < b.sid ? -1 : 1); });
       B.innerHTML = (r.state === 'upcoming' ? '<p class="banner">รอบนี้เปิด ' + when(r.openAt, now) + ' (อีก ' + rel(r.openAt - now) + ') หน้านี้จะเริ่มแสดงความเคลื่อนไหวเมื่อถึงเวลา</p>' : '') +
-        '<div class="filters">' + Object.keys(F).map(function (k) { return '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + names[k] + ' <span class="num">' + data.rows.filter(F[k]).length + '</span></button>'; }).join('') + '</div>' +
+        '<div class="filters">' + Object.keys(F).map(function (k) { return '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + names[k] + ' <span class="num">' + vr().filter(F[k]).length + '</span></button>'; }).join('') + '</div>' +
         (rows.length ? '' : '<p class="note">ยังไม่มีนักเรียนในห้องของรอบนี้ ให้นักเรียนลงทะเบียน หรือใส่รายชื่อในแท็บ "รายชื่อและระบบ"</p>') +
-        (function () { var nn = data.rows.filter(F.none).length; return nn && r.state !== 'upcoming' ? '<div class="nonebar"><span>ยังไม่ได้สอบ <b class="num">' + nn + '</b> คน</span><button class="btn small" id="cpnone">คัดลอกรายชื่อส่ง LINE</button></div>' : ''; })() +
+        (function () { var nn = vr().filter(F.none).length; return nn && r.state !== 'upcoming' ? '<div class="nonebar"><span>ยังไม่ได้สอบ <b class="num">' + nn + '</b> คน</span><button class="btn small" id="cpnone">คัดลอกรายชื่อส่ง LINE</button></div>' : ''; })() +
         '<div class="grid">' + rows.filter(F[filter]).map(function (x) {
           var cls = x.cur && x.cur.away ? 'awaynow' : (x.riskLevel || ''), st, sub = '';
           if (x.status === 'doing') {
@@ -2873,17 +3210,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return '<button class="srow ' + cls + '" data-sid="' + h(x.sid) + '"' + (x.status === 'none' ? ' disabled' : '') + '><div class="top"><div><div class="nm">' + h(x.name) + '</div><div class="id">' + h(x.sid) + ' · ม.' + h(x.room) + '</div></div>' + st + '</div>' + sub + '</button>';
         }).join('') + '</div>';
       each('.filters button', B, function (b) { b.onclick = function () { filter = b.dataset.f; draw(); }; });
-      if ($('cpnone')) $('cpnone').onclick = function () {
-        var L = data.rows.filter(F.none).sort(function (a, b) { return (a.room < b.room ? -1 : a.room > b.room ? 1 : 0) || (a.sid < b.sid ? -1 : 1); }), many = L.some(function (x) { return x.room !== L[0].room; });
-        copyText('📢 ยังไม่ได้สอบ ' + L.length + ' คน\nเรื่อง ' + (setOf(r.setId).title || setOf(r.setId).chapter || r.title) + ' · ' + roomsTxt(r).replace(/<[^>]*>/g, '') + (r.state === 'open' && r.closeAt && r.status === 'scheduled' ? '\nปิดสอบ ' + when(r.closeAt, now) : '') + '\n\n' + L.map(function (x, i) { return (i + 1) + '. ' + x.name + (many ? ' (ม.' + x.room + ')' : ''); }).join('\n') +
-          (r.state === 'open' ? '\n\nเข้าสอบที่ ' + location.href.split('#')[0] : ''), 'คัดลอกแล้ว ' + L.length + ' คน เปิด LINE แล้ววางได้เลย');
+      if ($('cpnone')) $('cpnone').onclick = function () { return copyNone(r, vr().filter(F.none), dRoom ? 'ม.' + dRoom : roomsTxt(r).replace(/<[^>]*>/g, ''), r.state === 'open' && r.status === 'scheduled' ? (dUnit() || {}).closeAt || r.closeAt : 0, r.state === 'open');
       };
       each('.srow', B, function (b) { b.onclick = function () { detail(b.dataset.sid); }; });
     }
     function drawRank(B) {
-      var byId = {}; data.rows.forEach(function (x) { byId[x.sid] = x; });
-      var list = data.board, full = data.settings.fullScore, r = data.round;
-      B.innerHTML = '<div class="rankbar"><p class="note">' + roomsTxt(r) + ' · ' + h(setOf(r.setId).chapter) + ' · เรียงตามคะแนนครั้งที่ดีที่สุด (คะแนนดิบ) แล้วตามเวลา</p><span class="tbtns"><button class="btn small soft" id="cp">คัดลอกตารางคะแนน</button><button class="btn small" id="csv">ไฟล์สำหรับ ScoreSnap</button></span></div>' +
+      var byId = {}; vr().forEach(function (x) { byId[x.sid] = x; });
+      var list = vb(), full = data.settings.fullScore, r = data.round;
+      B.innerHTML = '<div class="rankbar"><p class="note">' + (dRoom ? 'ม.' + dRoom : roomsTxt(r)) + ' · ' + h(setOf(r.setId).chapter) + ' · เรียงตามคะแนนครั้งที่ดีที่สุด (คะแนนดิบ) แล้วตามเวลา</p><span class="tbtns"><button class="btn small soft" id="cp">คัดลอกตารางคะแนน</button><button class="btn small" id="csv">ไฟล์สำหรับ ScoreSnap</button></span></div>' +
         '<div class="tbl-wrap"><table><thead><tr><th>อันดับ</th><th>เลขประจำตัว</th><th>ชื่อ</th><th>ห้อง</th><th>คะแนน/' + full + '</th><th>คะแนนดิบ</th><th>ถูก</th><th>เวลา</th><th>ครั้งที่ทำ</th><th>ความเสี่ยงสูงสุด</th></tr></thead><tbody>' +
         (list.map(function (x) { return '<tr><td class="n">' + x.rank + '</td><td class="n">' + h(x.sid) + '</td><td>' + h(x.name) + '</td><td>' + h(x.room) + '</td><td class="n"><b>' + x.score + '</b></td><td class="n">' + x.raw + '/' + x.rawMax + '</td><td class="n">' + x.correct + '/' + x.total + '</td><td class="n">' + mmss(x.timeMs) + '</td><td class="n">' + x.attempts + '</td><td>' + riskChip(byId[x.sid]) + '</td></tr>'; }).join('') || '<tr><td colspan="10" class="note">ยังไม่มีคนส่ง</td></tr>') + '</tbody></table></div>';
       $('cp').onclick = function () {
@@ -2892,7 +3226,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
       $('csv').onclick = function () {
         var st = setOf(r.setId), byS = {}; list.forEach(function (x) { byS[x.sid] = x; });
-        downloadCSV('ProofQuiz-' + r.examId + '.csv', [['เลขประจำตัว', 'ชื่อ', 'ห้อง', 'คะแนน', 'คะแนนเต็ม', 'ชุดข้อสอบ']].concat(data.rows.map(function (x) { var b = byS[x.sid]; return [x.sid, x.name, x.room, b ? b.score : '', full, st.chapter]; })));
+        downloadCSV('ProofQuiz-' + r.examId + '.csv', [['เลขประจำตัว', 'ชื่อ', 'ห้อง', 'คะแนน', 'คะแนนเต็ม', 'ชุดข้อสอบ']].concat(vr().map(function (x) { var b = byS[x.sid]; return [x.sid, x.name, x.room, b ? b.score : '', full, st.chapter]; })));
       };
     }
     var repScope = 'round', repMark = null;
@@ -3026,7 +3360,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }).join('') + '</div></section>';
         }).join('') : '<section class="panel empty"><h2>ยังไม่มีตารางสอบ</h2><p class="note">เลือกชุดข้อสอบหนึ่งชุด แล้วใส่ห้องและคาบที่จะสอบได้หลายห้องในครั้งเดียว</p></section>');
       $('mk2').onclick = builder;
-      each('[data-view]', B, function (b) { b.onclick = function () { tab = 'live'; ss('pq-tab', 'live'); pick(b.dataset.view); }; });
+      each('[data-view]', B, function (b) { b.onclick = function () { tab = 'live'; ss('pq-tab', 'live'); var vr0 = data.rounds.filter(function (x) { return x.examId === b.dataset.view; })[0]; uKey = vr0 && vr0.perRoom ? vr0.examId + '|' + vr0.perRoom[0].room : ''; ss('pq-unit', uKey); pick(b.dataset.view); }; });
       each('[data-edit]', B, function (b) { b.onclick = function () { editRound(data.rounds.filter(function (x) { return x.examId === b.dataset.edit; })[0]); }; });
     }
     function drawBook(B) {
@@ -3298,14 +3632,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function saveSys(o, msg) {
       call('saveSettings', { pass: pass, settings: o }).then(function (r) { if (!r.ok) return toast(r.error, true); if (o.teacherPass) { pass = o.teacherPass; ss('pq-tp', pass); } toast(msg); load(true); });
     }
-    function detail(sid, no) {
-      call('detail', { pass: pass, sid: sid, examId: data.round.examId, no: no }).then(function (r) {
+    function detail(sid, no, u) {
+      var ex = u ? u.r.examId : data.round.examId;
+      call('detail', { pass: pass, sid: sid, examId: ex, no: no }).then(function (r) {
         if (!r.ok) return toast(r.error, true);
-        var a = r.attempt, row = data.rows.filter(function (x) { return x.sid === sid; })[0] || {};
+        var a = r.attempt, row = (u ? u.rows : data.rows).filter(function (x) { return x.sid === sid; })[0] || {};
         var evName = { away: 'ออกจากหน้าข้อสอบ', copy: 'พยายามคัดลอก', longpress: 'กดค้างที่โจทย์', split: 'แบ่งจอ/ย่อหน้าต่าง', fsexit: 'ออกจากเต็มจอ', resume: 'เปิดหน้าข้อสอบใหม่', select: 'เลือกข้อความ' };
         sheet('<div class="dh"><div><h2>' + h(row.name) + '</h2><p class="note num">' + h(sid) + ' · ม.' + h(row.room) + '</p></div>' + (a.status === 'done' ? riskChip({ risk: a.risk, riskLevel: a.riskLevel }) : '') + '</div>' +
           (r.attempts.length > 1 ? '<div class="att-list">' + r.attempts.map(function (x) { return '<button class="att' + (x.no === a.no ? ' on' : '') + '" data-no="' + x.no + '">ครั้งที่ ' + x.no + '<b>' + (x.status === 'done' ? x.score : '…') + '</b></button>'; }).join('') + '</div>' : '') +
-          (a.status === 'done' ? '<p>ครั้งที่ ' + a.no + ' · คะแนน <b class="num">' + a.score + '/' + r.full + '</b> · คะแนนดิบ <span class="num">' + a.raw + '/' + a.rawMax + '</span> · ถูก ' + a.correct + '/' + a.total + ' ข้อ · <span class="num">' + mmss(a.timeMs) + '</span> นาที' + (a.auto ? ' · <span class="chip warn">ส่งอัตโนมัติ (' + h(a.auto) + ')</span>' : '') + '</p>' : '<p><span class="chip acc">ครั้งที่ ' + a.no + ' กำลังทำข้อสอบ</span></p>') +
+          (a.status === 'done' ? '<p>ครั้งที่ ' + a.no + ' · คะแนน <b class="num">' + a.score + '/' + r.full + '</b> · คะแนนดิบ <span class="num">' + a.raw + '/' + a.rawMax + '</span> · ถูก ' + a.correct + '/' + a.total + ' ข้อ · <span class="num">' + mmss(a.timeMs) + '</span> นาที' + (a.auto ? ' · <span class="chip warn">ส่งอัตโนมัติ (' + h(a.auto) + ')</span>' : '') + '</p>' : '<p><span class="chip acc">ครั้งที่ ' + a.no + ' กำลังทำข้อสอบ</span></p>' + (row.cur ? '<p class="note">ตอบแล้ว ' + row.cur.answered + ' ข้อ · ออกนอกหน้า ' + row.cur.aways + ' ครั้ง · เหลือเวลา ' + mmss(row.cur.deadline - data.serverNow) + (row.cur.ext ? ' · ได้เวลาเพิ่ม ' + row.cur.ext + ' นาที' : '') + '</p>' : '') + '<div class="extbox"><b>ต่อเวลาให้คนนี้คนเดียว</b><div class="row"><button class="btn soft" data-ex="5">+5 นาที</button><button class="btn soft" data-ex="10">+10 นาที</button></div></div>') +
           (a.flags.length ? '<h3>สัญญาณที่พบ</h3><ul class="flags">' + a.flags.map(function (f) { return '<li><b>+' + f.pts + '</b><span>' + h(f.text) + '</span></li>'; }).join('') + '</ul>' : (a.status === 'done' ? '<p class="note">ไม่พบสัญญาณผิดปกติในครั้งนี้</p>' : '')) +
           '<h3>รายข้อ</h3><div class="tbl-wrap"><table><thead><tr><th>ข้อ</th><th>แบบ</th><th>ผล</th><th>เวลา</th><th>หมายเหตุ</th></tr></thead><tbody>' +
           r.questions.map(function (q) {
@@ -3317,9 +3652,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<p class="note">ข้อแนะนำ: ให้นักเรียนอธิบายวิธีคิดข้อที่มีสัญญาณ ถ้าอธิบายได้ถูกต้องให้ถือว่าทำเอง</p>' +
           '<div class="row"><button class="btn soft" id="cl">ปิด</button><button class="btn danger" id="rs">ลบผลทุกครั้งของรอบนี้ (ให้สอบใหม่)</button></div>', function (el, close) {
           el.querySelector('#cl').onclick = close;
-          each('.att', el, function (b) { b.onclick = function () { close(); detail(sid, +b.dataset.no); }; });
+          each('.att', el, function (b) { b.onclick = function () { close(); detail(sid, +b.dataset.no, u); }; });
+          each('[data-ex]', el, function (b) { b.onclick = function () { close(); doExt({ examId: ex, sid: sid, min: +b.dataset.ex }, 'ต่อเวลาให้ ' + row.name + ' ' + b.dataset.ex + ' นาทีแล้ว'); }; });
           var rs = el.querySelector('#rs');
-          rs.onclick = function () { inlineConfirm(rs, 'กดอีกครั้งเพื่อยืนยันลบผล', function () { call('reset', { pass: pass, sid: sid, examId: data.round.examId }).then(function () { close(); toast('ลบผลแล้ว นักเรียนเข้าสอบรอบนี้ใหม่ได้ (ถ้ารอบยังเปิดอยู่)'); load(true); }); }); };
+          rs.onclick = function () { inlineConfirm(rs, 'กดอีกครั้งเพื่อยืนยันลบผล', function () { call('reset', { pass: pass, sid: sid, examId: ex }).then(function () { close(); toast('ลบผลแล้ว นักเรียนเข้าสอบรอบนี้ใหม่ได้ (ถ้ารอบยังเปิดอยู่)'); load(true); }); }); };
         }, true);
       });
     }
@@ -3353,7 +3689,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!D || !D.round) return;
       var el = $('cd'), el2 = $('cl'), ring = $('ring'), now = D.serverNow + (Date.now() - recvAt);
       if (el && D.code) { var left = Math.max(0, D.codeLeft - (Date.now() - recvAt)); el.textContent = mmss(left); if (ring) ring.style.setProperty('--p', Math.round(left / (D.codeWin || 30000) * 100)); if (left <= 0) get(ss('pq-tp')); }
-      if (el2 && D.round.status === 'scheduled') el2.textContent = mmss(D.round.closeAt - now);
+      if (el2 && D.round.status === 'scheduled') el2.textContent = mmss((D.round.closeMax || D.round.closeAt) - now);
     }
     function render() {
       var S = $('S'); if (!S) return; var r = D.round, now = D.serverNow;
@@ -3367,7 +3703,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } else {
         var t = D.tiles || [], done = t.filter(function (x) { return x.status === 'done'; }).length, doing = t.filter(function (x) { return x.status === 'doing'; }).length;
         S.innerHTML = top + '<div class="scr-head"><div><span class="eyebrow">' + h(D.grade) + ' · ม.' + h(r.rooms.join(', ม.')) + (r.retakeOf ? ' · สอบซ่อม' : '') + '</span><h1>' + h(D.chapter) + '</h1></div>' +
-          (r.status === 'scheduled' ? '<div class="scr-time"><span class="eyebrow">ปิดรอบใน</span><b class="num" id="cl">' + mmss(r.closeAt - now) + '</b></div>' : '') + '</div>' +
+          (r.status === 'scheduled' ? '<div class="scr-time"><span class="eyebrow">ปิดรอบใน</span><b class="num" id="cl">' + mmss((r.closeMax || r.closeAt) - now) + '</b></div>' : '') + '</div>' +
           '<div class="scr-main">' + (D.code ? '<div class="codebox"><span class="eyebrow">รหัสเริ่มสอบ</span><div class="code num">' + D.code.split('').join('<i></i>') + '</div>' + (D.codeWin === 0 ? '<p class="note">กรอกรหัสนี้ในหน้ากติกาก่อนเริ่มสอบ · ใช้รหัสนี้ได้ตลอดรอบ</p>' : '<div class="ring" id="ring" style="--p:100"><div><b class="num" id="cd"></b><span>นาที</span></div></div><p class="note">กรอกรหัสนี้ในหน้ากติกาก่อนเริ่มสอบ · รหัสเปลี่ยนทุก ' + (D.codeWin ? Math.round(D.codeWin / 60000) + ' นาที' : '30 วินาที') + '</p>') + '</div>' : '<div class="codebox off"><span class="eyebrow">รอบนี้ไม่ใช้รหัสเริ่มสอบ</span></div>') +
           '<div class="scr-stats"><div><b class="num">' + done + '</b><span>ส่งแล้ว</span></div><div><b class="num">' + doing + '</b><span>กำลังทำ</span></div><div><b class="num">' + (t.length - done - doing) + '</b><span>ยังไม่เริ่ม</span></div></div></div>' +
           '<div class="tiles">' + t.map(function (x) { var pct = Math.round(x.answered / D.count * 100); return '<div class="tile ' + x.status + '"><span class="tn">' + h(x.name.split(' ')[0]) + '</span><span class="tb"><i style="width:' + (x.status === 'done' ? 100 : pct) + '%"></i></span><span class="ts">' + (x.status === 'done' ? '✓ ส่งแล้ว' : x.status === 'doing' ? x.answered + '/' + D.count : 'ยังไม่เริ่ม') + '</span></div>'; }).join('') + '</div>';
