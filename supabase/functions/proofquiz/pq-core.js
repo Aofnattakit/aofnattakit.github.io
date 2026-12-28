@@ -369,9 +369,9 @@ var Core = (function () {
   var DEFAULTS = {
     appTitle: 'ProofQuiz', tagline: 'คิดเอง สอบจริง', teacherPass: '1234', weights: '1,2,3', fullScore: 5, rooms: '',
     periods: 'คาบ 1,08:30,09:20\nคาบ 2,09:20,10:10\nคาบ 3,10:10,11:00\nคาบ 4,11:00,11:50\nคาบ 5,12:50,13:40\nคาบ 6,13:40,14:30\nคาบ 7,14:30,15:20\nคาบ 8,15:20,16:10',
-    joinCode: '', rosterLocked: false, showAnswers: true, showNames: true, passMark: 3, codeSecret: ''
+    joinCode: '', rosterLocked: false, showAnswers: true, showNames: true, passMark: 3, codeSecret: '', codeMin: 5
   };
-  var MAX_EVENTS = 400, GRACE = 45000, CODE_WIN = 30000;
+  var MAX_EVENTS = 400, GRACE = 45000, CODE_MINS = [1, 3, 5, 10, 0];   // อายุรหัสเริ่มสอบ (นาที) · 0 = รหัสเดียวทั้งรอบ
 
   function bool(v) { return v === true || v === 'true' || v === 'TRUE'; }
   function settings(store) {
@@ -379,6 +379,7 @@ var Core = (function () {
     for (var k in DEFAULTS) out[k] = (s[k] === undefined || s[k] === '') ? DEFAULTS[k] : s[k];
     out.rosterLocked = bool(out.rosterLocked); out.showAnswers = bool(out.showAnswers); out.showNames = bool(out.showNames);
     out.fullScore = +out.fullScore || 5; out.passMark = Math.max(0, Math.min(out.fullScore, +out.passMark || Math.ceil(out.fullScore * 0.6)));
+    out.codeMin = CODE_MINS.indexOf(+out.codeMin) >= 0 ? +out.codeMin : DEFAULTS.codeMin;
     out.w = parseWeights(out.weights);
     out.roomList = String(out.rooms).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     out.periodList = String(out.periods).split(/\r?\n/).map(function (l) { var p = l.split(',').map(function (x) { return x.trim(); }); return /^\d{1,2}:\d{2}$/.test(p[1]) && /^\d{1,2}:\d{2}$/.test(p[2]) ? { name: p[0], start: p[1], end: p[2] } : null; }).filter(Boolean);
@@ -423,9 +424,11 @@ var Core = (function () {
   function roomOk(r, room) { return !r.rooms.length || r.rooms.indexOf(String(room)) >= 0; }
   /* รอบสอบซ่อมเห็นเฉพาะรายชื่อที่กำหนด รอบปกติเห็นตามห้อง */
   function canSee(r, st) { return r.sids && r.sids.length ? r.sids.indexOf(String(st.sid)) >= 0 : roomOk(r, st.room); }
-  /* รหัสเริ่มสอบ 4 หลัก เปลี่ยนทุก 30 วินาที คำนวณจากรหัสลับฝั่งเซิร์ฟเวอร์ (ไม่ต้องเก็บ) */
+  /* รหัสเริ่มสอบ 4 หลัก เปลี่ยนตามเวลาที่ครูตั้ง (ค่าเริ่มต้น 5 นาที) และยังรับรหัสก่อนหน้าอีก 1 ช่วง · คำนวณจากรหัสลับฝั่งเซิร์ฟเวอร์ (ไม่ต้องเก็บ) */
   function codeAt(s, examId, w) { return String(1000 + (QGen.hash(String(s.codeSecret || s.teacherPass) + '|' + examId + '|' + w) % 9000)); }
-  function codeOk(s, r, code, now) { var w = Math.floor(now / CODE_WIN); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || code === codeAt(s, r.examId, w - 1); }
+  function codeWin(s) { return s.codeMin * 60000; }
+  function codeSlot(s, now) { return s.codeMin ? Math.floor(now / codeWin(s)) : 'all'; }
+  function codeOk(s, r, code, now) { var w = codeSlot(s, now); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || (s.codeMin > 0 && code === codeAt(s, r.examId, w - 1)); }
   function gradeOf(room) { var m = String(room || '').match(/^(\d+)/); return m ? 'ม.' + m[1] : ''; }
   function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); return o; }
 
@@ -902,7 +905,7 @@ var Core = (function () {
         if (set0 && sweep(store, s, r0, set0, at0, now)) at0 = store.listAttempts(r0.examId);
         var by0 = {}; at0.forEach(function (a) { (by0[a.sid] = by0[a.sid] || []).push(a); });
         outS.chapter = set0 ? set0.chapter : ''; outS.grade = set0 ? set0.grade : '';
-        if (r0.startCode && r0.state === 'open') { var w0 = Math.floor(now / CODE_WIN); outS.code = codeAt(s, r0.examId, w0); outS.codeLeft = (w0 + 1) * CODE_WIN - now; }
+        if (r0.startCode && r0.state === 'open') { var w0 = codeSlot(s, now); outS.code = codeAt(s, r0.examId, w0); outS.codeWin = codeWin(s); outS.codeLeft = s.codeMin ? (w0 + 1) * codeWin(s) - now : 0; }
         outS.tiles = (store.getRoster() || []).filter(function (x) { return canSee(r0, x); }).map(function (x) {
           var my = by0[x.sid] || [], dg = latestDoing(my), dn = my.some(function (a) { return a.status === 'done'; });
           return { name: x.name, sid: x.sid, status: dg ? 'doing' : dn ? 'done' : 'none', answered: dg ? (dg.answered || 0) : (dn ? r0.count : 0) };
@@ -997,7 +1000,7 @@ var Core = (function () {
     var o = {}; Object.keys(DEFAULTS).forEach(function (k) { o[k] = s[k]; });
     o.roomList = s.roomList; o.periodList = s.periodList; o.w = s.w; return o;
   }
-  function currentCode(store, examId, now) { return codeAt(settings(store), examId, Math.floor((now || Date.now()) / CODE_WIN)); }
+  function currentCode(store, examId, now) { var sc = settings(store); return codeAt(sc, examId, codeSlot(sc, now || Date.now())); }
   return { handle: handle, computeRisk: computeRisk, DEFAULTS: DEFAULTS, state: state, currentCode: currentCode };
 })();
 
