@@ -11,13 +11,13 @@ const clone = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
 const err = (msg, code) => ({ ok: false, error: msg, code });
 
 function makeStore(D, need, authed, ops) {
-  const pairs = new Set((need.attempts || []).map((x) => x.e + '|' + x.s)), exams = new Set(need.exams || []);
+  const pairs = new Set((need.attempts || []).map((x) => x.e + '|' + x.s)), exams = new Set(need.exams || []), own = new Set(need.own || []);
   let atts = (D.attempts || []).slice();
   let summary = D.summary, practice = D.practice;
   const kv = Object.assign({}, D.kv || {});
   const roster = (D.roster || []).map((r) => (authed && r.sid === authed.sid ? Object.assign({}, r, { pin: authed.pin }) : r));
   if (authed && !roster.some((r) => r.sid === authed.sid)) roster.push(Object.assign({}, authed));
-  const has = (e, s) => exams.has(e) || pairs.has(e + '|' + s);
+  const has = (e, s) => exams.has(e) || own.has(s) || pairs.has(e + '|' + s);
   return {
     getSettings: () => clone(kv.settings || {}),
     saveSettings: (v) => { kv.settings = clone(v); ops.push({ op: 'kv', k: 'settings', v: kv.settings }); },
@@ -41,10 +41,10 @@ function makeStore(D, need, authed, ops) {
 }
 function mergeNeed(a, b) {
   return { attempts: (a.attempts || []).concat(b.attempts || []), exams: (a.exams || []).concat(b.exams || []), roster: a.roster || b.roster || '',
-    one: a.one || [], summary: !!(a.summary || b.summary), practice: !!(a.practice || b.practice) };
+    one: a.one || [], own: a.own || [], summary: !!(a.summary || b.summary), practice: !!(a.practice || b.practice) };
 }
 async function load(env, need) {
-  const D = await env.rpc('pq_load', { p_need: { attempts: need.attempts, exams: need.exams, roster: need.roster, one: need.one } });
+  const D = await env.rpc('pq_load', { p_need: { attempts: need.attempts, exams: need.exams, roster: need.roster, one: need.one, own: need.own || [], summary: !!need.summary, practice: !!need.practice } });
   if (!need.summary) D.summary = null;
   if (!need.practice) D.practice = null;
   return D;
@@ -155,7 +155,7 @@ export async function run(body, env) {
   /* ครู: บัญชี Google ที่เข้า Smart Score (p.jwt) หรือรหัสครูเดิม */
   let teacherUid = null;
   if (p.jwt) { try { teacherUid = await env.userId(String(p.jwt)); } catch (e) { teacherUid = null; } }
-  delete p.jwt;
+  const hadJwt = !!p.jwt; delete p.jwt;
   /* นักเรียน: ตรวจ PIN กับ BJ1 (ผิด 5 ครั้ง พัก 10 นาที) */
   let authed = null;
   if (STUDENT_AUTH[action]) {
@@ -164,7 +164,10 @@ export async function run(body, env) {
     authed = { sid: a.sid, name: a.name, room: a.room, pin: String(p.pin).trim() };
     p.sid = a.sid; p.pin = authed.pin;
   }
-  let need = { attempts: [], exams: [], roster: '', one: p.sid ? [String(p.sid)] : [], summary: false, practice: false };
+  let need = { attempts: [], exams: [], roster: '', one: p.sid ? [String(p.sid)] : [], own: p.sid && !p.pass ? [String(p.sid)] : [],
+    /* รู้ล่วงหน้าว่าคำสั่งนี้ใช้อะไร ขอให้ครบตั้งแต่ครั้งแรก (ขาดอะไร Core จะขอเพิ่มเองเหมือนเดิม) */
+    summary: /^(login|result|board|teacher|screen|hub|gradebook|report|analysis)$/.test(action), practice: action === 'login' || action === 'gradebook' };
+  if (p.pass != null || hadJwt) need.roster = 'all';
   let D = await load(env, need);
   const s0 = (D.kv && D.kv.settings) || {};
   if (!teacherUid && p.pass != null && String(p.pass) !== '' && String(p.pass) === String(s0.teacherPass || '')) teacherUid = await env.rpc('pq_admin', {});
@@ -173,7 +176,17 @@ export async function run(body, env) {
     if (action === 'importLegacy') { need.practice = true; D = await load(env, need); }
     return bj1(action, p, env, teacherUid, D);
   }
-  if (teacherUid) { need.roster = 'all'; D = await load(env, need); }
+  if (teacherUid) {
+    /* หน้าคุมสอบ: ขอทุกรอบที่เปิดอยู่ + รอบที่เลือก ในครั้งเดียว */
+    const had = need.roster === 'all', ex = [];
+    if (action === 'teacher' || action === 'screen') {
+      const open = ((D.kv && D.kv.rounds) || []).filter((r) => r.status === 'open' || (r.status === 'scheduled' && r.openAt <= now && (r.closeAt > now || r.ext || r.roomClose)));
+      if (p.all) open.forEach((r) => ex.push(String(r.examId)));
+      if (p.examId) ex.push(String(p.examId));
+    } else if (p.examId) ex.push(String(p.examId));
+    need.exams = [...new Set(ex)]; need.roster = 'all';
+    if (!had || ex.length) D = await load(env, need);
+  }
 
   for (let i = 0; i < 8; i++) {
     const ops = [], store = makeStore(D, need, authed, ops);
