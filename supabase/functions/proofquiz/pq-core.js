@@ -412,7 +412,15 @@ var Core = (function () {
       status: ['open', 'closed', 'scheduled'].indexOf(r.status) >= 0 ? r.status : 'closed', openAt: +r.openAt || 0, closeAt: +r.closeAt || 0, created: +r.created || 0,
       startCode: r.startCode === true || r.startCode === 'true', revealed: !!r.revealed, sids: (r.sids || []).map(String).filter(Boolean), retakeOf: String(r.retakeOf || ''), capScore: Math.max(0, +r.capScore || 0) };
   }
-  function rounds(store) { return (store.getRounds() || []).map(normRound); }
+  /* รอบที่ไม่ได้เลือกห้อง (ข้อมูลเก่า): ใช้ได้เฉพาะชั้นของชุดข้อสอบ · เก็บชั้นไว้แบบไม่ถูกบันทึก (non-enumerable) */
+  function tagGrade(r, g) { Object.defineProperty(r, 'setGrade', { value: g || '', enumerable: false, configurable: true }); return r; }
+  function rounds(store) {
+    var sets = null;
+    return (store.getRounds() || []).map(normRound).map(function (r) {
+      if (r.rooms.length || (r.sids && r.sids.length)) return r;
+      sets = sets || allSets(store); return tagGrade(r, (findSet(sets, r.setId) || {}).grade);
+    });
+  }
   function findRound(list, id) { for (var i = 0; i < list.length; i++) if (list[i].examId === String(id)) return list[i]; return null; }
   function state(r, now) {
     if (r.status === 'open') return 'open';
@@ -421,7 +429,7 @@ var Core = (function () {
     if (r.closeAt && now >= r.closeAt) return 'ended';
     return 'open';
   }
-  function roomOk(r, room) { return !r.rooms.length || r.rooms.indexOf(String(room)) >= 0; }
+  function roomOk(r, room) { return r.rooms.length ? r.rooms.indexOf(String(room)) >= 0 : !r.setGrade || gradeOf(room) === r.setGrade; }
   /* รอบสอบซ่อมเห็นเฉพาะรายชื่อที่กำหนด รอบปกติเห็นตามห้อง */
   function canSee(r, st) { return r.sids && r.sids.length ? r.sids.indexOf(String(st.sid)) >= 0 : roomOk(r, st.room); }
   /* รหัสเริ่มสอบ 4 หลัก เปลี่ยนตามเวลาที่ครูตั้ง (ค่าเริ่มต้น 5 นาที) และยังรับรหัสก่อนหน้าอีก 1 ช่วง · คำนวณจากรหัสลับฝั่งเซิร์ฟเวอร์ (ไม่ต้องเก็บ) */
@@ -431,7 +439,7 @@ var Core = (function () {
   function codeSlot(s, now) { return s.codeMin > 0 ? Math.floor(now / codeWin(s)) : 'all'; }
   function codeOk(s, r, code, now) { var w = codeSlot(s, now); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || (s.codeMin > 0 && code === codeAt(s, r.examId, w - 1)); }
   function gradeOf(room) { var m = String(room || '').match(/^(\d+)/); return m ? 'ม.' + m[1] : ''; }
-  function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); return o; }
+  function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); if (r.setGrade) tagGrade(o, r.setGrade); return o; }
 
   /* ---------- นักเรียน ---------- */
   function findStudent(store, sid) { sid = String(sid || '').trim(); var r = store.getRoster() || []; for (var i = 0; i < r.length; i++) if (String(r[i].sid) === sid) return r[i]; return null; }
@@ -547,7 +555,7 @@ var Core = (function () {
   function home(store, s, st, now) {
     var all = rounds(store), sets = allSets(store), summ = (store.listSummary() || []).filter(function (x) { return String(x.sid) === String(st.sid); }), sm = {};
     summ.forEach(function (x) { sm[x.examId] = x; });
-    var list = [], history = [];
+    var list = [], history = [], closed = [];
     all.filter(function (r) { return canSee(r, st); }).forEach(function (r) {
       var stt = state(r, now), set = findSet(sets, r.setId) || {}, sum = sm[r.examId];
       var used = sum ? sum.attempts : 0, doing = false;
@@ -556,19 +564,32 @@ var Core = (function () {
         if (set.id && sweep(store, s, r, set, atts, now)) { atts = store.getAttempts(r.examId, st.sid); sum = (store.listSummary() || []).filter(function (x) { return x.examId === r.examId && String(x.sid) === String(st.sid); })[0]; }
         doing = atts.some(function (a) { return a.status === 'doing'; }); used = atts.filter(function (a) { return a.status === 'done'; }).length;
       }
-      var item = { examId: r.examId, title: r.title, bank: set.engine === 'bank', chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
+      var item = { examId: r.examId, setId: set.id && !(set.engine === 'bank' && !set.practice) ? set.id : '', title: r.title, setTitle: set.title && set.title !== set.chapter ? set.title : '', bank: set.engine === 'bank', chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
         maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: codeOn(s, r), retake: !!r.retakeOf, capScore: r.capScore };
       item.canStart = stt === 'open' && (doing || !r.maxAttempts || used < r.maxAttempts);
       if (stt === 'open' || (stt === 'upcoming' && r.openAt - now < 14 * 864e5)) list.push(item);
+      else if (stt !== 'upcoming') closed.push(item);
       if (sum) history.push({ examId: r.examId, title: r.title, chapter: item.chapter, grade: item.grade, score: sum.score, full: s.fullScore, attempts: sum.attempts, improved: +sum.bestNo > 1, retake: !!r.retakeOf, lastAt: sum.lastAt });
       else if (stt === 'ended' && now - r.closeAt < 30 * 864e5) history.push({ examId: r.examId, title: r.title, chapter: item.chapter, grade: item.grade, missed: true, lastAt: r.closeAt });
     });
     list.sort(function (a, b) { return (a.state === 'open' ? 0 : 1) - (b.state === 'open' ? 0 : 1) || (a.openAt - b.openAt); });
     history.sort(function (a, b) { return b.lastAt - a.lastAt; });
+    closed.sort(function (a, b) { return (b.closeAt || b.openAt) - (a.closeAt || a.openAt); });
+    /* 5 อันดับแรกของรอบล่าสุด เฉพาะห้องของนักเรียน (ไม่รวมสอบซ่อม เพื่อไม่ให้รู้ว่าใครสอบซ่อม) */
+    var top = [], topInfo = null;
+    if (s.showNames) {
+      var mineR = {}; all.forEach(function (r) { if (!r.sids.length && canSee(r, st)) mineR[r.examId] = r; });
+      var rs = (store.listSummary() || []).filter(function (x) { return mineR[x.examId] && String(x.room) === String(st.room); }), last = null;
+      rs.forEach(function (x) { if (!last || x.lastAt > last.lastAt) last = x; });
+      if (last) {
+        topInfo = { chapter: (findSet(sets, last.setId) || {}).chapter || '', rooms: [st.room] };
+        top = rankRows(rs.filter(function (x) { return x.examId === last.examId; })).slice(0, 5).map(function (x) { return { rank: x.rank, name: String(x.name || '').split(' ')[0], room: x.room, score: x.score, full: x.full, timeMs: x.timeMs }; });
+      }
+    }
     var g = gradeOf(st.room), pr = (store.listPractice() || []).filter(function (x) { return String(x.sid) === String(st.sid); }), pc = {};
     pr.forEach(function (x) { var c = pc[x.setId] || (pc[x.setId] = { n: 0, best: 0, total: 0 }); c.n++; if (x.correct / x.total > c.best / (c.total || 1) || !c.total) { c.best = x.correct; c.total = x.total; } });
     var practice = sets.filter(function (x) { return (!g || x.grade === g) && (x.engine !== 'bank' || x.practice); }).map(function (x) { var c = pc[x.id] || { n: 0 }; return { setId: x.id, grade: x.grade, chapter: x.chapter, title: x.title, count: c.n, best: c.n ? c.best + '/' + c.total : '' }; });
-    return { ok: true, student: pubStudent(st), grade: g, rounds: list, history: history, practice: practice, passMark: s.passMark, serverNow: now };
+    return { ok: true, student: pubStudent(st), grade: g, rounds: list, closed: closed.slice(0, 6), top: top, topInfo: topInfo, history: history, practice: practice, passMark: s.passMark, serverNow: now };
   }
 
   /* หน้าแรก: ชั้นที่ครูสอน + สถานะสอบของแต่ละชั้น (ไม่ต้องเข้าระบบ ไม่มีข้อมูลรายบุคคล) */
@@ -618,8 +639,8 @@ var Core = (function () {
     }
     return { ok: true, grade: info, serverNow: now,
       stats: { sets: sets.length, day: sums.filter(function (x) { return x.lastAt > day; }).length + prac.filter(function (x) { return x.at > day; }).length, total: sums.reduce(function (a, x) { return a + (+x.attempts || 0); }, 0) + prac.length },
-      items: items, practice: sets.map(function (x) { return { setId: x.id, chapter: x.chapter, title: x.title, count: 10, plays: prac.filter(function (y) { return y.setId === x.id; }).length }; }),
-      top: top, topInfo: topInfo };
+      items: p.v >= 2 ? [] : items, practice: sets.filter(function (x) { return x.engine !== 'bank' || x.practice; }).map(function (x) { return { setId: x.id, chapter: x.chapter, title: x.title, count: 10, plays: prac.filter(function (y) { return y.setId === x.id; }).length }; }),
+      top: p.v >= 2 ? [] : top, topInfo: p.v >= 2 ? null : topInfo };
   }
   function result(store, s, round, set, att, now) {
     var g = grade(att, s, round, set), list = store.getAttempts(round.examId, att.sid), b = best(list), done = list.filter(function (a) { return a.status === 'done'; });
@@ -662,7 +683,7 @@ var Core = (function () {
       case 'start': {
         au = auth(store, p); if (au.e) return au.e;
         c = roundCtx(store, p.examId); if (c.e) return c.e;
-        if (!canSee(c.r, au.st)) return err(c.r.sids.length ? 'รอบสอบนี้สำหรับนักเรียนที่มีรายชื่อสอบซ่อมเท่านั้น' : 'รอบสอบนี้สำหรับห้อง ' + c.r.rooms.join(', ') + ' เท่านั้น');
+        if (!canSee(c.r, au.st)) return err(c.r.sids.length ? 'รอบสอบนี้สำหรับนักเรียนที่มีรายชื่อสอบซ่อมเท่านั้น' : 'รอบสอบนี้สำหรับ' + (c.r.rooms.length ? 'ห้อง ' + c.r.rooms.join(', ') : ' ' + c.r.setGrade) + ' เท่านั้น');
         list = store.getAttempts(c.r.examId, au.st.sid);
         if (sweep(store, s, c.r, c.set, list, now)) list = store.getAttempts(c.r.examId, au.st.sid);
         var stt = state(c.r, now);
@@ -816,6 +837,7 @@ var Core = (function () {
             if (!x.title) merged.title = set3.title + ' · ม.' + ((merged.rooms || []).join(', ') || 'ทุกห้อง');
           } else if (store.listAttempts(ex.examId).length && ((+merged.count !== ex.count) || merged.setId !== ex.setId || JSON.stringify(intList(merged.pick)) !== JSON.stringify(ex.pick) || JSON.stringify(intList(merged.pool)) !== JSON.stringify(ex.pool))) return err('รอบ "' + ex.title + '" มีคนเริ่มสอบแล้ว เปลี่ยนชุดข้อสอบหรือจำนวนข้อไม่ได้');
           var nr = normRound(merged);
+          if (!nr.rooms.length && !nr.sids.length && (x.isNew || x.rooms !== undefined)) return err('รอบ "' + nr.title + '" ต้องเลือกห้องที่สอบอย่างน้อย 1 ห้อง');
           if (nr.status === 'scheduled' && !(nr.openAt && nr.closeAt && nr.closeAt > nr.openAt)) return err('รอบ "' + nr.title + '" เวลาปิดต้องหลังเวลาเปิด');
           cur2 = cur2.filter(function (r) { return r.examId !== nr.examId; }); cur2.push(nr); saved.push(nr);
         }

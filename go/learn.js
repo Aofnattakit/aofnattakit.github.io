@@ -125,6 +125,12 @@
   function splitTodos() {
     var work = [], exam = [];
     todos().forEach(function (x) { var e = examOf(x.it); if (e && e.st !== 'done') { x.ex = e; exam.push(x); } else if (!e) work.push(x); });
+    /* รอบสอบที่ไม่ได้ผูกชิ้นงาน (ไม่ลงคะแนน): แสดงด้วย จะได้ไม่พลาดสอบ */
+    ((VIEW && VIEW.exams) || []).forEach(function (e) {
+      if (e.assignment || e.done) return;
+      var now = Date.now(), st = e.status === 'open' ? 'open' : e.status === 'closed' ? '' : now < e.openAt ? 'upcoming' : (e.closeAt && now >= e.closeAt ? 'missed' : 'open');
+      if (st) exam.push({ it: { a: { id: e.examId, title: e.title, type: '', max: null }, r: null }, s: { name: 'ProofQuiz' }, ex: { st: st, e: e } });
+    });
     exam.sort(function (a, b) { return (EX_ORDER[a.ex.st] - EX_ORDER[b.ex.st]) || ((a.ex.e ? a.ex.e.openAt : 0) - (b.ex.e ? b.ex.e.openAt : 0)); });
     return { work: work, exam: exam };
   }
@@ -183,8 +189,9 @@
   function paintSync() { var b = $('sync'); if (b) b.classList.toggle('spin', LOADING); }
   function paintNav() {
     var n = ME && VIEW ? unread() : 0;
+    var ex = ME && VIEW && B ? splitTodos().exam.filter(function (x) { return x.ex.st === 'open'; }).length : 0;
     $('nav').innerHTML = '<div class="in">' + [['home', 'หน้าแรก', IC.home], ['score', 'คะแนน', IC.score], ['news', 'ประกาศ', IC.bell], ['me', 'ฉัน', IC.me]].map(function (x) {
-      return '<button data-tab="' + x[0] + '" class="' + (TAB === x[0] ? 'on' : '') + '"' + (TAB === x[0] ? ' aria-current="page"' : '') + '>' + x[2] + x[1] + (x[0] === 'news' && n && TAB !== 'news' ? '<span class="bd">' + n + '</span>' : '') + '</button>';
+      return '<button data-tab="' + x[0] + '" class="' + (TAB === x[0] ? 'on' : '') + '"' + (TAB === x[0] ? ' aria-current="page"' : '') + '>' + x[2] + x[1] + (x[0] === 'news' && n && TAB !== 'news' ? '<span class="bd">' + n + '</span>' : '') + (x[0] === 'home' && ex ? '<span class="bd" aria-label="ข้อสอบที่ยังไม่ได้สอบ ' + ex + ' รอบ">' + ex + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     $('nav').querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
   }
@@ -210,7 +217,7 @@
         : '<div class="k">งานที่ต้องทำ</div><div class="big">ส่งครบ <span>แล้ว</span></div><p>ส่งงานและสอบครบทุกชิ้น เก่งมาก 🎉</p>') +
       '<div class="row"><button class="pill g" id="qrb">▦ QR ของฉัน</button>' + examPill() + '</div></section>';
     function rows(L, tag) { return L.slice(0, 8).map(function (x) {
-      return '<div class="todo"><i class="dot" style="background:' + COLOR[x.it.a.type] + '"></i><div class="t"><b>' + esc(x.it.a.title) + '</b><span class="sub">' + esc(x.s.name) + ' · เต็ม ' + esc(x.it.a.max) + '</span></div>' + tag(x) + '</div>';
+      return '<div class="todo"><i class="dot" style="background:' + (COLOR[x.it.a.type] || '#7c5cff') + '"></i><div class="t"><b>' + esc(x.it.a.title) + '</b><span class="sub">' + esc(x.s.name) + (x.it.a.max == null ? '' : ' · เต็ม ' + esc(x.it.a.max)) + '</span></div>' + tag(x) + '</div>';
     }).join('') + (L.length > 8 ? '<p class="sub" style="margin:8px 0 0">และอีก ' + (L.length - 8) + ' รายการ ดูได้ในแท็บคะแนน</p>' : ''); }
     var list = (E.length ? '<section class="card" id="sec-exam"><h2>ยังไม่ได้สอบ <small>' + E.length + ' ครั้ง</small></h2>' + rows(E, function (x) { return examTag(x.it, x.ex); }) + '</section>' : '') +
       (W.length ? '<section class="card" id="sec-work"><h2>ยังไม่ส่งงาน <small>' + W.length + ' ชิ้น</small></h2>' + rows(W, function (x) { return countdown(x.it); }) + '</section>' : '');
