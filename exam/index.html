@@ -1066,7 +1066,7 @@ var Core = (function () {
     periods: 'คาบ 1,08:30,09:20\nคาบ 2,09:20,10:10\nคาบ 3,10:10,11:00\nคาบ 4,11:00,11:50\nคาบ 5,12:50,13:40\nคาบ 6,13:40,14:30\nคาบ 7,14:30,15:20\nคาบ 8,15:20,16:10',
     joinCode: '', rosterLocked: false, showAnswers: true, showNames: true, passMark: 3, codeSecret: '', codeMin: 5
   };
-  var MAX_EVENTS = 400, GRACE = 45000, CODE_MINS = [1, 3, 5, 10, 0];   // อายุรหัสเริ่มสอบ (นาที) · 0 = รหัสเดียวทั้งรอบ
+  var MAX_EVENTS = 400, GRACE = 45000, CODE_MINS = [1, 3, 5, 10, 0, -1];   // อายุรหัสเริ่มสอบ (นาที) · 0 = รหัสเดียวทั้งรอบ · -1 = ไม่ใช้รหัสทุกรอบ
 
   function bool(v) { return v === true || v === 'true' || v === 'TRUE'; }
   function settings(store) {
@@ -1121,8 +1121,9 @@ var Core = (function () {
   function canSee(r, st) { return r.sids && r.sids.length ? r.sids.indexOf(String(st.sid)) >= 0 : roomOk(r, st.room); }
   /* รหัสเริ่มสอบ 4 หลัก เปลี่ยนตามเวลาที่ครูตั้ง (ค่าเริ่มต้น 5 นาที) และยังรับรหัสก่อนหน้าอีก 1 ช่วง · คำนวณจากรหัสลับฝั่งเซิร์ฟเวอร์ (ไม่ต้องเก็บ) */
   function codeAt(s, examId, w) { return String(1000 + (QGen.hash(String(s.codeSecret || s.teacherPass) + '|' + examId + '|' + w) % 9000)); }
-  function codeWin(s) { return s.codeMin * 60000; }
-  function codeSlot(s, now) { return s.codeMin ? Math.floor(now / codeWin(s)) : 'all'; }
+  function codeOn(s, r) { return !!r.startCode && s.codeMin !== -1; }
+  function codeWin(s) { return Math.max(0, s.codeMin) * 60000; }
+  function codeSlot(s, now) { return s.codeMin > 0 ? Math.floor(now / codeWin(s)) : 'all'; }
   function codeOk(s, r, code, now) { var w = codeSlot(s, now); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || (s.codeMin > 0 && code === codeAt(s, r.examId, w - 1)); }
   function gradeOf(room) { var m = String(room || '').match(/^(\d+)/); return m ? 'ม.' + m[1] : ''; }
   function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); return o; }
@@ -1251,7 +1252,7 @@ var Core = (function () {
         doing = atts.some(function (a) { return a.status === 'doing'; }); used = atts.filter(function (a) { return a.status === 'done'; }).length;
       }
       var item = { examId: r.examId, title: r.title, bank: set.engine === 'bank', chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
-        maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: r.startCode, retake: !!r.retakeOf, capScore: r.capScore };
+        maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: codeOn(s, r), retake: !!r.retakeOf, capScore: r.capScore };
       item.canStart = stt === 'open' && (doing || !r.maxAttempts || used < r.maxAttempts);
       if (stt === 'open' || (stt === 'upcoming' && r.openAt - now < 14 * 864e5)) list.push(item);
       if (sum) history.push({ examId: r.examId, title: r.title, chapter: item.chapter, grade: item.grade, score: sum.score, full: s.fullScore, attempts: sum.attempts, improved: +sum.bestNo > 1, retake: !!r.retakeOf, lastAt: sum.lastAt });
@@ -1297,7 +1298,7 @@ var Core = (function () {
       var rms = r.rooms.length ? r.rooms.filter(function (x) { return gradeOf(x) === gName; }) : info.rooms.slice(); if (!rms.length) return;
       var stt = state(r, now);
       items.push({ examId: r.examId, setId: r.setId, chapter: set.chapter, title: r.title, rooms: rms, state: stt === 'ended' ? 'closed' : stt, openAt: r.status === 'scheduled' ? r.openAt : (r.created || 0), closeAt: r.status === 'scheduled' ? r.closeAt : 0,
-        count: r.count, durationMin: r.durationMin, maxAttempts: r.maxAttempts, startCode: !!r.startCode, done: sums.filter(function (x) { return x.examId === r.examId; }).length });
+        count: r.count, durationMin: r.durationMin, maxAttempts: r.maxAttempts, startCode: codeOn(s, r), done: sums.filter(function (x) { return x.examId === r.examId; }).length });
     });
     var ord = { open: 0, upcoming: 1, closed: 2 };
     items.sort(function (a, b) { return (ord[a.state] - ord[b.state]) || (a.state === 'upcoming' ? a.openAt - b.openAt : (b.closeAt || b.openAt) - (a.closeAt || a.openAt)); });
@@ -1367,7 +1368,7 @@ var Core = (function () {
           var used = list.filter(function (a) { return a.status === 'done'; }).length;
           if (c.r.maxAttempts && used >= c.r.maxAttempts) return err('ทำครบ ' + c.r.maxAttempts + ' ครั้งแล้ว', 'maxed');
         }
-        if (c.r.startCode && !codeOk(s, c.r, p.code, now)) return err('รหัสเริ่มสอบไม่ถูกต้องหรือหมดอายุ ดูรหัสล่าสุดบนจอหน้าห้อง', 'code');
+        if (codeOn(s, c.r) && !codeOk(s, c.r, p.code, now)) return err('รหัสเริ่มสอบไม่ถูกต้องหรือหมดอายุ ดูรหัสล่าสุดบนจอหน้าห้อง', 'code');
         if (!att) {
           var dl = now + (c.r.durationMin ? c.r.durationMin * 60000 : 180 * 60000), capped = false;
           if (c.r.status === 'scheduled' && c.r.closeAt && c.r.closeAt < dl) { dl = c.r.closeAt; capped = true; }
@@ -1600,7 +1601,7 @@ var Core = (function () {
         if (set0 && sweep(store, s, r0, set0, at0, now)) at0 = store.listAttempts(r0.examId);
         var by0 = {}; at0.forEach(function (a) { (by0[a.sid] = by0[a.sid] || []).push(a); });
         outS.chapter = set0 ? set0.chapter : ''; outS.grade = set0 ? set0.grade : '';
-        if (r0.startCode && r0.state === 'open') { var w0 = codeSlot(s, now); outS.code = codeAt(s, r0.examId, w0); outS.codeWin = codeWin(s); outS.codeLeft = s.codeMin ? (w0 + 1) * codeWin(s) - now : 0; }
+        if (codeOn(s, r0) && r0.state === 'open') { var w0 = codeSlot(s, now); outS.code = codeAt(s, r0.examId, w0); outS.codeWin = codeWin(s); outS.codeLeft = s.codeMin > 0 ? (w0 + 1) * codeWin(s) - now : 0; }
         outS.tiles = (store.getRoster() || []).filter(function (x) { return canSee(r0, x); }).map(function (x) {
           var my = by0[x.sid] || [], dg = latestDoing(my), dn = my.some(function (a) { return a.status === 'done'; });
           return { name: x.name, sid: x.sid, status: dg ? 'doing' : dn ? 'done' : 'none', answered: dg ? (dg.answered || 0) : (dn ? r0.count : 0) };
@@ -2638,7 +2639,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="nb"><span class="eyebrow">ถัดไป</span>' + (nxt ? '<b>' + roomsTxt(nxt) + ' · ' + h(setOf(nxt.setId).chapter) + '</b><span class="note">เปิด ' + when(nxt.openAt, now) + ' · อีก ' + rel(nxt.openAt - now) + '</span>' : '<b>ไม่มีรอบถัดไป</b>') + '</div></div>' +
         (r ? '<div class="selrow"><label class="rsel"><span class="sr">เลือกรอบสอบ</span><select id="rs">' + sorted.map(function (x) { return '<option value="' + h(x.examId) + '"' + (x.examId === r.examId ? ' selected' : '') + '>' + (x.state === 'open' ? '● ' : '') + roomsTxt(x) + ' · ' + h(setOf(x.setId).chapter) + ' · ' + timeTxt(x) + '</option>'; }).join('') + '</select></label>' +
           '<label class="toggle small"><input type="checkbox" id="fl"' + (follow ? ' checked' : '') + '> ตามคาบปัจจุบันอัตโนมัติ</label>' +
-          '<div class="selmeta">' + stateChip(r.state, true) + (r.retakeOf ? '<span class="chip warn">สอบซ่อม ' + r.sids.length + ' คน' + (r.capScore ? ' · นับสูงสุด ' + r.capScore : '') + '</span>' : '') + (r.startCode ? '<span class="chip acc">ใช้รหัสเริ่มสอบ</span>' : '') + '<span class="note">' + h(r.title) + ' · ' + r.count + ' ข้อ · ' + (r.durationMin ? r.durationMin + ' นาที' : 'ถึงเวลาปิด') + ' · ' + (r.maxAttempts ? 'ทำได้ ' + r.maxAttempts + ' ครั้ง' : 'ไม่จำกัดครั้ง') + '</span>' +
+          '<div class="selmeta">' + stateChip(r.state, true) + (r.retakeOf ? '<span class="chip warn">สอบซ่อม ' + r.sids.length + ' คน' + (r.capScore ? ' · นับสูงสุด ' + r.capScore : '') + '</span>' : '') + (r.startCode ? (data.settings.codeMin === -1 ? '<span class="chip warn">ปิดรหัสทุกรอบอยู่</span>' : '<span class="chip acc">ใช้รหัสเริ่มสอบ</span>') : '') + '<span class="note">' + h(r.title) + ' · ' + r.count + ' ข้อ · ' + (r.durationMin ? r.durationMin + ' นาที' : 'ถึงเวลาปิด') + ' · ' + (r.maxAttempts ? 'ทำได้ ' + r.maxAttempts + ' ครั้ง' : 'ไม่จำกัดครั้ง') + '</span>' +
           (r.state === 'open' ? '<button class="btn small danger" id="cls">ปิดรอบนี้</button>' : '<button class="btn small" id="opn">เปิดรอบนี้ตอนนี้</button>') + '<button class="btn small ghost" id="edr">แก้ไขรอบ</button></div></div>' +
           '<div class="stats"><div class="stat ok"><b>' + done.length + '<small class="note">/' + rows.length + '</small></b><span>ส่งแล้ว</span></div><div class="stat"><b>' + doing.length + '</b><span>กำลังทำ</span></div>' +
           '<div class="stat ' + (awayNow ? 'bad' : '') + '"><b>' + awayNow + '</b><span>อยู่นอกหน้าข้อสอบตอนนี้</span></div><div class="stat bad"><b>' + high + '</b><span>เสี่ยงสูง</span></div><div class="stat warn"><b>' + watch + '</b><span>เฝ้าระวัง</span></div><div class="stat"><b>' + avg + '</b><span>คะแนนเฉลี่ย / ' + data.settings.fullScore + '</span></div></div>' : '');
@@ -3151,7 +3152,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="field"><label for="s-w">น้ำหนัก ง่าย, ปานกลาง, ยาก</label><input id="s-w" value="' + h(s.weights) + '"><p class="note">ค่าเริ่มต้น 1,2,3 แล้วแปลงเป็นคะแนนเต็ม ปัดเป็นจำนวนเต็ม</p></div>' +
         '<div class="setg"><div class="field"><label for="s-full">คะแนนเต็ม</label><input id="s-full" type="number" min="1" max="100" value="' + s.fullScore + '"></div><div class="field"><label for="s-tp">รหัสครู (สำรอง)</label><input id="s-tp" value="' + h(s.teacherPass) + '"></div></div>' +
         '<div class="setg"><div class="field"><label for="s-title">ชื่อระบบ</label><input id="s-title" value="' + h(s.appTitle) + '"></div><div class="field"><label for="s-tag">คำโปรย</label><input id="s-tag" value="' + h(s.tagline) + '"></div></div>' +
-        '<div class="field"><label for="s-code">อายุรหัสเริ่มสอบบนจอ</label><select id="s-code">' + [[1, '1 นาที'], [3, '3 นาที'], [5, '5 นาที (แนะนำ)'], [10, '10 นาที'], [0, 'รหัสเดียวทั้งรอบ']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (s.codeMin == null ? 5 : s.codeMin) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><p class="note">รหัสก่อนหน้ายังใช้ได้อีก 1 ช่วง · ยิ่งนาน ยิ่งมีเวลาส่งรหัสให้คนนอกห้อง</p></div>' +
+        '<div class="field"><label for="s-code">อายุรหัสเริ่มสอบบนจอ</label><select id="s-code">' + [[1, '1 นาที'], [3, '3 นาที'], [5, '5 นาที (แนะนำ)'], [10, '10 นาที'], [0, 'รหัสเดียวทั้งรอบ'], [-1, 'ไม่ใช้รหัส (ปิดทุกรอบ)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (s.codeMin == null ? 5 : s.codeMin) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><p class="note">รหัสก่อนหน้ายังใช้ได้อีก 1 ช่วง · ยิ่งนาน ยิ่งมีเวลาส่งรหัสให้คนนอกห้อง · เลือก "ไม่ใช้รหัส" จะเริ่มสอบได้ทันทีทุกรอบ เปลี่ยนกลับเมื่อไรรอบเดิมใช้รหัสตามที่ตั้งไว้</p></div>' +
         '<label class="toggle"><input type="checkbox" id="s-ans"' + (s.showAnswers ? ' checked' : '') + '> แสดงเฉลยให้นักเรียนหลังส่ง</label>' +
         '<label class="toggle"><input type="checkbox" id="s-names"' + (s.showNames ? ' checked' : '') + '> แสดงชื่อจริงในตารางอันดับของนักเรียน</label>' +
         '<button class="btn">บันทึก</button></form></div>' +
@@ -3200,7 +3201,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="field"><label for="s-w">น้ำหนัก ง่าย, ปานกลาง, ยาก</label><input id="s-w" value="' + h(s.weights) + '"><p class="note">ค่าเริ่มต้น 1,2,3 แล้วแปลงเป็นคะแนนเต็ม ปัดเป็นจำนวนเต็ม</p></div>' +
         '<div class="setg"><div class="field"><label for="s-full">คะแนนเต็ม</label><input id="s-full" type="number" min="1" max="100" value="' + s.fullScore + '"></div><div class="field"><label for="s-tp">รหัสครู</label><input id="s-tp" value="' + h(s.teacherPass) + '"></div></div>' +
         '<div class="setg"><div class="field"><label for="s-title">ชื่อระบบ</label><input id="s-title" value="' + h(s.appTitle) + '"></div><div class="field"><label for="s-tag">คำโปรย</label><input id="s-tag" value="' + h(s.tagline) + '"></div></div>' +
-        '<div class="field"><label for="s-code">อายุรหัสเริ่มสอบบนจอ</label><select id="s-code">' + [[1, '1 นาที'], [3, '3 นาที'], [5, '5 นาที (แนะนำ)'], [10, '10 นาที'], [0, 'รหัสเดียวทั้งรอบ']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (s.codeMin == null ? 5 : s.codeMin) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><p class="note">รหัสก่อนหน้ายังใช้ได้อีก 1 ช่วง · ยิ่งนาน ยิ่งมีเวลาส่งรหัสให้คนนอกห้อง</p></div>' +
+        '<div class="field"><label for="s-code">อายุรหัสเริ่มสอบบนจอ</label><select id="s-code">' + [[1, '1 นาที'], [3, '3 นาที'], [5, '5 นาที (แนะนำ)'], [10, '10 นาที'], [0, 'รหัสเดียวทั้งรอบ'], [-1, 'ไม่ใช้รหัส (ปิดทุกรอบ)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (s.codeMin == null ? 5 : s.codeMin) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><p class="note">รหัสก่อนหน้ายังใช้ได้อีก 1 ช่วง · ยิ่งนาน ยิ่งมีเวลาส่งรหัสให้คนนอกห้อง · เลือก "ไม่ใช้รหัส" จะเริ่มสอบได้ทันทีทุกรอบ เปลี่ยนกลับเมื่อไรรอบเดิมใช้รหัสตามที่ตั้งไว้</p></div>' +
         '<label class="toggle"><input type="checkbox" id="s-ans"' + (s.showAnswers ? ' checked' : '') + '> แสดงเฉลยให้นักเรียนหลังส่ง</label>' +
         '<label class="toggle"><input type="checkbox" id="s-names"' + (s.showNames ? ' checked' : '') + '> แสดงชื่อจริงในตารางอันดับของนักเรียน</label>' +
         '<button class="btn">บันทึก</button></form></div>' +

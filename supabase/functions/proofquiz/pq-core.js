@@ -371,7 +371,7 @@ var Core = (function () {
     periods: 'คาบ 1,08:30,09:20\nคาบ 2,09:20,10:10\nคาบ 3,10:10,11:00\nคาบ 4,11:00,11:50\nคาบ 5,12:50,13:40\nคาบ 6,13:40,14:30\nคาบ 7,14:30,15:20\nคาบ 8,15:20,16:10',
     joinCode: '', rosterLocked: false, showAnswers: true, showNames: true, passMark: 3, codeSecret: '', codeMin: 5
   };
-  var MAX_EVENTS = 400, GRACE = 45000, CODE_MINS = [1, 3, 5, 10, 0];   // อายุรหัสเริ่มสอบ (นาที) · 0 = รหัสเดียวทั้งรอบ
+  var MAX_EVENTS = 400, GRACE = 45000, CODE_MINS = [1, 3, 5, 10, 0, -1];   // อายุรหัสเริ่มสอบ (นาที) · 0 = รหัสเดียวทั้งรอบ · -1 = ไม่ใช้รหัสทุกรอบ
 
   function bool(v) { return v === true || v === 'true' || v === 'TRUE'; }
   function settings(store) {
@@ -426,8 +426,9 @@ var Core = (function () {
   function canSee(r, st) { return r.sids && r.sids.length ? r.sids.indexOf(String(st.sid)) >= 0 : roomOk(r, st.room); }
   /* รหัสเริ่มสอบ 4 หลัก เปลี่ยนตามเวลาที่ครูตั้ง (ค่าเริ่มต้น 5 นาที) และยังรับรหัสก่อนหน้าอีก 1 ช่วง · คำนวณจากรหัสลับฝั่งเซิร์ฟเวอร์ (ไม่ต้องเก็บ) */
   function codeAt(s, examId, w) { return String(1000 + (QGen.hash(String(s.codeSecret || s.teacherPass) + '|' + examId + '|' + w) % 9000)); }
-  function codeWin(s) { return s.codeMin * 60000; }
-  function codeSlot(s, now) { return s.codeMin ? Math.floor(now / codeWin(s)) : 'all'; }
+  function codeOn(s, r) { return !!r.startCode && s.codeMin !== -1; }
+  function codeWin(s) { return Math.max(0, s.codeMin) * 60000; }
+  function codeSlot(s, now) { return s.codeMin > 0 ? Math.floor(now / codeWin(s)) : 'all'; }
   function codeOk(s, r, code, now) { var w = codeSlot(s, now); code = String(code || '').trim(); return code === codeAt(s, r.examId, w) || (s.codeMin > 0 && code === codeAt(s, r.examId, w - 1)); }
   function gradeOf(room) { var m = String(room || '').match(/^(\d+)/); return m ? 'ม.' + m[1] : ''; }
   function withState(r, now) { var o = {}; for (var k in r) o[k] = r[k]; o.state = state(r, now); return o; }
@@ -556,7 +557,7 @@ var Core = (function () {
         doing = atts.some(function (a) { return a.status === 'doing'; }); used = atts.filter(function (a) { return a.status === 'done'; }).length;
       }
       var item = { examId: r.examId, title: r.title, bank: set.engine === 'bank', chapter: set.chapter || '', grade: set.grade || '', state: stt, openAt: r.openAt, closeAt: r.status === 'scheduled' ? r.closeAt : 0, durationMin: r.durationMin, count: r.count,
-        maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: r.startCode, retake: !!r.retakeOf, capScore: r.capScore };
+        maxAttempts: r.maxAttempts, used: used, doing: doing, best: sum ? sum.score : null, full: s.fullScore, startCode: codeOn(s, r), retake: !!r.retakeOf, capScore: r.capScore };
       item.canStart = stt === 'open' && (doing || !r.maxAttempts || used < r.maxAttempts);
       if (stt === 'open' || (stt === 'upcoming' && r.openAt - now < 14 * 864e5)) list.push(item);
       if (sum) history.push({ examId: r.examId, title: r.title, chapter: item.chapter, grade: item.grade, score: sum.score, full: s.fullScore, attempts: sum.attempts, improved: +sum.bestNo > 1, retake: !!r.retakeOf, lastAt: sum.lastAt });
@@ -602,7 +603,7 @@ var Core = (function () {
       var rms = r.rooms.length ? r.rooms.filter(function (x) { return gradeOf(x) === gName; }) : info.rooms.slice(); if (!rms.length) return;
       var stt = state(r, now);
       items.push({ examId: r.examId, setId: r.setId, chapter: set.chapter, title: r.title, rooms: rms, state: stt === 'ended' ? 'closed' : stt, openAt: r.status === 'scheduled' ? r.openAt : (r.created || 0), closeAt: r.status === 'scheduled' ? r.closeAt : 0,
-        count: r.count, durationMin: r.durationMin, maxAttempts: r.maxAttempts, startCode: !!r.startCode, done: sums.filter(function (x) { return x.examId === r.examId; }).length });
+        count: r.count, durationMin: r.durationMin, maxAttempts: r.maxAttempts, startCode: codeOn(s, r), done: sums.filter(function (x) { return x.examId === r.examId; }).length });
     });
     var ord = { open: 0, upcoming: 1, closed: 2 };
     items.sort(function (a, b) { return (ord[a.state] - ord[b.state]) || (a.state === 'upcoming' ? a.openAt - b.openAt : (b.closeAt || b.openAt) - (a.closeAt || a.openAt)); });
@@ -672,7 +673,7 @@ var Core = (function () {
           var used = list.filter(function (a) { return a.status === 'done'; }).length;
           if (c.r.maxAttempts && used >= c.r.maxAttempts) return err('ทำครบ ' + c.r.maxAttempts + ' ครั้งแล้ว', 'maxed');
         }
-        if (c.r.startCode && !codeOk(s, c.r, p.code, now)) return err('รหัสเริ่มสอบไม่ถูกต้องหรือหมดอายุ ดูรหัสล่าสุดบนจอหน้าห้อง', 'code');
+        if (codeOn(s, c.r) && !codeOk(s, c.r, p.code, now)) return err('รหัสเริ่มสอบไม่ถูกต้องหรือหมดอายุ ดูรหัสล่าสุดบนจอหน้าห้อง', 'code');
         if (!att) {
           var dl = now + (c.r.durationMin ? c.r.durationMin * 60000 : 180 * 60000), capped = false;
           if (c.r.status === 'scheduled' && c.r.closeAt && c.r.closeAt < dl) { dl = c.r.closeAt; capped = true; }
@@ -905,7 +906,7 @@ var Core = (function () {
         if (set0 && sweep(store, s, r0, set0, at0, now)) at0 = store.listAttempts(r0.examId);
         var by0 = {}; at0.forEach(function (a) { (by0[a.sid] = by0[a.sid] || []).push(a); });
         outS.chapter = set0 ? set0.chapter : ''; outS.grade = set0 ? set0.grade : '';
-        if (r0.startCode && r0.state === 'open') { var w0 = codeSlot(s, now); outS.code = codeAt(s, r0.examId, w0); outS.codeWin = codeWin(s); outS.codeLeft = s.codeMin ? (w0 + 1) * codeWin(s) - now : 0; }
+        if (codeOn(s, r0) && r0.state === 'open') { var w0 = codeSlot(s, now); outS.code = codeAt(s, r0.examId, w0); outS.codeWin = codeWin(s); outS.codeLeft = s.codeMin > 0 ? (w0 + 1) * codeWin(s) - now : 0; }
         outS.tiles = (store.getRoster() || []).filter(function (x) { return canSee(r0, x); }).map(function (x) {
           var my = by0[x.sid] || [], dg = latestDoing(my), dn = my.some(function (a) { return a.status === 'done'; });
           return { name: x.name, sid: x.sid, status: dg ? 'doing' : dn ? 'done' : 'none', answered: dg ? (dg.answered || 0) : (dn ? r0.count : 0) };
