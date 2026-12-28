@@ -1259,18 +1259,23 @@ var Core = (function () {
     var ev = att.events || [], ans = att.answers || [], flags = [], pts = 0;
     function add(p, code, text) { pts += p; flags.push({ code: code, pts: p, text: text }); }
     var aways = ev.filter(function (e) { return e.t === 'away' && e.ms >= 2000; }), awayMs = aways.reduce(function (a, e) { return a + e.ms; }, 0);
-    if (aways.length) add(Math.min(30, aways.length * 8), 'away', 'ออกจากหน้าข้อสอบ ' + aways.length + ' ครั้ง รวม ' + Math.round(awayMs / 1000) + ' วินาที');
+    /* ออกสั้น ๆ 2–5 วินาที (แถบแจ้งเตือน สายเข้า): 2 ครั้งแรกไม่คิด ครั้งต่อไปครั้งละ 4 */
+    var brief = aways.filter(function (e) { return e.ms < 5000; }).length, wa = Math.min(30, (aways.length - brief) * 8 + Math.max(0, brief - 2) * 4);
+    if (aways.length) add(wa, 'away', 'ออกจากหน้าข้อสอบ ' + aways.length + ' ครั้ง รวม ' + Math.round(awayMs / 1000) + ' วินาที');
     if (awayMs >= 90000) add(20, 'awayLong', 'อยู่นอกหน้าข้อสอบนานเกิน 1.5 นาที'); else if (awayMs >= 30000) add(10, 'awayLong', 'อยู่นอกหน้าข้อสอบนานเกิน 30 วินาที');
-    var copies = ev.filter(function (e) { return e.t === 'copy' || e.t === 'select' || e.t === 'longpress'; }).length;
-    if (copies) add(Math.min(15, copies * 5), 'copy', 'พยายามคัดลอก/กดค้างที่โจทย์ ' + copies + ' ครั้ง');
+    var locks = ev.filter(function (e) { return e.t === 'lock'; });
+    if (locks.length) add(0, 'lock', 'หน้าจอน่าจะดับเอง ' + locks.length + ' ครั้ง (ไม่นับเป็นความเสี่ยง)');
+    /* กดค้าง 2 ครั้งแรกไม่คิด (นิ้วแตะค้างตอนอ่านโจทย์) */
+    var press = ev.filter(function (e) { return e.t === 'longpress'; }).length, cps = ev.filter(function (e) { return e.t === 'copy' || e.t === 'select'; }).length, copies = press + cps;
+    if (copies) add(Math.min(15, (cps + Math.max(0, press - 2)) * 5), 'copy', 'พยายามคัดลอก/กดค้างที่โจทย์ ' + copies + ' ครั้ง');
     /* 'splitv' = แบ่งจอที่แยกออกจากการหมุนจอแล้ว · 'split' (แบบเดิม) แยกไม่ได้ จึงไม่คิดคะแนน */
     var splits = ev.filter(function (e) { return e.t === 'splitv'; }).length, turned = ev.filter(function (e) { return e.t === 'split'; }).length;
     if (turned) add(0, 'turn', 'หน้าจอเปลี่ยนขนาด ' + turned + ' ครั้ง (อาจเป็นการหมุนจอ ไม่นับเป็นความเสี่ยง)');
     if (splits) add(Math.min(20, splits * 10), 'split', 'หน้าจอถูกย่อ/แบ่งจอ ' + splits + ' ครั้ง (อาจเปิดแอปอื่นคู่กัน)');
     var fsExit = ev.filter(function (e) { return e.t === 'fsexit'; }).length;
-    if (fsExit) add(Math.min(12, fsExit * 4), 'fs', 'ออกจากโหมดเต็มจอ ' + fsExit + ' ครั้ง');
+    if (fsExit) add(0, 'fs', 'ออกจากโหมดเต็มจอ ' + fsExit + ' ครั้ง');
     var reloads = ev.filter(function (e) { return e.t === 'resume'; }).length;
-    if (reloads >= 2) add(6, 'resume', 'เปิดหน้าข้อสอบใหม่ ' + reloads + ' ครั้ง');
+    if (reloads >= 2) add(0, 'resume', 'เปิดหน้าข้อสอบใหม่ ' + reloads + ' ครั้ง');
     var quick = 0, fast = 0, lv = { 1: [0, 0], 3: [0, 0] };
     for (var i = 0; i < exam.length; i++) {
       var a = ans[i] || {}, q = exam[i], ok = a.choice === q.answer;
@@ -1279,7 +1284,8 @@ var Core = (function () {
       if (lv[q.level]) { lv[q.level][0]++; if (ok) lv[q.level][1]++; }
     }
     if (quick) add(Math.min(36, quick * 12), 'afterAway', 'ตอบถูกทันทีหลังกลับจากนอกหน้าข้อสอบ ' + quick + ' ข้อ');
-    if (fast >= 2) add(Math.min(24, fast * 6), 'fast', 'ตอบถูกเร็วกว่าเวลาคิดขั้นต่ำ ' + fast + ' ข้อ');
+    /* คิดเร็วอย่างเดียวโดยไม่เคยออกนอกหน้า = น่าจะแม่นจริง ไม่ถึงเกณฑ์เฝ้าระวัง */
+    if (fast >= 2) add(Math.min(aways.length ? 24 : 8, fast * 6), 'fast', 'ตอบถูกเร็วกว่าเวลาคิดขั้นต่ำ ' + fast + ' ข้อ');
     if (lv[3][0] >= 2 && lv[3][1] === lv[3][0] && lv[1][0] >= 2 && lv[1][1] / lv[1][0] <= 0.5) add(10, 'pattern', 'ข้อยากถูกทั้งหมดแต่ข้อง่ายผิดครึ่งหนึ่งขึ้นไป');
     pts = Math.min(100, pts);
     return { score: pts, level: riskLevel(pts), flags: flags };
@@ -2544,9 +2550,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       window.addEventListener('resize', onResize); document.addEventListener('fullscreenchange', onFs);
       window.addEventListener('beforeunload', onUnload); window.addEventListener('themechange', redraw);
       var iv = setInterval(tick, 250), sv = setInterval(function () { sync(); }, 15000), lv = setInterval(function () { if (S) Offline.save(S); }, 5000);
-      window.addEventListener('online', onOnline);
+      window.addEventListener('online', onOnline); document.addEventListener('pointerdown', onTouch); S.touchAt = Date.now(); wake();
       stopFns.push(function () {
-        clearInterval(iv); clearInterval(sv); clearInterval(lv); window.removeEventListener('online', onOnline);
+        clearInterval(iv); clearInterval(sv); clearInterval(lv); window.removeEventListener('online', onOnline); document.removeEventListener('pointerdown', onTouch); if (S && S.wakeRef) { try { S.wakeRef.release(); } catch (e) {} }
         document.removeEventListener('copy', onCopy); document.removeEventListener('contextmenu', onCtx);
         document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onBlur); window.removeEventListener('focus', onFocus);
         window.removeEventListener('resize', onResize); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeunload', onUnload); window.removeEventListener('themechange', redraw);
@@ -2568,9 +2574,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (q.img) qPic(pw, q.img, S.sid + ' ' + S.student.name); else drawQuestion(cv, q, S.sid + ' ' + S.student.name);
     }
     function log(t, extra) { var e = { t: t, q: S.cur, at: Date.now() + S.skew }; if (extra) for (var k in extra) e[k] = extra[k]; S.events.push(e); Offline.save(S); syncSoon(); }
-    function goAway() { if (!S || S.away || S.submitting) return; S.away = true; S.awayAt = Date.now(); S.awayQ = S.cur; syncSoon(); }
+    function goAway() { if (!S || S.away || S.submitting) return; S.away = true; S.awayAt = Date.now(); S.awayQ = S.cur; S.autoLock = document.hidden && !S.wakeOn && Date.now() - S.touchAt >= 25000; if (!S.autoLock) syncSoon(); }
+    /* กันหน้าจอดับเองระหว่างคิดบนกระดาษ (ดับแล้วจะถูกนับว่าออกนอกหน้า) · เครื่องที่ไม่รองรับ: ดับหลังไม่แตะจอ 25 วินาทีขึ้นไป = บันทึกเป็น "จอดับ" ไม่คิดคะแนน */
+    function wake() {
+      if (!S || document.hidden || S.wakeOn) return;
+      try { navigator.wakeLock.request('screen').then(function (w) { if (!S) { w.release(); return; } S.wakeOn = true; S.wakeRef = w; w.addEventListener('release', function () { if (!S) return; if (document.hidden) setTimeout(function () { if (S) S.wakeOn = false; }, 0); else S.wakeOn = false; }); }, function () {}); } catch (e) {}
+    }
+    function onTouch() { if (!S) return; S.touchAt = Date.now(); if (S.away && !document.hidden) comeBack(); if (!S.wakeOn) wake(); }
     function comeBack() {
-      if (!S || !S.away) return; S.away = false; var ms = Date.now() - S.awayAt;
+      if (!S || !S.away) return; S.away = false; var ms = Date.now() - S.awayAt; wake();
+      if (S.autoLock) { S.autoLock = false; S.touchAt = Date.now(); if (ms >= 2000) log('lock', { ms: ms }); return; }
       if (ms >= 2000) { S.awayCount++; log('away', { ms: ms }); if (ms >= 8000) S.lastReturn = Date.now(); toast('ออกจากหน้าข้อสอบ ' + Math.round(ms / 1000) + ' วินาที · ระบบบันทึกแล้ว (ครั้งที่ ' + S.awayCount + ')', true); }
     }
     function onVis() { if (document.hidden) goAway(); else if (document.hasFocus()) comeBack(); }
@@ -3343,7 +3356,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             '</div></section><section class="panel"><h2>การกระจายคะแนน (เต็ม ' + full + ')</h2><p class="note">' + a.scores.length + ' ครั้งที่ส่ง · เฉลี่ย <span class="num">' + avg + '</span></p>' +
             '<div class="hist">' + hist.map(function (v) { return '<div style="height:' + (v / mx * 100) + '%"><span>' + (v || '') + '</span></div>'; }).join('') + '</div><div class="hx">' + hist.map(function (v, i) { return '<span>' + i + '</span>'; }).join('') + '</div></section></div>' +
             '<section class="panel" style="margin-top:14px"><h2>สัญญาณที่ระบบใช้ประเมินความเสี่ยง</h2><ul class="flags">' +
-            [['8/ครั้ง', 'ออกจากหน้าข้อสอบ (สลับแอป ดึงแถบแจ้งเตือน เปิดแท็บอื่น) ตั้งแต่ 2 วินาที'], ['12/ข้อ', 'ตอบถูกภายใน 6 วินาทีหลังกลับจากนอกหน้าข้อสอบนาน 8 วินาทีขึ้นไป (สัญญาณใช้ AI ชัดที่สุด)'], ['6/ข้อ', 'ตอบถูกเร็วกว่าเวลาคิดขั้นต่ำ (ง่าย 8 · ปานกลาง 12 · ยาก 20 วินาที)'], ['10', 'แบ่งจอหรือย่อหน้าต่าง'], ['5/ครั้ง', 'คัดลอก หรือกดค้างที่ภาพโจทย์ (เช่นเรียก Google Lens)'], ['10', 'ข้อยากถูกหมดแต่ข้อง่ายผิดครึ่งหนึ่ง'], ['10', 'ใช้เวลารวมน้อยกว่า 35% ของมัธยฐานรอบนี้']].map(function (f) { return '<li><b>+' + f[0] + '</b><span>' + f[1] + '</span></li>'; }).join('') +
+            [['8/ครั้ง', 'ออกจากหน้าข้อสอบ (สลับแอป เปิดแท็บอื่น) ตั้งแต่ 5 วินาที · ถ้า 2–5 วินาที 2 ครั้งแรกไม่คิด ต่อไป +4'], ['12/ข้อ', 'ตอบถูกภายใน 6 วินาทีหลังกลับจากนอกหน้าข้อสอบนาน 8 วินาทีขึ้นไป (สัญญาณใช้ AI ชัดที่สุด)'], ['6/ข้อ', 'ตอบถูกเร็วกว่าเวลาคิดขั้นต่ำ ของชุดนั้น · ถ้าไม่เคยออกนอกหน้า คิดรวมไม่เกิน 8'], ['10', 'แบ่งจอหรือย่อหน้าต่าง (หมุนจอไม่นับ)'], ['5/ครั้ง', 'คัดลอก หรือกดค้างที่ภาพโจทย์ (เช่นเรียก Google Lens) · กดค้าง 2 ครั้งแรกไม่คิด'], ['10', 'ข้อยากถูกหมดแต่ข้อง่ายผิดครึ่งหนึ่ง'], ['10', 'ใช้เวลารวมน้อยกว่า 35% ของมัธยฐานรอบนี้']].map(function (f) { return '<li><b>+' + f[0] + '</b><span>' + f[1] + '</span></li>'; }).join('') +
             '</ul><p class="note">รวม 20 ขึ้นไป = เฝ้าระวัง · 45 ขึ้นไป = เสี่ยงสูง · เป็นสัญญาณให้ครูตรวจสอบต่อ ไม่ใช่หลักฐานว่าโกงแน่นอน ควรเรียกนักเรียนมาอธิบายวิธีคิดก่อนตัดสิน</p></section>';
         });
       }
@@ -3641,7 +3654,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       call('detail', { pass: pass, sid: sid, examId: ex, no: no }).then(function (r) {
         if (!r.ok) return toast(r.error, true);
         var a = r.attempt, row = (u ? u.rows : data.rows).filter(function (x) { return x.sid === sid; })[0] || {};
-        var evName = { away: 'ออกจากหน้าข้อสอบ', copy: 'พยายามคัดลอก', longpress: 'กดค้างที่โจทย์', splitv: 'แบ่งจอ/ย่อหน้าต่าง', split: 'หน้าจอเปลี่ยนขนาด (อาจหมุนจอ)', fsexit: 'ออกจากเต็มจอ', resume: 'เปิดหน้าข้อสอบใหม่', select: 'เลือกข้อความ' };
+        var evName = { away: 'ออกจากหน้าข้อสอบ', copy: 'พยายามคัดลอก', longpress: 'กดค้างที่โจทย์', splitv: 'แบ่งจอ/ย่อหน้าต่าง', split: 'หน้าจอเปลี่ยนขนาด (อาจหมุนจอ)', fsexit: 'ออกจากเต็มจอ', resume: 'เปิดหน้าข้อสอบใหม่', lock: 'หน้าจอน่าจะดับเอง', select: 'เลือกข้อความ' };
         sheet('<div class="dh"><div><h2>' + h(row.name) + '</h2><p class="note num">' + h(sid) + ' · ม.' + h(row.room) + '</p></div>' + (a.status === 'done' ? riskChip({ risk: a.risk, riskLevel: a.riskLevel }) : '') + '</div>' +
           (r.attempts.length > 1 ? '<div class="att-list">' + r.attempts.map(function (x) { return '<button class="att' + (x.no === a.no ? ' on' : '') + '" data-no="' + x.no + '">ครั้งที่ ' + x.no + '<b>' + (x.status === 'done' ? x.score : '…') + '</b></button>'; }).join('') + '</div>' : '') +
           (a.status === 'done' ? '<p>ครั้งที่ ' + a.no + ' · คะแนน <b class="num">' + a.score + '/' + r.full + '</b> · คะแนนดิบ <span class="num">' + a.raw + '/' + a.rawMax + '</span> · ถูก ' + a.correct + '/' + a.total + ' ข้อ · <span class="num">' + mmss(a.timeMs) + '</span> นาที' + (a.auto ? ' · <span class="chip warn">ส่งอัตโนมัติ (' + h(a.auto) + ')</span>' : '') + '</p>' : '<p><span class="chip acc">ครั้งที่ ' + a.no + ' กำลังทำข้อสอบ</span></p>' + (row.cur ? '<p class="note">ตอบแล้ว ' + row.cur.answered + ' ข้อ · ออกนอกหน้า ' + row.cur.aways + ' ครั้ง · เหลือเวลา ' + mmss(row.cur.deadline - data.serverNow) + (row.cur.ext ? ' · ได้เวลาเพิ่ม ' + row.cur.ext + ' นาที' : '') + '</p>' : '') + '<div class="extbox"><b>ต่อเวลาให้คนนี้คนเดียว</b><div class="row"><button class="btn soft" data-ex="5">+5 นาที</button><button class="btn soft" data-ex="10">+10 นาที</button></div></div>') +
