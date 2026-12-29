@@ -156,7 +156,7 @@
       '<div class="fld"><label for="lp">PIN 4 หลัก</label><input id="lp" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></div>' +
       '<label class="own"><input type="checkbox" id="lo1"> <span>เครื่องนี้ใช้หลายคน <small>ปิดแล้วไม่จำ</small></span></label><button class="btn" id="lb">เข้าสู่ระบบ</button><p class="err" id="le" role="alert"></p>' +
       '<p class="note">PIN อยู่บนบัตร QR ที่ครูแจก · ลืม PIN ให้แจ้งครูประจำวิชา<br>เข้าครั้งเดียว ใช้ได้ทั้ง Smart Learn และ ProofQuiz</p></form>' +
-      (links.length ? '<div class="sec">' + title + '</div><div class="links">' + links.map(linkTile).join('') + '</div>' : '') + '</div>';
+      (links.length ? '<div class="sec">' + title + '</div><div class="links">' + links.map(linkTile).join('') + '</div>' : '') + '<div data-bj1-about="smartlearn" style="margin:18px 0 8px"></div></div>';
     $('nav').hidden = true;
     try { var why = sessionStorage.getItem('bj1-why'); if (why) { $('le').textContent = why; sessionStorage.removeItem('bj1-why'); } } catch (e) {}
     $('lf').onsubmit = function (e) {
@@ -314,7 +314,7 @@
       '<p class="sub" style="margin:8px 0 0">ลืมบัตร? เปิด QR นี้ให้ครูสแกนส่งงานแทนได้</p></section>' +
       '<div class="sec">ทำข้อสอบและเรียนเพิ่ม</div><div class="links">' + exam.map(function (l) { return linkTile(Object.assign({}, l, { sub: 'สอบหลังเรียน · กดเพื่อเข้าสอบ' })).replace('class="lk', 'class="lk big'); }).join('') + rest.map(linkTile).join('') + '</div>' +
       (tl.length ? '<div class="sec">ลิงก์จากครู</div><div class="links">' + tl.map(linkTile).join('') + '</div>' : '') +
-      '<section class="card" style="margin-top:18px"><button class="btn" id="out" style="background:var(--bad)">ออกจากระบบ</button><p class="note" style="margin-bottom:0">ใช้เครื่องเพื่อนหรือเครื่องของโรงเรียน กดออกจากระบบทุกครั้ง คะแนนเป็นข้อมูลส่วนตัว</p></section>';
+      '<section class="card" style="margin-top:18px"><button class="btn" id="out" style="background:var(--bad)">ออกจากระบบ</button><div data-bj1-about="smartlearn" style="margin-top:12px"></div><p class="note" style="margin-bottom:0">ใช้เครื่องเพื่อนหรือเครื่องของโรงเรียน กดออกจากระบบทุกครั้ง คะแนนเป็นข้อมูลส่วนตัว</p></section>';
   }
 
   /* QR ของฉัน: ข้อความเป็นเลขประจำตัว เหมือนบัตร QR ของ Smart Score */
@@ -348,6 +348,58 @@
       ls(K, p); if (!ME) renderLogin(p);
     }).catch(function () {});
   }
+
+
+  /* ---------- รู้ทันทีเมื่อครูสแกนตรวจงาน: ถามลายเซ็นคะแนนทุกไม่กี่วินาทีขณะเปิดแอป ---------- */
+  var PING = { sig: null, code: '', busy: false, t: 0, active: Date.now() };
+  function scoreMap(v) {
+    var m = {}; ((v && v.subjects) || []).forEach(function (sj) {
+      var A = {}; (sj.assignments || []).forEach(function (a) { A[a.id] = a; });
+      Object.keys(sj.scores || {}).forEach(function (id) { var r = sj.scores[id]; m[id] = { r: r, a: A[id] || { title: 'งาน', max: '' }, subj: sj.name }; });
+    }); return m;
+  }
+  function scanOk(items) {
+    var el = $('scanOk'); if (!el) { el = document.createElement('div'); el.id = 'scanOk'; el.setAttribute('role', 'status'); el.onclick = function () { el.hidden = true; }; document.body.appendChild(el); }
+    var ST = { missing: 'ขาดส่ง', excused: 'ยกเว้น', late: 'ส่งช้า' };
+    el.innerHTML = '<div class="so-ic" aria-hidden="true">✓</div><div class="so-tx"><b>ครูบันทึกงานของคุณแล้ว</b>' +
+      items.slice(0, 4).map(function (x) {
+        var r = x.r, sc = r.st === 'missing' || r.st === 'excused' ? ST[r.st] : (r.score == null ? 'ส่งแล้ว' : r.score + (x.a.max !== '' ? '/' + x.a.max : '') + ' คะแนน' + (r.st === 'late' ? ' (ส่งช้า)' : ''));
+        return '<span>' + esc(x.a.title) + ' · ' + esc(sc) + '</span>';
+      }).join('') + (items.length > 4 ? '<span>และอีก ' + (items.length - 4) + ' งาน</span>' : '') + '</div>';
+    el.className = items.some(function (x) { return x.r.st === 'missing'; }) && items.every(function (x) { return x.r.st === 'missing' || x.r.st === 'excused'; }) ? 'warn' : '';
+    el.hidden = false; void el.offsetWidth; el.classList.add('show');
+    try { if (navigator.vibrate) navigator.vibrate([140, 80, 140]); } catch (e) {}
+    try { var C = window.AudioContext || window.webkitAudioContext; if (C) { var ac = PING.ac || (PING.ac = new C()); if (ac.state === 'suspended') ac.resume();
+      [880, 1320].forEach(function (f, i) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+        var t0 = ac.currentTime + i * .12; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .11); o.start(t0); o.stop(t0 + .12); }); } } catch (e) {}
+    clearTimeout(PING.hide); PING.hide = setTimeout(function () { el.hidden = true; }, 7000);
+  }
+  function pingOnce() {
+    if (DEMO || !ME || ME.own || document.hidden || PING.busy || LOADING) return;
+    if (PING.code !== ME.code) { PING.code = ME.code; PING.sig = null; }
+    PING.busy = true;
+    rpc('cr_student_stamp', { p_code: ME.code, p_pin: ME.pin }).then(function (r) {
+      if (!r || r.error) return;
+      var sig = r.t + ':' + r.n;
+      if (PING.sig === null) { PING.sig = sig; return; }
+      if (sig === PING.sig) return;
+      PING.sig = sig; PING.active = Date.now();
+      var before = scoreMap(VIEW), fresh = r.last && r.now - r.last.at < 120000;
+      return getView(ME.code, ME.pin).then(function (v) {
+        if (!v || v.error) return;
+        setView(v); saveView(); render();
+        if (!fresh) return;
+        var after = scoreMap(v), ch = [];
+        Object.keys(after).forEach(function (id) { var o = before[id], n = after[id]; if (!o || o.r.score !== n.r.score || o.r.st !== n.r.st) ch.push(n); });
+        if (ch.length) scanOk(ch);
+      });
+    }).catch(function () {}).then(function () { PING.busy = false; });
+  }
+  (function loop() {
+    var idle = Date.now() - PING.active;
+    setTimeout(function () { pingOnce(); loop(); }, idle < 15 * 60e3 ? 3000 : 10000);
+  })();
+  ['pointerdown', 'keydown', 'visibilitychange'].forEach(function (e) { document.addEventListener(e, function () { if (!document.hidden) PING.active = Date.now(); }, { passive: true }); });
 
   /* ---------- เริ่ม ---------- */
   ME = ssOwn() || ls(LS_ME); SUBJ = ls(LS_SUBJ) || '';

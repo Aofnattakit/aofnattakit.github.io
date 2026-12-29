@@ -22,6 +22,9 @@
 - `assets/teacher.webp` — รูปครูลบพื้นหลัง (ค่า `avatar` ในชีต)
 - `config.js` — มีแค่ `API_URL` อย่าเปลี่ยนโดยไม่ถาม
 
+## ข้อมูลผู้พัฒนา (ทุกระบบ รวมระบบใหม่)
+- ใส่ `sc/about.js` + `<span data-bj1-about="<key>">` ในทุกหน้าระบบ และอัปเดตประวัติรุ่นใน `sc/about.js` เมื่อขึ้นฟีเจอร์ใหญ่
+
 ## ห้ามเปลี่ยนโดยไม่ถามครู
 - ชื่อคอลัมน์ข้อมูล (`id type cat pa title sub desc date year level status result scope event students showStudents tags link images files featured hidden created updated`) และ key ใน `settings` — เว็บกับชีตจะไม่ตรงกัน
 - ค่า `key` ของหมวดใน `categories`

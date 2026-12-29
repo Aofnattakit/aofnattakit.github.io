@@ -201,3 +201,13 @@ html[data-theme="dark"] .demo{background:#3a2b12;color:#f4c06a}
 
 .own{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;font-size:16px;cursor:pointer}.own input{width:20px;height:20px;flex:none}.own small{display:block;color:var(--muted);font-size:14px}
 .nx{background:var(--gold);color:#2b2000;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:600;margin:0 0 12px;text-align:center}
+
+/* แจ้งเมื่อครูสแกนตรวจงาน */
+#scanOk{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:80;display:flex;gap:12px;align-items:center;
+  background:#1a9e63;color:#fff;padding:14px 16px;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:520px;margin:0 auto;
+  transform:translateY(-130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#scanOk.show{transform:none}#scanOk[hidden]{display:none}#scanOk.warn{background:#c0392b}
+#scanOk .so-ic{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:26px;font-weight:800}
+#scanOk .so-tx{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14.5px}#scanOk .so-tx b{font-size:16px}
+#scanOk .so-tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){#scanOk{transition:none}}

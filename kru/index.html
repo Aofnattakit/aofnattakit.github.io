@@ -127,6 +127,7 @@ html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a735
       <a class="pg" id="pgBtn" href="progress/" aria-label="ความคืบหน้า" title="ความคืบหน้า · ครูต้องทำ">📍<span class="bd" id="pgBd" hidden></span></a>
       <button type="button" id="themeBtn" aria-label="สลับธีมมืด/สว่าง" title="ธีมมืด/สว่าง"></button>
       <button type="button" id="fsBtn" aria-label="โหมดเต็มจอ" title="โหมดเต็มจอ"></button>
+      <button type="button" id="abBtn" data-bj1-about="smartapps" aria-label="เกี่ยวกับระบบและผู้พัฒนา" title="เกี่ยวกับระบบ · ผู้พัฒนา">ⓘ</button>
     </div></div>
     <div class="hrow"><h1>KruAof <span>SmartApps</span></h1>
     <div class="clock" id="clock"></div></div>
@@ -361,5 +362,6 @@ function closeQr(){$("qrBox").hidden=true;if(qrFs&&fsOn())fsExit();qrFs=false;}
 $("qrClose").onclick=closeQr;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;$("invBox").hidden=true;$("edBox").hidden=true;}});
 </script>
+<script src="../sc/about.js?v=1798532359"></script>
 </body>
 </html>

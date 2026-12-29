@@ -2239,7 +2239,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               '<span class="g-foot"><span class="g-chip">' + (g.sets ? 'ฝึกได้ ' + g.sets + ' บท' : 'ยังไม่มีชุดฝึก') + '</span><span class="g-go" aria-hidden="true">' + ICON.arrow + '</span></span></button>';
           }).join('') + '</div>' +
           (DEMO ? '<div class="demo">โหมดทดลอง · เลือก ม.5 แล้วใช้ <b>57001</b> PIN <b>1111</b> (รอบกำลังเปิด) · ม.3 ใช้ <b>31101</b> PIN <b>1111</b></div>' : '') +
-          '<p class="foot"><a href="#teacher">สำหรับครู</a></p></div>';
+          '<p class="foot"><a href="#teacher">สำหรับครู</a><span data-bj1-about="proofquiz" style="display:block;margin-top:8px"></span></p></div>';
         each('.gcard', $app, function (b) { b.onclick = function () { ls('pq-grade', +b.dataset.g); if (!DEMO && !saved()) return goLearn(+b.dataset.g); login('', +b.dataset.g); }; });
       });
     }
@@ -2397,7 +2397,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<section class="prac-zone" id="sec-prac"><h2 class="sec-h">' + ICON.target + 'โหมดฝึก <span class="nog">ไม่นับคะแนน</span></h2><p class="note">ซ้อมกี่ครั้งก็ได้ ไม่ใช่ข้อสอบจริง และไม่ส่งคะแนนให้ครู</p><div class="qgrid">' + (pracs.length ? pracs.map(card).join('') : '<p class="note">ยังไม่มีชุดฝึกในชั้นนี้</p>') + '</div></section></div>' +
         '<aside class="hub-side">' + meBox + rankBox + '</aside></div>' +
         (DEMO && !d ? '<div class="demo">โหมดทดลอง · กด "เข้าสู่ระบบ" ใช้ ม.5/7 <b>57001</b> PIN <b>1111</b> · ม.3/11 <b>31101</b> PIN <b>1111</b></div>' : '') +
-        '<p class="foot"><a href="#teacher">สำหรับครู</a></p></main>' +
+        '<p class="foot"><a href="#teacher">สำหรับครู</a><span data-bj1-about="proofquiz" style="display:block;margin-top:8px"></span></p></main>' +
         '<nav class="tabbar"><button data-jump="sec-top" class="on">' + ICON.home + '<span>หน้าหลัก</span></button><button data-jump="sec-exam">' + ICON.doc + '<span>สอบ</span>' + (todoOpen.length ? '<i class="tb-n">' + todoOpen.length + '</i>' : '') + '</button>' +
         '<button class="fab" id="fab" aria-label="' + (!d ? 'เข้าสู่ระบบ' : live ? 'เริ่มสอบ' : 'ไปโหมดฝึก') + '">' + (!d ? ICON.user : live ? ICON.bolt : ICON.target) + '</button>' +
         '<button data-jump="sec-rank">' + ICON.trophy + '<span>อันดับ</span></button><button data-jump="sec-me">' + ICON.user + '<span>' + (d ? 'โปรไฟล์' : 'เข้าระบบ') + '</span></button></nav></div>';
@@ -2807,7 +2807,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $app.innerHTML = '<div class="wrap"><header class="hero">' + brand() + '<h1>ห้องคุมสอบของครู</h1></header>' +
         '<form class="panel" id="f"><div class="field"><label for="tp">รหัสครู</label><input id="tp" type="password" required></div><p class="err">' + h(msg || '') + '</p><button class="btn">เข้าสู่ระบบ</button></form>' +
         (DEMO ? '<div class="demo">โหมดทดลอง: รหัสครู <b>1234</b> · ตารางสอบวันนี้ 4 ห้อง: ม.3/3 สอบเสร็จแล้ว · ม.5/7 กำลังสอบ · ม.3/11 และ ม.5/8 รอคาบถัดไป</div>' : '') +
-        '<p class="foot"><a href="#">กลับหน้านักเรียน</a></p></div>';
+        '<p class="foot"><a href="#">กลับหน้านักเรียน</a><span data-bj1-about="proofquiz" style="display:block;margin-top:8px"></span></p></div>';
       $('f').onsubmit = function (e) {
         e.preventDefault(); pass = $('tp').value;
         call('teacher', { pass: pass }).then(function (r) { if (!r.ok) { pass = null; return loginView(r.error); } ss('pq-tp', pass); mount(); });
@@ -3755,5 +3755,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
 </script>
 
+<script src="../sc/about.js?v=1798532359"></script>
 </body>
 </html>
