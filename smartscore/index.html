@@ -541,6 +541,7 @@ body.locked #teacherTabs,body.locked .hero-btns,body.locked .float,body.locked .
 .atr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(220px,300px);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .atr:last-child{border-bottom:0}
 .at-seg button.on.p{color:var(--ok)} .at-seg button.on.l{color:var(--warn)} .at-seg button.on.a{color:#fff;background:var(--bad)} .at-seg button.on.e{color:var(--accent)}
+.edpq{font-size:.88rem;background:var(--accent-soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .hist{font-size:.8rem;background:var(--sky2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
 .risk{display:flex;flex-direction:column}
 .rk-row{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.4fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -1475,6 +1476,8 @@ function normDB(d){
 }
 function assignsFor(stu,type){return DB.assignments.filter(a=>(!type||a.type===type)&&(a.scope==='all'||a.scope===stu.cls||a.scope===stu.grade));}
 /* score record: {score, st: ok|late|missing|excused, at, note} — no record = ยังไม่ส่ง */
+/* note 'ProofQuiz' = ProofQuiz เป็นคนลงคะแนน (ฐานข้อมูลบังคับไว้) · ครูแก้เองเมื่อไร หมายเหตุนี้จะหายไป และ ProofQuiz จะไม่เขียนทับ */
+function isQuizRec(r){return !!(r&&r.note==='ProofQuiz');}
 function recOf(sid,aid){const s=DB.scores[sid];const r=s&&s[aid];if(r==null)return null;return typeof r==='number'?{score:r,st:'ok'}:r;}
 function scoreOf(sid,aid){const r=recOf(sid,aid);return r&&r.score!=null?r.score:null;}
 function isDone(r){return !!r&&(r.st==='ok'||r.st==='late');}
@@ -2056,7 +2059,7 @@ function undoOne(single){
   DB.scores[u.sid]=DB.scores[u.sid]||{};
   if(u.old)DB.scores[u.sid][u.aid]=u.old;else delete DB.scores[u.sid][u.aid];
   (DB.log=DB.log||[]).push({time:nowStr(),act:'ย้อนกลับ',sid:u.sid,aid:u.aid,from:'',to:u.old?ST_LABEL[u.old.st]:'ยังไม่ส่ง',note:''});
-  save();op('setScore',u.old?{sid:u.sid,aid:u.aid,score:u.old.score,status:u.old.st,at:u.old.at,note:'ย้อนกลับ'}:{sid:u.sid,aid:u.aid,score:null,status:null,note:'ย้อนกลับ'});
+  save();op('setScore',u.old?{sid:u.sid,aid:u.aid,score:u.old.score,status:u.old.st,at:u.old.at,note:'ย้อนกลับ',quiz:isQuizRec(u.old)}:{sid:u.sid,aid:u.aid,score:null,status:null,note:'ย้อนกลับ'});
   if(!single)return;
   const s=findStudent(u.sid);toast('ย้อนกลับ '+(s?firstName(s.name):u.sid)+' แล้ว');renderCiRecent();renderLast();if(curView==='grid')renderGrid();
 }
@@ -2295,7 +2298,8 @@ function openRecEditor(sid,aid){
     <div class="seg st-seg wrap" id="edSt">${[['ok','ส่งแล้ว'],['late','ส่งช้า'],['missing','ขาดส่ง'],['excused','ยกเว้น'],['none','ยังไม่ส่ง']].map(([v,l])=>`<button type="button" data-st="${v}">${l}</button>`).join('')}</div>
     <div class="row"><div class="col grow"><label for="edScore">คะแนน</label><input id="edScore" class="mono" type="number" step="1" value="${r&&r.score!=null?r.score:''}"></div>
       <div class="col grow"><label for="edAt">ส่งเมื่อ</label><input id="edAt" type="datetime-local" value="${r&&r.at?String(r.at).replace(' ','T'):''}"></div></div>
-    <div class="col"><label for="edNote">หมายเหตุ (เช่น เหตุผลที่แก้)</label><input id="edNote" value="${esc(r&&r.note||'')}"></div>
+    <div class="col"><label for="edNote">หมายเหตุ (เช่น เหตุผลที่แก้)</label><input id="edNote" value="${esc(r&&!isQuizRec(r)&&r.note||'')}"></div>
+    <div id="edPq" class="edpq" hidden></div>
     ${hist.length?`<div class="hist"><b>ประวัติ</b>${hist.map(h=>`<div><span class="mono">${esc(h.time)}</span> ${esc(h.act)}: ${esc(h.from||'')} → <b>${esc(h.to||'')}</b>${h.note?' · '+esc(h.note):''}</div>`).join('')}</div>`:''}
   </div>`,
   onOk:()=>{
@@ -2308,6 +2312,28 @@ function openRecEditor(sid,aid){
   }});
   const setSt=v=>{st=v;document.querySelectorAll('#edSt button').forEach(b=>b.classList.toggle('on',b.dataset.st===v));};
   document.querySelectorAll('#edSt button').forEach(b=>b.onclick=()=>setSt(b.dataset.st));setSt(st);
+  edQuizInfo(sid,a);
+}
+/* งานที่ผูกกับ ProofQuiz: บอกว่าคะแนนมาจากไหน + ปุ่มกลับไปใช้ผลสอบ */
+async function edQuizInfo(sid,a){
+  const box=document.getElementById('edPq');if(!box||!TOKEN)return;
+  let q;try{q=ck(await sbc().rpc('cr_quiz_info',{p_assignment:a.id,p_sid:String(sid)}));}catch(e){return;}
+  if(!q||!q.linked||!box.isConnected)return;
+  const r=recOf(sid,a.id),mine=r&&!q.fromQuiz,open=r&&(r.st==='missing'||(r.score==null&&r.st!=='excused'));
+  box.hidden=false;
+  box.innerHTML=(!r?'<b>ยังไม่มีคะแนนในช่องนี้</b>':mine&&!open?'<b>✏️ ครูแก้เอง</b> ProofQuiz จะไม่เขียนทับคะแนนนี้':mine?'<b>รอผลสอบ</b> ถ้านักเรียนสอบ ProofQuiz คะแนนจะลงช่องนี้ให้':'<b>คะแนนจาก ProofQuiz</b> ถ้าครูแก้แล้วบันทึก ระบบจะยึดคะแนนของครู')+
+    `<div>ผลสอบที่ดีที่สุด: <b>${q.score!=null?Number(q.score)+'/'+a.max:'ยังไม่ได้สอบ'}</b></div>`+
+    (q.score!=null&&!q.fromQuiz?'<button type="button" class="btn quiet sm" id="edPqUse">↺ กลับไปใช้คะแนนจาก ProofQuiz</button>':'');
+  const b=document.getElementById('edPqUse');
+  if(b)b.onclick=()=>{
+    const old=recOf(sid,a.id),d=q.at?new Date(Number(q.at)+7*3600e3).toISOString().slice(0,16).replace('T',' '):nowStr();
+    const rec={score:Number(q.score),st:'ok',at:d,note:'ProofQuiz'};
+    UNDO.push({sid,aid:a.id,old:old?JSON.parse(JSON.stringify(old)):null,rec,t:Date.now()});if(UNDO.length>30)UNDO.shift();
+    (DB.scores[sid]=DB.scores[sid]||{})[a.id]=rec;
+    (DB.log=DB.log||[]).push({time:nowStr(),act:'ใช้คะแนน ProofQuiz',sid,aid:a.id,from:old?ST_LABEL[old.st]+(old.score!=null?' '+old.score:''):'ยังไม่ส่ง',to:ST_LABEL.ok+' '+rec.score,note:''});
+    save();op('setScore',{sid,aid:a.id,score:rec.score,status:'ok',at:d,note:'',quiz:true});
+    closeModal();toast('ใช้คะแนนจาก ProofQuiz แล้ว');renderCiRecent();renderLast();if(curView==='grid')renderGrid();if(curView==='grades')renderGrades();
+  };
 }
 
 /* --- camera: continuous live scanning --- */
@@ -2472,7 +2498,7 @@ function gridAdjust(){
 }
 function gridAdjUndo(){
   const u=ADJ.pop();if(!u)return;const a=DB.assignments.find(x=>x.id===u.aid);const items=[];
-  u.back.forEach(({sid,old})=>{DB.scores[sid]=DB.scores[sid]||{};DB.scores[sid][u.aid]=old;items.push({sid,aid:u.aid,score:old.score,status:old.st,at:old.at,note:'ย้อนการปรับทั้งห้อง'});
+  u.back.forEach(({sid,old})=>{DB.scores[sid]=DB.scores[sid]||{};DB.scores[sid][u.aid]=old;items.push({sid,aid:u.aid,score:old.score,status:old.st,at:old.at,note:'ย้อนการปรับทั้งห้อง',quiz:isQuizRec(old)});
     (DB.log=DB.log||[]).push({time:nowStr(),act:'ย้อนกลับ',sid,aid:u.aid,from:'',to:String(old.score),note:'ย้อนการปรับทั้งห้อง'});});
   save();op('bulkSetScores',{items});toast('ย้อนการปรับแล้ว '+items.length+' คน');renderGrid();
 }
@@ -3373,13 +3399,16 @@ async function apiOpV4(name,p){
 }
 async function saveScores(items){
   const db=sbc();await ensureStudents(items.map(i=>i.sid));
-  const up=[],del={},log=[];
+  const last=new Map();items.forEach(it=>last.set(it.aid+'|'+it.sid,it));items=[...last.values()];   // คนเดียวกันงานเดียวกันหลายครั้งในคิว ใช้ครั้งล่าสุด
+  const up=[],del={},log=[],qz={};
   items.forEach(it=>{const s=SID[it.sid];if(!s||!it.aid)return;
+    if(it.quiz){(qz[it.aid]=qz[it.aid]||[]).push(String(it.sid));if(ASUBJ[it.aid])log.push({subject_id:ASUBJ[it.aid],act:'ใช้คะแนน ProofQuiz',student_id:s,assignment_id:it.aid,to_v:stLabel(it),note:it.note||''});return;}
     if(it.score==null&&it.status==null)(del[it.aid]=del[it.aid]||[]).push(s);
     else up.push({assignment_id:it.aid,student_id:s,score:it.score==null?null:Number(it.score),status:it.status||'ok',submitted_at:toTs(it.at),note:it.note||''});
     if(ASUBJ[it.aid])log.push({subject_id:ASUBJ[it.aid],act:'บันทึกคะแนน',student_id:s,assignment_id:it.aid,to_v:stLabel(it),note:it.note||''});});
   for(let i=0;i<up.length;i+=500)ck(await db.from('cr_scores').upsert(up.slice(i,i+500),{onConflict:'assignment_id,student_id'}));
   for(const [aid,ids] of Object.entries(del))ck(await db.from('cr_scores').delete().eq('assignment_id',aid).in('student_id',ids));
+  for(const [aid,sids] of Object.entries(qz))ck(await db.rpc('cr_use_quiz',{p_assignment:aid,p_sids:sids}));
   if(log.length)await db.from('cr_log').insert(log.slice(0,500));   // ประวัติ: บันทึกไม่ได้ก็ไม่เป็นไร
   return {};
 }

@@ -397,7 +397,7 @@ var Core = (function () {
     return out;
   }
   function findSet(sets, id) { for (var i = 0; i < sets.length; i++) if (sets[i].id === id) return sets[i]; return null; }
-  function setMeta(set) { var m = { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level }; }) };
+  function setMeta(set) { var m = { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level, share: t.share }; }) };
     if (set.engine === 'bank') { m.engine = 'bank'; m.labels = set.labels; m.practice = set.practice; m.items = set.items.map(function (it) { return { no: it.no, level: it.level, n: it.n, sol: !!it.sol }; }); }
     return m; }
 

@@ -33,6 +33,7 @@ body.tmob{padding-bottom:190px}body.tmob .toast{width:max-content;max-width:calc
 .pm-full{width:100%;margin-top:14px}.pm-idle{text-align:center;display:grid;gap:14px;justify-items:center;padding:48px 8px}.pm-idle p{margin:0}
 .pm-names{margin:0;padding:10px 14px 10px 40px;background:var(--bg);border-radius:12px;max-height:40vh;overflow:auto}
 .pm-qr{background:#fff;border-radius:16px;padding:10px;width:min(270px,100%);margin:0 auto;box-sizing:border-box}.pm-qr svg{display:block;width:100%;height:auto}
+.mixwarn{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--warn,#c98a00);font-size:.95rem;line-height:1.5}.q-cnt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.q-cnt{display:flex;align-items:center;gap:10px}.q-cnt button{width:48px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;font-size:1.3rem;font-weight:700}.q-cnt input{width:84px;height:46px;text-align:center;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;-moz-appearance:textfield;appearance:textfield;font-size:1.15rem;font-weight:700}
 .pm-quick{margin-bottom:18px;display:grid;gap:10px}.pm-quick p{margin:0}.pm-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pm-pick.four{grid-template-columns:repeat(4,minmax(0,1fr))}.pm-pick button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-family:var(--f-display);font-weight:500}.pm-pick [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .pm-dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.pm-dock>*{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px;margin:0 auto}
 .pm-dock button{border:0;background:none;font-family:var(--f-display);font-weight:500;font-size:14px;line-height:1.3;position:relative}.pm-dock svg{display:block;margin:0 auto 3px;width:23px;height:23px}
@@ -1138,7 +1139,7 @@ var Core = (function () {
     return out;
   }
   function findSet(sets, id) { for (var i = 0; i < sets.length; i++) if (sets[i].id === id) return sets[i]; return null; }
-  function setMeta(set) { var m = { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level }; }) };
+  function setMeta(set) { var m = { id: set.id, grade: set.grade, chapter: set.chapter, title: set.title, formula: set.formula, builtin: set.builtin, types: set.types.map(function (t) { return { key: t.key, label: t.label, level: t.level, share: t.share }; }) };
     if (set.engine === 'bank') { m.engine = 'bank'; m.labels = set.labels; m.practice = set.practice; m.items = set.items.map(function (it) { return { no: it.no, level: it.level, n: it.n, sol: !!it.sol }; }); }
     return m; }
 
@@ -2945,7 +2946,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="setg"><div class="field"><label for="b-count">จำนวนข้อ</label><input id="b-count" type="number" min="3" max="40" value="10"></div>' +
         '<div class="field"><label for="b-dur">เวลาทำต่อคน (นาที)</label><input id="b-dur" type="number" min="0" max="180" value="20"><span class="note">0 = ถึงเวลาปิด</span></div>' +
         '<div class="field"><label for="b-max">ทำได้</label><select id="b-max">' + maxOptions(1) + '</select></div></div>' +
-        pickField('b') + '<label class="toggle"><input type="checkbox" id="b-code" checked> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์ (กันสอบนอกห้อง)</label>' + bj1Field('b') +
+        '<p class="mixwarn" id="b-mw" role="status" hidden></p>' + pickField('b') + '<label class="toggle"><input type="checkbox" id="b-code" checked> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์ (กันสอบนอกห้อง)</label>' + bj1Field('b') +
         '<div class="flabel">ห้องและเวลาสอบ</div><div id="b-rows" class="brows"></div><button type="button" class="btn small soft" id="b-add">+ เพิ่มห้อง</button>' +
         '<p class="err" id="b-e"></p><div class="row"><button class="btn soft" id="b-x">ยกเลิก</button><button class="btn" id="b-ok">บันทึกตารางสอบ</button></div>', function (el, close) {
         var box = el.querySelector('#b-rows');
@@ -2995,7 +2996,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="field"><span class="flabel">การเปิดสอบ</span><div class="seg" id="e-mode"><button type="button" data-m="scheduled">ตั้งเวลา</button><button type="button" data-m="open">เปิดเอง</button><button type="button" data-m="closed">ปิด</button></div></div>' +
         '<div class="setg" id="e-time"><div class="field"><label for="e-date">วันที่</label><input id="e-date" type="date" value="' + d0 + '"></div><div class="field"><label for="e-s">เปิด</label><input id="e-s" type="time" value="' + (r.openAt ? hm(r.openAt) : '') + '"></div><div class="field"><label for="e-e">ปิด</label><input id="e-e" type="time" value="' + (r.closeAt ? hm(r.closeAt) : '') + '"></div></div>' +
         '<div class="setg"><div class="field"><label for="e-count">จำนวนข้อ</label><input id="e-count" type="number" min="3" max="40" value="' + r.count + '"></div><div class="field"><label for="e-dur">เวลาทำ (นาที)</label><input id="e-dur" type="number" min="0" max="180" value="' + r.durationMin + '"></div><div class="field"><label for="e-max">ทำได้</label><select id="e-max">' + maxOptions(r.maxAttempts) + '</select></div></div>' +
-        pickField('e') + '<label class="toggle"><input type="checkbox" id="e-code"' + (r.startCode ? ' checked' : '') + '> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์</label>' + bj1Field('e') +
+        '<p class="mixwarn" id="e-mw" role="status" hidden></p>' + pickField('e') + '<label class="toggle"><input type="checkbox" id="e-code"' + (r.startCode ? ' checked' : '') + '> ใช้รหัสเริ่มสอบบนจอโปรเจกเตอร์</label>' + bj1Field('e') +
         '<p class="err" id="e-err"></p><div class="row"><button class="btn danger" id="e-del">ลบรอบนี้</button><button class="btn soft" id="e-x">ยกเลิก</button><button class="btn" id="e-ok">บันทึก</button></div>', function (el, close) {
         var mode = r.status;
         function sm() { each('#e-mode button', el, function (b) { b.className = b.dataset.m === mode ? 'on' : ''; }); el.querySelector('#e-time').hidden = mode !== 'scheduled'; }
@@ -3174,23 +3175,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (rooms.indexOf(Q.room) < 0) Q.room = rooms[0];
       var L = data.sets.filter(function (x) { return x.grade === 'ม.' + gradeNum(Q.room); }), at = function (x) { var z = last.filter(function (r) { return r.setId === x.id; })[0]; return z ? z.created : 0; }; if (!L.length) L = data.sets.slice();
       L.sort(function (a, b) { return at(b) - at(a); }); if (!L.some(function (x) { return x.id === Q.set; })) Q.set = L[0].id;
-      var ref = last.filter(function (r) { return r.setId === Q.set && !r.retakeOf; })[0], lk = ref && data.bj1 && last.map(function (r) { return r.setId === Q.set && !r.retakeOf && data.bj1[r.examId]; }).filter(Boolean)[0], st = setOf(Q.set), cnt = ref ? ref.count : st.engine === 'bank' ? st.items.length : 10;
+      var ref = last.filter(function (r) { return r.setId === Q.set && !r.retakeOf; })[0], lk = ref && data.bj1 && last.map(function (r) { return r.setId === Q.set && !r.retakeOf && data.bj1[r.examId]; }).filter(Boolean)[0], st = setOf(Q.set), bank = st.engine === 'bank', picked = !!(ref && ref.pick && ref.pick.length);
+      var hi = picked ? ref.count : bank ? Math.min(120, ref && ref.pool && ref.pool.length ? ref.pool.length : st.items.length) : 40, lo = Math.min(3, hi);
+      if (Q.cfg !== Q.set) { Q.cfg = Q.set; Q.max = ref ? ref.maxAttempts : 1; Q.cnt = Math.max(lo, Math.min(hi, ref ? ref.count : bank ? st.items.length : fullCount(st))); }
+      var tries = [1, 2, 3, 0]; if (ref && tries.indexOf(ref.maxAttempts) < 0) tries.splice(3, 0, ref.maxAttempts);
       var box = document.createElement('section'); box.className = 'panel pm-quick';
       box.innerHTML = '<h2>เปิดสอบด่วน</h2><div class="flabel">ห้อง</div><div class="pm-pick">' + rooms.map(function (x) { return '<button data-q="room" data-v="' + h(x) + '" aria-pressed="' + (Q.room === x) + '">ม.' + h(x) + '</button>'; }).join('') + '</div>' +
         '<div class="field"><label for="q-set">ชุดข้อสอบ</label><select id="q-set">' + L.map(function (x) { return '<option value="' + h(x.id) + '"' + (x.id === Q.set ? ' selected' : '') + '>' + h(x.chapter) + (x.title && x.title !== x.chapter ? ' · ' + h(x.title) : '') + '</option>'; }).join('') + '</select></div>' +
         '<div class="flabel">เวลา (นาที)</div><div class="pm-pick four">' + [10, 20, 30, 50].map(function (x) { return '<button data-q="min" data-v="' + x + '" aria-pressed="' + (Q.min === x) + '">' + x + '</button>'; }).join('') + '</div>' +
-        '<p class="note">' + cnt + ' ข้อ · ทำได้ ' + (ref ? (ref.maxAttempts || 'ไม่จำกัด') : 1) + (ref && !ref.maxAttempts ? '' : ' ครั้ง') + ' · ไม่ใช้รหัสเริ่มสอบ' + (ref ? ' (ตามรอบล่าสุดของชุดนี้)' : '') + '</p>' +
+        '<div class="flabel">ทำได้กี่ครั้ง</div><div class="pm-pick' + (tries.length > 4 ? '' : ' four') + '">' + tries.map(function (x) { return '<button data-q="max" data-v="' + x + '" aria-pressed="' + (Q.max === x) + '">' + (x || 'ไม่จำกัด') + '</button>'; }).join('') + '</div>' +
+        (picked ? '<p class="note">' + Q.cnt + ' ข้อ (ข้อที่ครูเลือกไว้ในรอบล่าสุด)</p>' : '<label class="flabel" for="q-cnt">จำนวนข้อ</label><div class="q-cnt"><button type="button" data-step="-1" aria-label="ลดจำนวนข้อ">−</button><input id="q-cnt" type="number" inputmode="numeric" min="' + lo + '" max="' + hi + '" value="' + Q.cnt + '"><button type="button" data-step="1" aria-label="เพิ่มจำนวนข้อ">+</button>' + (bank ? '<span class="note">จาก ' + hi + ' ข้อ</span>' : '') + '</div>') +
+        '<p class="mixwarn" id="q-mw" role="status" hidden></p>' +
+        '<p class="note">' + (ref ? 'ค่าเริ่มต้นตามรอบล่าสุดของชุดนี้ · ' : '') + (Q.max === 1 ? '' : 'ใช้คะแนนครั้งที่ดีที่สุด · ') + 'ไม่ใช้รหัสเริ่มสอบ</p>' +
         (lk ? '<label class="toggle"><input type="checkbox" id="q-lk"' + (Q.link ? ' checked' : '') + '> ลงคะแนนใน Smart Score ช่อง "' + h(lk.title) + '"</label>' : '<p class="note">รอบนี้จะยังไม่ลงคะแนนใน Smart Score เลือกช่องคะแนนได้ทีหลังที่ปุ่ม "แก้ไข"</p>') +
         '<p class="err" id="q-e"></p><button class="btn big" id="q-go">เปิดสอบ ม.' + h(Q.room) + ' ตอนนี้</button>';
       B.insertBefore(box, B.firstChild);
       function re() { box.remove(); pmQuick(B); }
-      each('[data-q]', box, function (b) { b.onclick = function () { Q[b.dataset.q] = b.dataset.q === 'min' ? +b.dataset.v : b.dataset.v; re(); }; });
+      each('[data-q]', box, function (b) { b.onclick = function () { Q[b.dataset.q] = b.dataset.q === 'room' ? b.dataset.v : +b.dataset.v; re(); }; });
       box.querySelector('#q-set').onchange = function () { Q.set = this.value; re(); };
+      function setCnt(v, keep) { Q.cnt = Math.max(lo, Math.min(hi, Math.round(+v) || lo)); if (!keep && $('q-cnt')) $('q-cnt').value = Q.cnt; var w = $('q-mw'); w.textContent = missText(st, Q.cnt); w.hidden = !w.textContent; }
+      if ($('q-cnt')) { $('q-cnt').oninput = function () { setCnt(this.value, true); }; $('q-cnt').onchange = function () { setCnt(this.value); }; }
+      each('[data-step]', box, function (b) { b.onclick = function () { setCnt(Q.cnt + +b.dataset.step); }; }); setCnt(Q.cnt);
       if ($('q-lk')) $('q-lk').onchange = function () { Q.link = this.checked; };
       $('q-go').onclick = function () {
         var go = this, dup = data.rounds.filter(function (r) { return !r.retakeOf && (r.perRoom || []).some(function (p) { return p.room === Q.room && p.state === 'open'; }); })[0];
         if (dup && !go.dataset.arm) { go.dataset.arm = 1; $('q-e').textContent = 'ม.' + Q.room + ' มีรอบ "' + setOf(dup.setId).chapter + '" เปิดอยู่แล้ว ถ้าต้องการเปิดเพิ่ม กดอีกครั้ง'; return; }
-        go.disabled = true; var now = data.serverNow + (Date.now() - recvAt), o = { isNew: true, setId: Q.set, rooms: [Q.room], status: 'scheduled', openAt: Math.floor(now / 60000) * 60000, closeAt: Math.ceil(now / 60000 + Q.min) * 60000, count: cnt, durationMin: 0, maxAttempts: ref ? ref.maxAttempts : 1, startCode: false };
+        go.disabled = true; var now = data.serverNow + (Date.now() - recvAt), o = { isNew: true, setId: Q.set, rooms: [Q.room], status: 'scheduled', openAt: Math.floor(now / 60000) * 60000, closeAt: Math.ceil(now / 60000 + Q.min) * 60000, count: Q.cnt, durationMin: 0, maxAttempts: Q.max, startCode: false };
         if (ref && ref.pick && ref.pick.length) o.pick = ref.pick; if (ref && ref.pool && ref.pool.length) o.pool = ref.pool;
         call('saveRounds', { pass: pass, rounds: [o] }).then(function (x) {
           if (!x.ok) { go.disabled = false; $('q-e').textContent = x.error; return; }
@@ -3422,11 +3432,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     /* ---------- ชุดแบบภาพ (PDF) ---------- */
     var pdfLoad = null;
     function pdfTool(o) {
-      if (!pdfLoad) pdfLoad = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'pq-pdf.js?v=1'; sc.onload = ok; sc.onerror = function () { pdfLoad = null; no(); }; document.head.appendChild(sc); });
+      if (!pdfLoad) pdfLoad = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'pq-pdf.js?v=2'; sc.onload = ok; sc.onerror = function () { pdfLoad = null; no(); }; document.head.appendChild(sc); });
       pdfLoad.then(function () {
         var gs = {}; data.settings.roomList.forEach(function (rm) { var m = String(rm).match(/^(\d+)/); if (m) gs['ม.' + m[1]] = 1; });
         o.grades = Object.keys(gs).sort(); if (!o.grades.length) o.grades = ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
-        o.call = call; o.pass = pass; o.onDone = function () { toast(o.mode === 'sol' ? 'เพิ่มเฉลยละเอียดแล้ว' : 'เพิ่มชุดข้อสอบแล้ว ใช้สร้างตารางสอบได้เลย'); load(true); };
+        o.call = call; o.pass = pass; o.onDone = function (r, more) { if (more) { load(true); return pdfTool({ mode: 'sol', set: more }); } toast(o.mode === 'sol' ? 'เพิ่มเฉลยละเอียดแล้ว' : 'เพิ่มชุดข้อสอบแล้ว ใช้สร้างตารางสอบได้เลย'); load(true); };
         window.PQPdf.open(o);
       }, function () { toast('โหลดเครื่องมือไม่ได้ ตรวจสัญญาณอินเทอร์เน็ต', true); });
     }
@@ -3483,6 +3493,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="seg" id="' + pf + '-pm"><button type="button" data-m="rand">สุ่มจากคลัง</button><button type="button" data-m="pick">เลือกข้อเอง</button></div>' +
         '<div class="field"><label for="' + pf + '-rng" id="' + pf + '-rl"></label><div class="pkrow"><input id="' + pf + '-rng" placeholder="เช่น 1-10 หรือ 5, 12, 18-25"><button type="button" class="btn small soft" id="' + pf + '-pg">เลือกจากภาพ</button></div><span class="note" id="' + pf + '-ph"></span></div></div>';
     }
+    /* แบบโจทย์ที่จะไม่ออกเลยเมื่อตั้งจำนวนข้อ n (ใช้สูตรแบ่งข้อชุดเดียวกับตัวสร้างข้อสอบ) · ชุดภาพไม่นับ */
+    function missTypes(st, n) { return !st || st.engine === 'bank' || !st.types.length ? [] : QGen.mix({ types: st.types.map(function (t) { return { level: t.level, share: t.share == null ? 1 : t.share }; }) }, n).map(function (c, i) { return c || st.types[i].share === 0 ? null : st.types[i]; }).filter(Boolean); }
+    function fullCount(st) { for (var n = 10; n <= 40; n++) if (!missTypes(st, n).length) return n; return 40; }
+    function missText(st, n) { var m = missTypes(st, n), f; if (!m.length || !(n > 0)) return ''; f = fullCount(st); return 'ชุดนี้มี ' + st.types.length + ' แบบโจทย์ ตั้งไว้ ' + n + ' ข้อ จะไม่ออก ' + m.length + ' แบบ' + (missTypes(st, f).length ? '' : ' · ตั้ง ' + f + ' ข้อจะครบทุกแบบ'); }
     function pickMount(el, pf, r) {
       var box = el.querySelector('#' + pf + '-pk'), cnt = el.querySelector('#' + pf + '-count'), cntF = cnt.closest('.field'), rng = el.querySelector('#' + pf + '-rng'), mode = r && r.pick && r.pick.length ? 'pick' : 'rand', st = null;
       if (r) rng.value = rangeText(r.pick && r.pick.length ? r.pick : r.pool || []);
@@ -3491,6 +3505,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         st = setOf(el.querySelector('#' + pf + '-set').value); var bank = st.engine === 'bank';
         box.hidden = !bank; cntF.hidden = bank && mode === 'pick';
         cnt.max = bank ? Math.min(120, st.items.length) : 40;
+        var mw = el.querySelector('#' + pf + '-mw'); mw.textContent = bank ? '' : missText(st, +cnt.value || 0); mw.hidden = !mw.textContent;
         if (!bank) return;
         each('#' + pf + '-pm button', el, function (b) { b.className = b.dataset.m === mode ? 'on' : ''; });
         var list = parseRng(rng.value, nos());

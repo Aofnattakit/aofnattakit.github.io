@@ -308,7 +308,7 @@
       Promise.all([lane(), lane(), lane()]).then(function () {
         msg.textContent = 'กำลังบันทึก…';
         if (sol) { var sols = {}; nos.forEach(function (n) { sols[n] = paths[n]; }); return o.call('bj1SetSol', { pass: o.pass, setId: setId, sols: sols }); }
-        var code = { id: setId, grade: S.grade, chapter: S.chapter, title: S.title || ('คลังข้อสอบ ' + S.chapter), engine: 'bank', labels: S.labels, practice: S.practice,
+        var code = S.saved = { id: setId, grade: S.grade, chapter: S.chapter, title: S.title || ('คลังข้อสอบ ' + S.chapter), engine: 'bank', labels: S.labels, practice: S.practice,
           items: nos.map(function (n) { return { no: n, img: paths[n], n: S.nch, answer: S.ans[n], level: S.lvl[n] }; }) };
         return o.call('saveSet', { pass: o.pass, code: JSON.stringify(code) });
       }).then(function (r) {
@@ -316,6 +316,10 @@
         if (!r || !r.ok) throw new Error((r && r.error) || 'บันทึกไม่สำเร็จ');
         body.innerHTML = '<h3>' + (sol ? 'เพิ่มเฉลยแบบละเอียดแล้ว ' + nos.length + ' ข้อ' : 'บันทึกชุด "' + h(S.chapter) + '" แล้ว · ' + nos.length + ' ข้อ') + '</h3><p class="note">' + (sol ? 'นักเรียนจะเห็นเฉลยละเอียดในหน้าผลสอบเมื่อเปิด "แสดงเฉลยหลังส่ง"' : 'ไปที่ "สร้างตารางสอบ" เลือกชุดนี้ แล้วเลือกว่าจะสุ่มจากคลังหรือเลือกข้อเอง') + '</p>';
         msg.textContent = ''; btnN.disabled = false; btnN.textContent = 'เสร็จ'; btnN.onclick = function () { close(); if (o.onDone) o.onDone(r); };
+        if (!sol) {   /* ต่อด้วยเฉลยละเอียดของชุดที่เพิ่งบันทึกได้เลย */
+          var more = document.createElement('button'); more.type = 'button'; more.className = 'btn soft'; more.id = 'pqx-more'; more.style.marginTop = '14px'; more.textContent = '+ เพิ่มเฉลยละเอียดเลย (PDF)';
+          more.onclick = function () { close(); if (o.onDone) o.onDone(r, S.saved); }; body.appendChild(more);
+        }
       }).catch(function (e) {
         S.busy = false; failed = e; msg.textContent = '';
         $('#x-st').innerHTML = '<span style="color:#c33">' + h(e.message || e) + '</span> · กด "ลองอีกครั้ง" ระบบจะอัปโหลดต่อจากเดิม';
