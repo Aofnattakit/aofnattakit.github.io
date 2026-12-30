@@ -301,3 +301,32 @@ html[data-theme="dark"] .demo{background:#3a2b12;color:#f4c06a}
 .rws{margin-top:6px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
 .sh-in .err{color:var(--bad);font-size:13.5px;min-height:1em;margin-bottom:6px}
 .sh-in .btn{width:100%}
+
+/* ── ติดตั้งแอป ── */
+.insb{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--head);font:600 15.5px "IBM Plex Sans Thai";cursor:pointer}
+.insb[hidden],.insbar[hidden],.pill[hidden]{display:none}
+.insbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--gold);border-radius:18px;padding:8px 8px 8px 14px;margin-bottom:14px;cursor:pointer;font-size:22px}
+.insbar .t,.wifb .t{flex:1;display:flex;flex-direction:column;font-size:15.5px;line-height:1.35;text-align:left}
+.insbar small,.wifb small{color:var(--muted);font-size:13.5px}
+.insbar button{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;flex:none}
+/* ── ลองคิดคะแนน ── */
+.wifb{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 16px;margin-bottom:14px;cursor:pointer;font-size:24px}
+.wifb .go{color:var(--muted)}
+.wsum{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0 6px}
+.wsum .wr{display:flex;align-items:flex-end;gap:12px}
+.wsum .wr span{display:flex;flex-direction:column;font-size:13.5px;color:var(--muted);line-height:1.2}
+.wsum .wr b{font:700 34px/1.1 Kanit,sans-serif;color:var(--head)}
+.wsum .wr .to b{color:var(--good);font-size:44px}
+.wsum .wr .ar{font-size:22px;padding-bottom:8px}
+.wsum .wr .of{margin-left:auto;align-items:flex-end;padding-bottom:4px}.wsum .wr .of b{font-size:20px}.wsum .wr .of .up{color:var(--good)}.wsum .wr .of .dn{color:var(--bad)}
+.wbar{position:relative;height:12px;border-radius:99px;background:var(--ring);overflow:hidden;margin:10px 0 4px}
+.wbar i{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .25s}.wbar .a{background:var(--gold)}.wbar .b{background:var(--good)}
+.wsum p{margin:4px 0 0}
+.wnote{margin:6px 0 10px;font-size:14px;background:var(--soft);border-radius:12px;padding:8px 12px}
+.wact{display:flex;gap:8px;margin-bottom:4px}.wact .pill{min-height:44px}
+.wi{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.wi label{flex:1;line-height:1.35}.wi label b{display:block;font-weight:600;font-size:15px}.wi label small{color:var(--muted);font-size:13px}.wi .lt{color:var(--warn);font-weight:600}
+.wn{display:flex;align-items:center;gap:2px;flex:none}.wn small{color:var(--muted);width:30px}
+.wn button{width:40px;height:44px;border:0;background:var(--soft);color:var(--head);font-size:20px;border-radius:12px;cursor:pointer}
+.wn input{width:46px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:600 17px "IBM Plex Sans Thai";text-align:center;-moz-appearance:textfield;appearance:textfield}
+.wn input::-webkit-inner-spin-button{display:none}

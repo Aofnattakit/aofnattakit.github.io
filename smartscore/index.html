@@ -63,7 +63,8 @@ if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_stude
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="../sc/stumis-import.js"></script>
-<script src="../sc/about.js?v=1798604452"></script>
+<script src="../sc/about.js?v=1798611020"></script>
+<script src="../sc/install.js?v=1798611020" data-app="smartscore"></script>
 <style>
 /* Layout: bright school-portal look — deep-blue hero band with wave and pill nav on top, frosted glass panels on a sky gradient, vivid colour tiles for the numbers */
 :root{
@@ -614,6 +615,29 @@ table.sf-t td,table.sf-t th{vertical-align:middle}table.sf-t tbody tr{cursor:poi
   body.sf-printing .panel{break-inside:avoid;box-shadow:none}
 }
 .gd-mode{margin:0 0 14px;max-width:520px}
+/* ตามงาน + ภาระงาน */
+.fu-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface-solid);overflow:hidden}
+.fu-it{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;cursor:pointer;border-top:1px solid var(--line);font-weight:400;color:var(--ink)}.fu-it:first-child{border-top:0}
+.fu-it input,.fu-up input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--accent);margin:0}
+.fu-it b{display:block;font-weight:600;line-height:1.35}.fu-it small{color:var(--muted);font-size:.84rem}.fu-w{color:var(--warn);font-weight:600}
+.fu-n{font-family:var(--f-display);font-weight:700;font-size:1.25rem;white-space:nowrap}.fu-n small{font-weight:500}
+.fu-up{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+.fu-seg{max-width:420px}.fu-seg button{min-height:40px}
+.fu-warn{background:var(--warn-soft);color:#8a4308;border-radius:12px;padding:8px 12px;font-size:.9rem}
+#fuTxt{width:100%;line-height:1.6;resize:vertical;font-family:var(--f-body);font-size:1rem}.fu-act{align-items:center}.fu-line{background:#06803a;box-shadow:none}
+.wl-nav{display:flex;align-items:center;justify-content:center;gap:16px}.wl-nav b{font-family:var(--f-display);font-size:1.15rem;min-width:150px;text-align:center}.wl-nav .btn{min-width:44px;min-height:44px;font-size:1.2rem;padding:0}
+.wl-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.wl-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wl-grid i{font-style:normal;text-align:center;font-size:.82rem;color:var(--muted);font-weight:600}
+.wl-d{position:relative;min-height:52px;border:1px solid var(--line);background:var(--surface-solid);border-radius:10px;font:500 .92rem var(--f-body);color:var(--ink);cursor:pointer;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+.wl-d.out{opacity:.45}.wl-d.now{border:2px solid var(--accent)}.wl-d.has{background:var(--accent-soft)}.wl-d.hot{background:#ffd9b3;border-color:#eba35c}
+.wl-d b{font-family:var(--f-display);font-size:.82rem;color:var(--accent)}.wl-d.hot b{color:#8a4308}
+.wl-weeks{display:flex;flex-direction:column;gap:10px}
+.wl-w{border:1px solid var(--line);border-radius:14px;background:var(--surface-solid);padding:10px 14px;scroll-margin:90px}.wl-w.on{outline:2px solid var(--accent)}
+.wl-w h3{display:flex;justify-content:space-between;gap:10px;font-size:1rem;margin:0 0 4px}.wl-w h3 span{font:600 .85rem var(--f-body);color:var(--muted)}.wl-w.busy h3 span{color:#a34d06}
+.wl-i{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.wl-i em{font-style:normal;font-weight:600;color:var(--accent);min-width:46px;font-size:.9rem}.wl-i b{display:block;font-weight:600;line-height:1.35}.wl-i small{color:var(--muted)}
+.wl-hint{background:var(--accent-soft);border-radius:12px;padding:8px 12px;font-size:.92rem}.wl-hint.busy{background:var(--warn-soft);color:#8a4308}
+@media (max-width:760px){.wl-wrap{grid-template-columns:minmax(0,1fr)}.fu-act .btn{flex:1 1 45%}.wl-d{min-height:46px}}
+
 .lt{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--warn-soft);font-size:.75rem;font-weight:600}
 .lt.cp{background:#e6f5ef;color:#0b7a68}
 .src{font-size:.8rem;white-space:nowrap}.src.pq{color:#5163d4;font-weight:600}
@@ -1189,7 +1213,10 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
   <div class="head">
     <div><h1>ชิ้นงาน</h1><p>งานที่สร้างที่นี่จะปรากฏในหน้าตรวจงาน และนำไปคิดคะแนนตามประเภท</p></div>
   </div>
-  <div class="panel stack">
+  <div class="seg gd-mode" id="asModeSeg"><button type="button" data-m="list">📚 ชิ้นงาน</button><button type="button" data-m="follow">📣 ตามงาน</button><button type="button" data-m="load">🗓 ภาระงาน</button></div>
+  <div class="panel stack" id="fuPane" hidden></div>
+  <div class="panel stack" id="wlPane" hidden></div>
+  <div class="panel stack" data-as="list">
     <div class="ptitle"><span class="ico">✏️</span><h2>สร้างชิ้นงานใหม่ · <span id="asSubjName" style="color:var(--accent)"></span></h2></div>
     <div class="col"><span class="label">ช่วงคะแนน</span>
       <div class="seg wrap type-seg" id="asTypeSeg">
@@ -1213,8 +1240,9 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
         <select id="asLate"><option value="">หักตามกติกาในตั้งค่า</option><option value="none">ไม่หักคะแนน</option></select></div>
       <button class="btn" onclick="addAssign()">สร้างชิ้นงาน</button>
     </div>
+    <div class="wl-hint" id="asLoadHint" aria-live="polite" hidden></div>
   </div>
-  <div class="panel">
+  <div class="panel" data-as="list">
     <div class="panel-h"><div class="ptitle"><span class="ico">📚</span><h2>ชิ้นงานทั้งหมด</h2></div></div>
     <div class="tablewrap"><div id="asTable"></div></div>
   </div>
@@ -1414,7 +1442,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 </section>
   </div></main>
   <footer class="foot"><div class="foot-in">
-    <div><b>BJ1 Smart <span style="color:#ffb36b">Score</span></b><small>Scan. Score. Succeed. · BJ1 Smart Classroom<br><span class="byline">By KruNattakit · โรงเรียนบรรหารแจ่มใสวิทยา ๑</span></small><div data-bj1-about="smartscore" style="margin-top:8px;text-align:left"></div></div>
+    <div><b>BJ1 Smart <span style="color:#ffb36b">Score</span></b><small>Scan. Score. Succeed. · BJ1 Smart Classroom<br><span class="byline">By KruNattakit · โรงเรียนบรรหารแจ่มใสวิทยา ๑</span></small><button type="button" class="btn quiet sm" data-bj1-install="one" style="margin:8px 0 0">📲 ติดตั้งแอปลงเครื่อง</button><div data-bj1-about="smartscore" style="margin-top:8px;text-align:left"></div></div>
     <div class="foot-col t-only"><span>เมนู</span><button onclick="showView('checkin')">ตรวจงาน</button><button onclick="showView('grid')">ตารางคะแนน</button><button onclick="showView('att')">เข้าเรียน</button><button onclick="showView('students')">นักเรียน</button><button onclick="showView('assign')">ชิ้นงาน</button></div>
     <div class="foot-col t-only"><span>สรุปผล</span><button onclick="showView('grades')">คะแนนและเกรด</button><button onclick="showView('reports')">รายงาน</button><button onclick="showView('qr')">บัตร QR</button></div>
     <div class="foot-col t-only"><span>ข้อมูล</span><button onclick="showView('settings')">ตั้งค่าและข้อมูล</button></div>
@@ -1766,15 +1794,15 @@ const M_MENU=[['att','เข้าเรียน','<rect x="4" y="5" width="16"
   ['grades','คะแนนและเกรด','<path d="M4 20h16M7 16V10M12 16V5M17 16v-8"/>'],['points','บัตรแต้ม','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>'],
   ['reports','รายงาน','<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/>'],['qr','บัตร QR','<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>'],
   ['settings','ตั้งค่า','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'],
-  ['__pub','หน้าสาธารณะ','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'],['__about','เกี่ยวกับระบบ','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+  ['__follow','ตามงาน','<path d="M4 10v4h3l7 4V6l-7 4zM17.5 9a4 4 0 010 6M7 14v5h3v-3.5"/>'],['__inst','ติดตั้งแอป','<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/>'],['__pub','หน้าสาธารณะ','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'],['__about','เกี่ยวกับระบบ','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
 function mSheet(title,html){const s=document.getElementById('mSheet');document.getElementById('mSheetT').textContent=title;document.getElementById('mSheetB').innerHTML=html;s.hidden=false;
   try{if(!(history.state&&history.state.msheet))history.pushState({msheet:1,v:curView},'');}catch(e){}s.querySelector('.m-x').focus();return s;}
 function mSheetClose(fromPop){const s=document.getElementById('mSheet');if(!s||s.hidden)return;s.hidden=true;if(!fromPop){try{if(history.state&&history.state.msheet)history.back();}catch(e){}}}
 function mMenu(){
   const n=Object.values(PT||{}).reduce((m,x)=>m+((x.pending||[]).length),0);
-  const s=mSheet('เมนูทั้งหมด',`<div class="m-grid">${M_MENU.filter(x=>x[0]!=='points'||ptOn()).map(([k,l,ic])=>`<button type="button" data-mm="${k}" class="${curView===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}${k==='points'&&n?`<span class="m-bd">${n}</span>`:''}</button>`).join('')}</div>`);
+  const s=mSheet('เมนูทั้งหมด',`<div class="m-grid">${M_MENU.filter(x=>(x[0]!=='points'||ptOn())&&(x[0]!=='__inst'||(window.BJ1Install&&!BJ1Install.installed()))).map(([k,l,ic])=>`<button type="button" data-mm="${k}" class="${curView===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}${k==='points'&&n?`<span class="m-bd">${n}</span>`:''}</button>`).join('')}</div>`);
   s.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;mSheetClose();
-    setTimeout(()=>{if(k==='__pub')switchMode();else if(k==='__about'){try{BJ1About.open('smartscore');}catch(e){}}else showView(k);},60);});
+    setTimeout(()=>{if(k==='__pub')switchMode();else if(k==='__follow')openFollow();else if(k==='__inst')BJ1Install.open();else if(k==='__about'){try{BJ1About.open('smartscore');}catch(e){}}else showView(k);},60);});
 }
 function mSubjSheet(){
   const cur=subjOf(DB);
@@ -1806,7 +1834,7 @@ function showView(v){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));try{tabsCenter();setTimeout(tabsArrows,350);}catch(e){}
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('active',s.dataset.view===v));
   if(v==='students')renderStudents(),renderStuChips();
-  if(v==='assign')renderAssignScope(),renderAssignTable();
+  if(v==='assign')renderAssignScope(),renderAssignTable(),asModeUI();
   if(v==='checkin')renderCiAssign(),renderCiRecent();
   if(v!=='checkin'&&CAM)toggleCam();
   if(v==='grid'){renderGrid();if(!document.getElementById('impBody').hidden)impAssignOpts();}
@@ -2088,7 +2116,7 @@ function addAssign(){
   const a={id:uid(),title,type:document.getElementById('asType').value||'pre',max:mx,
     scope:document.getElementById('asScope').value,due:document.getElementById('asDue').value,
     dueTime:document.getElementById('asDue').value?document.getElementById('asDueTime').value||'23:59':'',latePolicy:document.getElementById('asLate').value};
-  a.subj=subjOf(DB).id;DB.allA.push(a);save();op('addAssign',{a});document.getElementById('asTitle').value='';document.getElementById('asDue').value='';document.getElementById('asDueTime').value='23:59';
+  a.subj=subjOf(DB).id;DB.allA.push(a);save();op('addAssign',{a});document.getElementById('asTitle').value='';document.getElementById('asDue').value='';document.getElementById('asDueTime').value='23:59';asLoadHint();
   renderAssignTable();renderQuota();toast(`สร้าง "${title}" (${typeLabel[a.type]}) แล้ว`);
 }
 function editAssign(id){
@@ -2126,6 +2154,111 @@ function renderAssignTable(){
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delAssign(b.dataset.del));
   el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editAssign(b.dataset.ed));
 }
+
+/* ============ ตามงาน (ข้อความ LINE) + ภาระงานรายห้อง ============ */
+let ASMODE='list';
+function asModeUI(){
+  document.querySelectorAll('#asModeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===ASMODE);b.setAttribute('aria-pressed',b.dataset.m===ASMODE);b.onclick=()=>{ASMODE=b.dataset.m;asModeUI();};});
+  document.querySelectorAll('[data-as="list"]').forEach(p=>p.hidden=ASMODE!=='list');
+  document.getElementById('fuPane').hidden=ASMODE!=='follow';document.getElementById('wlPane').hidden=ASMODE!=='load';
+  if(ASMODE==='follow')renderFollow();else if(ASMODE==='load')renderLoad();else asLoadHint();
+}
+function openFollow(cls){ASMODE='follow';if(cls)FU.cls=cls;showView('assign');}
+
+/* ---- ตามงาน: ค้าง = ยังไม่มีบันทึก หรือครูลงว่าขาดส่ง (ยกเว้นไม่นับ) · ไม่มีคะแนนในข้อความ ---- */
+let FU={cls:'',sel:{},mode:'count',up:false};
+function fuOwe(a,cls){return targetsOf(a).filter(s=>s.cls===cls).filter(s=>{const r=recOf(s.id,a.id);return !r||r.st==='missing';}).sort((x,y)=>(Number(x.no)||999)-(Number(y.no)||999)||thCompare(x.id,y.id));}
+function fuIsExam(a){return a.type==='mid'||a.type==='final'||Object.values(DB.scores).some(o=>isQuizRec(o[a.id]));}
+function fuItems(cls){
+  return DB.assignments.filter(a=>targetsOf(a).some(s=>s.cls===cls)).map(a=>{
+    const all=targetsOf(a).filter(s=>s.cls===cls),owe=fuOwe(a,cls),fresh=!all.some(s=>recOf(s.id,a.id)),later=!!a.due&&!isPastDue(a);
+    return {a,owe,all:all.length,fresh,later,exam:fuIsExam(a)};
+  }).filter(x=>x.owe.length&&(FU.up||!x.later)).sort((x,y)=>(x.a.due||'9999').localeCompare(y.a.due||'9999'));
+}
+function fuOn(x){const v=FU.sel[FU.cls+'|'+x.a.id];return v==null?!x.fresh&&x.a.type!=='mid'&&x.a.type!=='final':v;}   // งานที่ยังไม่เคยบันทึกใครเลย ไม่เลือกให้เอง กันตามผิดทั้งห้อง
+function fuText(L){
+  const sj=subjOf(DB),d=new Date();
+  const who=x=>FU.mode==='no'?': เลขที่ '+x.owe.map(s=>s.no||'?').join(', '):FU.mode==='name'?'\n'+x.owe.map(s=>`   • ${s.no?'เลขที่ '+s.no+' ':''}${s.name}`).join('\n'):'';
+  let link='https://aofnattakit.github.io/go/';try{if(PG&&PG.slug)link=pgUrl();}catch(e){}
+  return `📌 ตามงาน ${FU.cls}\nวิชา ${subjLabel(sj)}\n(ข้อมูลถึง ${d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})} ${hhmm(d).replace(/^.* (?=\d\d:)/,'')})\n\n`+
+    L.map((x,i)=>`${i+1}. ${x.a.title}${x.a.due?` (${x.exam?'สอบ':'กำหนดส่ง'} ${dueLabel(x.a.due)})`:''}\n   ${x.exam?'ยังไม่ได้สอบ':'ยังไม่ส่ง'} ${x.owe.length} คน${who(x)}`).join('\n\n')+
+    `\n\nเช็กงานค้างของตัวเองได้ที่ Smart Learn\n${link}\nถ้าส่งแล้วแต่ยังขึ้นว่าค้าง ให้แจ้งครู`;
+}
+function renderFollow(){
+  const el=document.getElementById('fuPane'),cl=classesList();
+  if(!cl.length||!DB.assignments.length){el.innerHTML=emptyBox('ยังไม่มีงานให้ตาม','ต้องมีรายชื่อนักเรียนและชิ้นงานในวิชานี้ก่อน','📣');return;}
+  if(!cl.includes(FU.cls))FU.cls=cl[0];
+  const items=fuItems(FU.cls),on=items.filter(fuOn),ppl=new Set(on.flatMap(x=>x.owe.map(s=>s.id))).size;
+  el.innerHTML=`<div class="ptitle"><span class="ico">📣</span><div><h2>ตามงานค้าง</h2><p class="small muted">${esc(subjLabel(subjOf(DB)))}</p></div></div>
+    <div class="col"><span class="label">ห้อง</span><div class="chips" id="fuCls">${cl.map(c=>chip(c,c,FU.cls)).join('')}</div></div>
+    <div class="col"><span class="label">งานที่จะตาม</span><div class="fu-list">${items.map(x=>`<label class="fu-it"><input type="checkbox" data-fu="${esc(x.a.id)}" ${fuOn(x)?'checked':''}><span class="grow"><b>${esc(x.a.title)}</b><small>${x.a.due?(x.exam?'สอบ ':'ส่ง ')+dueLabel(x.a.due):'ไม่มีกำหนดส่ง'}${x.later?' · ยังไม่ถึงกำหนด':''}${x.fresh?' · <span class="fu-w">ยังไม่ได้บันทึกใครเลย</span>':''}</small></span><span class="fu-n">${x.owe.length}<small>/${x.all} คน</small></span></label>`).join('')||emptyBox('ห้องนี้ไม่มีงานค้าง','','🎉')}</div>
+      <label class="fu-up"><input type="checkbox" id="fuUp" ${FU.up?'checked':''}> แสดงงานที่ยังไม่ถึงกำหนดด้วย</label></div>
+    ${items.length?`<div class="col"><span class="label">ในข้อความให้บอก</span><div class="seg fu-seg" id="fuMode">${[['count','จำนวนคน'],['no','เลขที่'],['name','ชื่อ']].map(([k,l])=>`<button type="button" data-m="${k}" class="${FU.mode===k?'on':''}" aria-pressed="${FU.mode===k}">${l}</button>`).join('')}</div>
+      ${FU.mode==='count'?'':`<p class="fu-warn">ข้อความนี้ระบุตัวนักเรียน ส่งเฉพาะในกลุ่ม LINE ของห้อง ${esc(FU.cls)}</p>`}</div>
+    <div class="col"><label for="fuTxt">ข้อความ (แก้ได้ก่อนส่ง)</label><textarea id="fuTxt" rows="${FU.mode==='name'?14:11}" ${on.length?'':'disabled'}>${on.length?esc(fuText(on)):'เลือกงานด้านบนอย่างน้อย 1 ชิ้น'}</textarea></div>
+    <div class="row fu-act"><button type="button" class="btn" id="fuCopy" ${on.length?'':'disabled'}>⧉ คัดลอกข้อความ</button><button type="button" class="btn fu-line" id="fuLine" ${on.length?'':'disabled'}>💬 ส่งเข้า LINE</button><span class="small muted">${on.length} งาน · นักเรียน ${ppl} คน</span></div>`:''}`;
+  el.querySelectorAll('#fuCls .chip').forEach(b=>b.onclick=()=>{FU.cls=b.dataset.v;FU.mode=FU.mode==='name'?'count':FU.mode;renderFollow();});
+  el.querySelectorAll('[data-fu]').forEach(c=>c.onchange=()=>{FU.sel[FU.cls+'|'+c.dataset.fu]=c.checked;const id=c.dataset.fu;renderFollow();const n=[...el.querySelectorAll('[data-fu]')].find(x=>x.dataset.fu===id);n&&n.focus({preventScroll:true});});
+  document.getElementById('fuUp').onchange=e=>{FU.up=e.target.checked;renderFollow();};
+  el.querySelectorAll('#fuMode button').forEach(b=>b.onclick=()=>{FU.mode=b.dataset.m;renderFollow();});
+  const cp=document.getElementById('fuCopy');if(!cp)return;
+  const txt=()=>document.getElementById('fuTxt').value;
+  cp.onclick=()=>fuCopy(txt()).then(ok=>toast(ok?'คัดลอกแล้ว · ไปวางในกลุ่ม LINE ได้เลย':'คัดลอกไม่ได้ ลองกดค้างที่ข้อความแล้วเลือกคัดลอก'));
+  document.getElementById('fuLine').onclick=async()=>{const m=txt(),u='https://line.me/R/share?text='+encodeURIComponent(m);
+    if(u.length>6000){await fuCopy(m);toast('ข้อความยาวเกินที่ LINE รับได้ · คัดลอกให้แล้ว ไปวางในกลุ่มได้เลย');return;}
+    window.open(u,'_blank','noopener');};
+}
+async function fuCopy(m){try{await navigator.clipboard.writeText(m);return true;}catch(e){const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e2){}t.remove();return ok;}}
+
+/* ---- ภาระงานรายห้อง: งานของครู (ทุกวิชา) + งานของครูท่านอื่นจาก cr_class_load (แสดงแค่วิชาและครู ไม่แสดงชื่องาน ไม่มีคะแนน) ---- */
+let WL={cls:'',m:'',day:'',ext:{},err:{}};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function wlClasses(){const L=DB.allS.filter(s=>DB.subjects.some(x=>inSubj(x,s))).map(s=>s.cls).filter(Boolean);return [...new Set(L)].sort(thCompare);}
+function wlSpan(m){const a=new Date(m+'-01T00:00');const from=new Date(a);from.setDate(1-((a.getDay()+6)%7));const to=new Date(a.getFullYear(),a.getMonth()+1,0);to.setDate(to.getDate()+(7-((to.getDay()+6)%7)-1));return [from,to];}
+function wlMine(cls){const g=gradeOf(cls);return DB.allA.filter(a=>a.due&&(a.scope==='all'||a.scope===cls||a.scope===g)).map(a=>({a,sj:DB.subjects.find(x=>x.id===a.subj)})).filter(x=>x.sj&&inSubj(x.sj,{cls,grade:g})).map(x=>({due:x.a.due,title:x.a.title,subj:x.sj.name,type:x.a.type,mine:true}));}
+function wlAll(cls,m){return wlMine(cls).concat(WL.ext[cls+'|'+m]||[]);}
+async function wlFetch(cls,m){
+  const k=cls+'|'+m;if(WL.ext[k]||WL.err[k]==='busy'||!PROFILE.v4||TOKEN!=='sb')return false;WL.err[k]='busy';
+  try{const [f,t]=wlSpan(m);const r=ck(await sbc().rpc('cr_class_load',{p_cls:cls,p_from:ymd(f),p_to:ymd(t)}));
+    WL.ext[k]=(r||[]).filter(x=>!x.mine).map(x=>({due:x.due,subj:x.subject,teacher:x.teacher,mine:false}));WL.err[k]='';}
+  catch(e){WL.err[k]='fail';}
+  return true;
+}
+function wlWeek(d){const x=new Date(d+'T00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x);}
+function renderLoad(){
+  const el=document.getElementById('wlPane'),cl=wlClasses();
+  if(!cl.length){el.innerHTML=emptyBox('ยังไม่มีห้องเรียน','เพิ่มรายชื่อนักเรียนและห้องในรายวิชาก่อน','🗓');return;}
+  if(!cl.includes(WL.cls))WL.cls=cl.includes(FU.cls)?FU.cls:cl[0];
+  const today=ymd(new Date());if(!WL.m)WL.m=today.slice(0,7);
+  const k=WL.cls+'|'+WL.m,[f,t]=wlSpan(WL.m),L=wlAll(WL.cls,WL.m),by={};L.forEach(x=>(by[x.due]=by[x.due]||[]).push(x));
+  const wk={};L.forEach(x=>{const w=wlWeek(x.due);wk[w]=(wk[w]||0)+1;});
+  let cells='';const weeks=[];
+  for(let d=new Date(f);d<=t;d.setDate(d.getDate()+1)){const id=ymd(d),n=(by[id]||[]).length,w=wlWeek(id);if(!weeks.includes(w))weeks.push(w);
+    cells+=`<button type="button" class="wl-d${id.slice(0,7)!==WL.m?' out':''}${id===today?' now':''}${n>=2?' hot':n?' has':''}" data-w="${w}" aria-label="${dueLabel(id)} ${n} งาน"><span>${d.getDate()}</span>${n?`<b>${n}</b>`:''}</button>`;}
+  const rng=w=>{const a=new Date(w+'T00:00'),b=new Date(a);b.setDate(b.getDate()+6);const m=x=>x.toLocaleDateString('th-TH',{month:'short'});return `${a.getDate()} ${a.getMonth()!==b.getMonth()?m(a)+' ':''}– ${b.getDate()} ${m(b)}`;};
+  const busy=weeks.filter(w=>wk[w]>=3);
+  el.innerHTML=`<div class="ptitle"><span class="ico">🗓</span><div><h2>ภาระงานรายห้อง</h2><p class="small muted">ดูก่อนสั่งงานเพิ่ม ว่าสัปดาห์ไหนนักเรียนมีงานครบกำหนดหลายชิ้น</p></div></div>
+    <div class="chips" id="wlCls">${cl.map(c=>chip(c,c,WL.cls)).join('')}</div>
+    <div class="wl-nav"><button type="button" class="btn quiet sm" data-go="-1" aria-label="เดือนก่อน">‹</button><b>${new Date(WL.m+'-01T00:00').toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</b><button type="button" class="btn quiet sm" data-go="1" aria-label="เดือนถัดไป">›</button></div>
+    <div class="wl-wrap"><div class="wl-grid">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<i>${x}</i>`).join('')}${cells}</div>
+    <div class="wl-weeks">${weeks.filter(w=>wk[w]).map(w=>`<section class="wl-w${wk[w]>=3?' busy':''}" id="wl-${w}"><h3>${rng(w)}<span>${wk[w]} งาน${wk[w]>=3?' · งานแน่น':''}</span></h3>${L.filter(x=>wlWeek(x.due)===w).sort((a,b)=>a.due.localeCompare(b.due)).map(x=>`<div class="wl-i"><em>${['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][new Date(x.due+'T00:00').getDay()]} ${Number(x.due.slice(8))}</em><span>${x.mine?`<b>${esc(x.title)}</b><small>${esc(x.subj)}</small>`:`<b>${esc(x.subj)}</b><small>${esc(x.teacher||'ครูท่านอื่น')}</small>`}</span></div>`).join('')}</section>`).join('')||emptyBox('เดือนนี้ยังไม่มีงานครบกำหนด','','🌤')}</div></div>
+    <p class="small muted">${WL.err[k]==='fail'?'โหลดงานของครูท่านอื่นไม่ได้ ตอนนี้แสดงเฉพาะงานของครู · ':''}รวมทุกวิชาที่ใช้ Smart Score และใส่กำหนดส่งไว้ · สัปดาห์ที่มีตั้งแต่ 3 งานขึ้นว่า "งานแน่น"</p>`;
+  el.querySelectorAll('#wlCls .chip').forEach(b=>b.onclick=()=>{WL.cls=b.dataset.v;renderLoad();});
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const d=new Date(WL.m+'-01T00:00');d.setMonth(d.getMonth()+ +b.dataset.go);WL.m=ymd(d).slice(0,7);renderLoad();});
+  el.querySelectorAll('.wl-d').forEach(b=>b.onclick=()=>{const w=document.getElementById('wl-'+b.dataset.w);if(!w){toast('สัปดาห์นี้ไม่มีงานครบกำหนด');return;}el.querySelectorAll('.wl-w').forEach(x=>x.classList.toggle('on',x===w));w.scrollIntoView({behavior:'smooth',block:'nearest'});});
+  if(WL.err[k]!=='fail')wlFetch(WL.cls,WL.m).then(ch=>{if(ch&&ASMODE==='load'&&curView==='assign'&&k===WL.cls+'|'+WL.m)renderLoad();});
+}
+/* ตอนสร้างชิ้นงาน: เตือนเมื่อสัปดาห์ที่เลือกมีงานอยู่แล้ว */
+function asLoadHint(){
+  const el=document.getElementById('asLoadHint'),due=document.getElementById('asDue').value,sc=document.getElementById('asScope').value;if(!el)return;
+  if(!due){el.hidden=true;return;}
+  const sb=subjOf(DB),cl=classesList().filter(c=>sc==='all'||sc===c||sc===gradeOf(c)),m=due.slice(0,7),w=wlWeek(due);
+  const put=()=>{const R=cl.map(c=>({c,n:wlAll(c,m).filter(x=>wlWeek(x.due)===w).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+    el.hidden=!R.length;if(R.length){el.classList.toggle('busy',R[0].n>=2);el.textContent=`🗓 สัปดาห์นั้นมีงานครบกำหนดอยู่แล้ว: ${R.slice(0,6).map(x=>`${x.c} ${x.n} งาน`).join(' · ')}${R.length>6?' และห้องอื่น':''}`;}};
+  put();Promise.all(cl.map(c=>wlFetch(c,m))).then(r=>{if(r.some(Boolean)&&document.getElementById('asDue').value===due)put();});
+}
+['asDue','asScope'].forEach(id=>document.getElementById(id).addEventListener('change',asLoadHint));
+
 async function delAssign(id){const a=DB.assignments.find(x=>x.id===id);if(!a)return;
   if(!await ask('ลบชิ้นงาน',`ลบ "${esc(a.title)}" และคะแนนของชิ้นนี้ทั้งหมด`,'ลบ',true))return;
   DB.assignments=DB.assignments.filter(x=>x.id!==id);
@@ -2923,7 +3056,7 @@ function renderAttSummary(cls){
 function renderRisk(){
   const el=document.getElementById('riskBox');if(!el)return;
   const list=riskList();
-  el.innerHTML=`<div class="panel-h"><div class="ptitle"><span class="ico">🚩</span><div><h2>นักเรียนที่ต้องติดตาม</h2><p>ค้างงานหรือเข้าเรียนน้อยตามเกณฑ์ในหน้าตั้งค่า</p></div></div><span class="small muted">${list.length} คน</span></div>`+
+  el.innerHTML=`<div class="panel-h"><div class="ptitle"><span class="ico">🚩</span><div><h2>นักเรียนที่ต้องติดตาม</h2><p>ค้างงานหรือเข้าเรียนน้อยตามเกณฑ์ในหน้าตั้งค่า</p></div></div><span class="row" style="align-items:center;gap:10px"><span class="small muted">${list.length} คน</span><button type="button" class="btn sm" onclick="openFollow()">📣 ตามงาน</button></span></div>`+
     (list.length?'<div class="risk">'+list.slice(0,30).map(x=>`<div class="rk-row"><div><b>${esc(x.s.name)}</b><div class="small muted">${esc(x.s.cls)} · เลขที่ ${esc(x.s.no||'-')}</div></div>
       <div class="rk-why">${x.why.map(w=>`<span class="pilltag">${esc(w)}</span>`).join('')}</div>
       <div class="small muted rk-miss">${x.miss.slice(0,3).map(a=>esc(a.title)).join(' · ')}${x.miss.length>3?' …':''}</div></div>`).join('')+'</div>'

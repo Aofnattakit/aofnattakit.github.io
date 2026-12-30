@@ -174,6 +174,7 @@
       '<div class="fld"><label for="lp">PIN 4 หลัก</label><input id="lp" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></div>' +
       '<label class="own"><input type="checkbox" id="lo1"> <span>เครื่องนี้ใช้หลายคน <small>ปิดแล้วไม่จำ</small></span></label><button class="btn" id="lb">เข้าสู่ระบบ</button><p class="err" id="le" role="alert"></p>' +
       '<p class="note">PIN อยู่บนบัตร QR ที่ครูแจก · ลืม PIN ให้แจ้งครูประจำวิชา<br>เข้าครั้งเดียว ใช้ได้ทั้ง Smart Learn และ ProofQuiz</p></form>' +
+      '<button type="button" class="insb" data-bj1-install="one"' + insHide() + '>📲 ติดตั้งแอปลงเครื่อง</button>' +
       (links.length ? '<div class="sec">' + title + '</div><div class="links">' + links.map(linkTile).join('') + '</div>' : '') + '<div data-bj1-about="smartlearn" style="margin:18px 0 8px"></div></div>';
     $('nav').hidden = true;
     try { var why = sessionStorage.getItem('bj1-why'); if (why) { $('le').textContent = why; sessionStorage.removeItem('bj1-why'); } } catch (e) {}
@@ -232,8 +233,20 @@
     bindCard();
     document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { FILTER = b.dataset.f; render(); }; });
     document.querySelectorAll('[data-jump]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = $(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+    var ix = $('insX'); if (ix) ix.onclick = function (e) { e.stopPropagation(); e.preventDefault(); ls(LS_INS, Date.now()); ix.parentElement.remove(); };
+    var ib = document.querySelector('.insbar'); if (ib) ib.onkeydown = function (e) { if (e.target === ib && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); BJ1Install.open(); } };
+    var wi = $('wif'); if (wi) wi.onclick = whatIf;
     var o = $('out'); if (o) o.onclick = function () { logout(); toast('ออกจากระบบแล้ว'); };
     var th = $('theme'); if (th) th.onclick = function () { var d = document.documentElement, n = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = n; try { localStorage.setItem('kruaof.theme', n); } catch (e) {} render(); };
+  }
+
+  /* ติดตั้งแอป (sc/install.js): แถบชวนในหน้าแรก ปิดแล้วไม่ขึ้นอีก 14 วัน · เครื่องที่ใช้หลายคนไม่ชวน */
+  var LS_INS = 'bj1learn.ins';
+  function insOn() { return !!window.BJ1Install && !BJ1Install.installed(); }
+  function insHide() { return insOn() ? '' : ' hidden'; }
+  function insBanner() {
+    if (!insOn() || ME.own || Date.now() - (+ls(LS_INS) || 0) < 14 * 864e5) return '';
+    return '<div class="insbar" data-bj1-install="one" role="button" tabindex="0"><span aria-hidden="true">📲</span><span class="t"><b>ติดตั้งแอปลงเครื่อง</b><small>เปิดจากหน้าจอโฮมได้เลย ไม่ต้องหาลิงก์</small></span><button type="button" id="insX" aria-label="ปิด ไม่ต้องชวน">✕</button></div>';
   }
 
   /* หน้าแรก */
@@ -259,7 +272,7 @@
     }).join('') + '</div></section>';
     var a = anns()[0];
     var news = a ? '<section class="card" style="margin-top:14px"><h2>ประกาศล่าสุด <button class="pill o" data-go="news">ดูทั้งหมด</button></h2>' + annHtml(a) + '</section>' : '';
-    return hero + ptTeaser() + list + subs + news;
+    return insBanner() + hero + ptTeaser() + list + subs + news;
   }
   function examPill() { return '<a class="pill w" href="../exam/' + (B && B.student && (/(\d+)/.exec(B.student.cls) || [])[1] ? '#m' + /(\d+)/.exec(B.student.cls)[1] : '') + '">📝 ทำข้อสอบ</a>'; }
   function quick() { return '<div class="row"><button class="pill o" id="qrb">▦ QR ของฉัน</button></div>'; }
@@ -303,7 +316,48 @@
     var at = s.att, att = at.n ? '<section class="card"><h2>การเข้าเรียน <small>' + at.n + ' คาบ</small></h2><div class="attn"><span class="p">' + Math.round(at.pct == null ? 100 : at.pct) + '%</span><div class="adots">' +
       s.sessions.slice(-40).map(function (x) { var m = s.marks[x.key]; return m ? '<i class="m-' + esc(m) + '" title="' + esc(x.date) + ' คาบ ' + esc(x.period) + '"></i>' : ''; }).join('') + '</div></div>' +
       '<p class="sub" style="margin:8px 0 0">มา ' + at.p + ' · สาย ' + at.l + ' · ขาด ' + at.a + ' · ลา ' + at.e + '</p></section>' : '';
-    return chips + sum + parts + chart + beh + att;
+    var wif = nW + nE ? '<button type="button" class="wifb" id="wif"><span aria-hidden="true">🧮</span><span class="t"><b>ลองคิดคะแนน</b><small>ถ้าส่งงานที่เหลือ คะแนนจะเป็นเท่าไร</small></span><span class="go" aria-hidden="true">›</span></button>' : '';
+    return chips + sum + wif + parts + chart + beh + att;
+  }
+  /* ---------- ลองคิดคะแนน: ใส่คะแนนสมมติ แล้วคิดด้วยสูตรเดียวกับ Smart Score (SLGrade.build) บนสำเนาข้อมูล
+     ไม่บันทึก ไม่ส่งไปที่ใด · งานเลยกำหนดคิดเป็นส่งช้าตามกติกาครู · ข้อสอบคิดเป็นปกติ (ProofQuiz ลงคะแนนเป็น ok เสมอ) ---------- */
+  function wifCalc(sid, vals) {
+    var v = JSON.parse(JSON.stringify(VIEW)), sj = v.subjects.filter(function (x) { return String(x.id) === String(sid); })[0];
+    var cur = B.subjects.filter(function (x) { return x.id === sid; })[0], d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    var now = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00';
+    sj.scores = sj.scores || {};
+    cur.items.forEach(function (it) { if (vals[it.a.id] == null) return; sj.scores[it.a.id] = { score: vals[it.a.id], st: it.past && !examOf(it) ? 'late' : 'ok', at: now, note: '' }; });
+    return SLGrade.build(v).subjects.filter(function (x) { return x.id === sid; })[0];
+  }
+  function whatIf() {
+    var s = B.subjects.filter(function (x) { return x.id === SUBJ; })[0] || B.subjects[0], sid = s.id, vals = {}, from = s.g;
+    var L = s.items.filter(function (it) { return !it.done && !(it.r && it.r.st === 'excused'); });
+    var d = document.createElement('div'); d.className = 'sheet wif'; d.id = 'rwSheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'ลองคิดคะแนน');
+    d.innerHTML = '<div class="sh-in"><div class="sh-h"><b>ลองคิดคะแนน</b><span class="sub">' + esc(s.label) + '</span><button class="x" aria-label="ปิด">✕</button></div>' +
+      '<div class="wsum" id="wSum" aria-live="polite"></div><p class="wnote">คะแนนสมมติ ไม่ถูกบันทึก คะแนนจริงไม่เปลี่ยน</p>' +
+      '<div class="wact"><button class="pill o sm" id="wFull">ใส่เต็มทุกชิ้น</button><button class="pill o sm" id="wClr">ล้าง</button></div>' +
+      L.map(function (it, i) {
+        var ex = examOf(it), late = it.past && !ex && it.a.latePolicy !== 'none' && (s.settings.late || {}).mode !== 'none';
+        return '<div class="wi"><label for="w' + i + '"><b>' + esc(it.a.title) + '</b><small>' + esc(SLGrade.TYPE_NAME[it.a.type] || '') + (late ? ' · <span class="lt">เลยกำหนด คิดแบบส่งช้า</span>' : '') + '</small></label>' +
+          '<span class="wn"><button type="button" data-w="-1" data-i="' + i + '" aria-label="ลดคะแนน ' + esc(it.a.title) + '">−</button><input id="w' + i + '" data-i="' + i + '" type="number" inputmode="numeric" min="0" max="' + esc(it.a.max) + '" step="1" placeholder="–"><button type="button" data-w="1" data-i="' + i + '" aria-label="เพิ่มคะแนน ' + esc(it.a.title) + '">+</button><small>/' + esc(it.a.max) + '</small></span></div>';
+      }).join('') + '</div>';
+    document.body.appendChild(d);
+    var inp = function (i) { return d.querySelector('input[data-i="' + i + '"]'); };
+    function paint() {
+      var n = Object.keys(vals).length, r = n ? wifCalc(sid, vals) : s, g = r.g, df = g.total - from.total, W = from.wsum || 1;
+      var full = L.filter(function (it) { return vals[it.a.id] > 0 && g.raw && g.parts[it.a.type].got > g.parts[it.a.type].w; });
+      $('wSum').innerHTML = '<div class="wr"><span>ตอนนี้<b>' + from.total + '</b></span><span class="ar" aria-hidden="true">→</span><span class="to">ถ้าได้ตามนี้<b>' + g.total + '</b></span><span class="of">จาก ' + from.wsum + (n && df ? '<b class="' + (df > 0 ? 'up' : 'dn') + '">' + (df > 0 ? '+' : '−') + Math.abs(df) + '</b>' : '') + '</span></div>' +
+        '<div class="wbar"><i class="a" style="width:' + Math.min(100, Math.max(from.total, g.total) / W * 100) + '%"></i><i class="b" style="width:' + Math.min(100, Math.min(from.total, g.total) / W * 100) + '%"></i></div>' +
+        (full.length ? '<p class="sub">' + esc(SLGrade.TYPE_NAME[full[0].a.type]) + 'เต็ม ' + g.parts[full[0].a.type].w + ' คะแนนแล้ว ส่วนที่เกินไม่นับ</p>' : !n ? '<p class="sub">ใส่คะแนนที่คิดว่าจะได้ในงานด้านล่าง</p>' : '');
+    }
+    function set(i, x) { var it = L[i]; if (x === '' || x == null || isNaN(x)) delete vals[it.a.id]; else vals[it.a.id] = Math.max(0, Math.min(Number(it.a.max) || 0, Math.round(Number(x)))); }
+    function sync(i) { var v = vals[L[i].a.id]; inp(i).value = v == null ? '' : v; }
+    L.forEach(function (it, i) { var e = inp(i); e.oninput = function () { set(i, e.value); paint(); }; e.onblur = function () { sync(i); }; });
+    d.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i, v = vals[L[i].a.id]; set(i, v == null ? (b.dataset.w === '1' ? 1 : 0) : v + +b.dataset.w); sync(i); paint(); }; });
+    $('wFull').onclick = function () { L.forEach(function (it, i) { set(i, it.a.max); sync(i); }); paint(); };
+    $('wClr').onclick = function () { vals = {}; L.forEach(function (it, i) { sync(i); }); paint(); };
+    d.querySelector('.x').onclick = function () { d.remove(); }; d.onclick = function (e) { if (e.target === d) d.remove(); };
+    paint(); d.querySelector('.x').focus();
   }
   function donut(b, pts, w) {
     var seg = [[b.ok, '#14a38b'], [b.late, '#f0a33a'], [b.miss, '#e04b4b'], [b.pend, '#c9dced']], tot = seg.reduce(function (n, x) { return n + x[0]; }, 0), r = 46, c = 2 * Math.PI * r, off = 0;
@@ -428,7 +482,7 @@
     var tl = [];
     pages.forEach(function (p) { (p.links || []).forEach(function (l) { if (!tl.some(function (x) { return x.url === l.url; }) && !base.some(function (x) { return x.url === l.url; })) tl.push({ name: l.name, sub: l.sub || p.teacher, emoji: l.emoji, url: l.url }); }); });
     return '<section class="card"><h2>' + esc(s.name) + '</h2><div class="sub">' + esc(s.cls) + (s.no ? ' · เลขที่ ' + esc(s.no) : '') + ' · <span class="mono">' + esc(s.id) + '</span></div>' +
-      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="pill g" id="qrb">▦ แสดง QR ของฉัน</button><button class="pill o" id="theme">' + (document.documentElement.dataset.theme === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด') + '</button></div>' +
+      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="pill g" id="qrb">▦ แสดง QR ของฉัน</button><button class="pill o" id="theme">' + (document.documentElement.dataset.theme === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด') + '</button><button class="pill o" data-bj1-install="one"' + insHide() + '>📲 ติดตั้งแอป</button></div>' +
       '<p class="sub" style="margin:8px 0 0">ลืมบัตร? เปิด QR นี้ให้ครูสแกนส่งงานแทนได้</p></section>' +
       '<div class="sec">ทำข้อสอบและเรียนเพิ่ม</div><div class="links">' + exam.map(function (l) { return linkTile(Object.assign({}, l, { sub: 'สอบหลังเรียน · กดเพื่อเข้าสอบ' })).replace('class="lk', 'class="lk big'); }).join('') + rest.map(linkTile).join('') + '</div>' +
       (tl.length ? '<div class="sec">ลิงก์จากครู</div><div class="links">' + tl.map(linkTile).join('') + '</div>' : '') +
