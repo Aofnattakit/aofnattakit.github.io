@@ -63,7 +63,7 @@ if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_stude
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="../sc/stumis-import.js"></script>
-<script src="../sc/about.js?v=1798532359"></script>
+<script src="../sc/about.js?v=1798596152"></script>
 <style>
 /* Layout: bright school-portal look — deep-blue hero band with wave and pill nav on top, frosted glass panels on a sky gradient, vivid colour tiles for the numbers */
 :root{
@@ -571,7 +571,14 @@ body.scanning{overflow:hidden}
 .sov-res .found{background:#fff}.sov-res .recent{background:rgba(255,255,255,.96);border-radius:14px;padding:8px}
 .sov-res .recent:empty{display:none}
 .sov-bar{display:flex;gap:8px}.sov-bar .btn{flex:1;min-height:48px}.sov-bar .btn.quiet{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
-.gd-mode{margin:0 0 14px;max-width:360px}
+.gd-mode{margin:0 0 14px;max-width:520px}
+.lt{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--warn-soft);font-size:.75rem;font-weight:600}
+.src{font-size:.8rem;white-space:nowrap}.src.pq{color:#5163d4;font-weight:600}
+.gl-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.gl-day{flex:none;border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center;background:var(--surface-solid)}
+.gl-day b{display:block;font:800 1.15rem var(--f-mono,monospace);color:var(--accent)}.gl-day span{font-size:.75rem;color:var(--muted)}
+table.gl-t td,table.gl-t th{white-space:nowrap}table.gl-t td.name{white-space:normal;min-width:160px}table.gl-t tr[data-gs]{cursor:pointer}
+tr.gl-h td{background:var(--accent-soft);font-weight:700;font-size:.85rem}
+
 .adj-chips{display:flex;flex-wrap:wrap;gap:6px}.adj-prev{padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.95rem}
 .ga-ctl{align-items:flex-end}
 .ga-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ga-legend .ga{padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
@@ -967,7 +974,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
     <div><h1>ตารางคะแนน</h1><p id="gdHeadP">กรอกคะแนนทั้งห้องในตารางเดียว กด <span class="kbd">Enter</span> เพื่อลงไปคนถัดไป แล้วกดบันทึกครั้งเดียว</p></div>
     <button class="btn" id="gdSaveBtn" onclick="gridSave()">บันทึกทั้งหมด</button>
   </div>
-  <div class="seg gd-mode" id="gdModeSeg"><button type="button" data-m="one">📝 ทีละงาน</button><button type="button" data-m="all">📊 ทุกงาน</button></div>
+  <div class="seg gd-mode" id="gdModeSeg"><button type="button" data-m="one">📝 ทีละงาน</button><button type="button" data-m="all">📊 ทุกงาน</button><button type="button" data-m="log">🕒 ประวัติการส่ง</button></div>
   <div class="panel stack" id="impPanel">
     <div class="panel-h" style="margin:0"><div class="ptitle"><span class="ico">📤</span><div><h2>อัปโหลดคะแนนจากไฟล์</h2><p>คะแนนสอบหรือแบบทดสอบที่ได้เป็นคะแนนรวมมาแล้ว ใช้ไฟล์ Excel, CSV, ผลแบบทดสอบ Google Forms หรือวางจากตาราง</p></div></div>
       <button class="btn quiet sm" id="impTgl" onclick="impToggle()">เปิด</button></div>
@@ -990,6 +997,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
   </div>
 
   <div class="panel stack" id="gdAll" hidden></div>
+  <div class="panel stack" id="gdLog" hidden></div>
   <div class="panel stack" id="gdOne">
     <div class="row">
       <div class="col" style="flex:2 1 260px"><label for="gdAssign">ชิ้นงาน</label><select id="gdAssign" onchange="renderGrid()"></select></div>
@@ -2393,7 +2401,7 @@ async function scanPhoto(e){
 /* ============ GRID ENTRY ============ */
 let GRID={aid:null,cls:'__all',dirty:{}};
 function renderGrid(){
-  gdModeUI();if(GDMODE==='all'){renderGridAll();return;}
+  gdModeUI();if(GDMODE==='all'){renderGridAll();return;}if(GDMODE==='log'){renderGridLog();return;}
   const sa=document.getElementById('gdAssign'),sc=document.getElementById('gdCls');
   if(!DB.assignments.length){sa.innerHTML='<option value="">ยังไม่มีชิ้นงาน</option>';document.getElementById('gdTable').innerHTML=emptyBox('ยังไม่มีชิ้นงาน','สร้างชิ้นงานก่อน','📚');return;}
   const prevA=sa.value||GRID.aid||DB.assignments[DB.assignments.length-1].id;
@@ -2404,13 +2412,15 @@ function renderGrid(){
   sc.value=[...sc.options].some(o=>o.value===prevC)?prevC:'__all';GRID.cls=sc.value;
   const a=DB.assignments.find(x=>x.id===GRID.aid);
   const list=targetsOf(a).filter(s=>GRID.cls==='__all'||s.cls===GRID.cls).sort((x,y)=>thCompare(x.cls,y.cls)||Number(x.no||0)-Number(y.no||0));
+  if(GRID.byAt)list.sort((x,y)=>{const p=(recOf(x.id,a.id)||{}).at||'9999',q=(recOf(y.id,a.id)||{}).at||'9999';return p<q?-1:p>q?1:0;});
   const el=document.getElementById('gdTable');
   if(!list.length){el.innerHTML=emptyBox('ไม่มีนักเรียนในขอบเขตงานนี้','','👥');return;}
-  el.innerHTML=`<table class="grid-t"><thead><tr><th class="num">เลขที่</th><th>ชื่อ</th><th>ห้อง</th><th style="width:110px">คะแนน / ${a.max}</th><th style="width:150px">สถานะ</th><th></th></tr></thead><tbody>`+
+  el.innerHTML=`<table class="grid-t"><thead><tr><th class="num">เลขที่</th><th>ชื่อ</th><th>ห้อง</th><th style="width:110px">คะแนน / ${a.max}</th><th style="width:150px">สถานะ</th><th><button type="button" class="btn text sm" id="gdByAt" title="เรียงตามเวลาส่ง">ส่งเมื่อ ${GRID.byAt?"▲":"⇅"}</button></th><th></th></tr></thead><tbody>`+
     list.map((s,i)=>{const d=GRID.dirty[s.id];const r=d||recOf(s.id,a.id);const st=r?r.st:'';
       return `<tr data-sid="${esc(s.id)}" class="${d?'dirty':''}"><td class="num">${esc(s.no||'')}</td><td class="name">${esc(s.name)}</td><td>${esc(s.cls)}</td>
       <td><input class="gin mono" data-i="${i}" type="number" step="1" min="0" value="${r&&r.score!=null?r.score:''}" ${st==='excused'||st==='missing'?'disabled':''}></td>
       <td><select class="gst">${[['','ยังไม่ส่ง'],['ok','ส่งแล้ว'],['late','ส่งช้า'],['missing','ขาดส่ง'],['excused','ยกเว้น']].map(([v,l])=>`<option value="${v}" ${v===st?'selected':''}>${l}</option>`).join('')}</select></td>
+      <td class="small" style="white-space:nowrap">${(()=>{const r0=recOf(s.id,a.id);return r0&&r0.at?esc(atLabel(r0.at))+lateTag(a,r0)+(r0.note==='ProofQuiz'?' <span class="src pq">🧪</span>':''):'<span class="muted">—</span>';})()}</td>
       <td class="act"><button class="btn text sm" data-hist="${esc(s.id)}">ประวัติ</button></td></tr>`;}).join('')+'</tbody></table>';
   const ins=[...el.querySelectorAll('.gin')];
   ins.forEach((inp,i)=>{
@@ -2421,6 +2431,7 @@ function renderGrid(){
   el.querySelectorAll('.gst').forEach(sel=>sel.onchange=()=>{const tr=sel.closest('tr');const inp=tr.querySelector('.gin');
     inp.disabled=sel.value==='missing'||sel.value==='excused';if(inp.disabled)inp.value='';gridMark(tr,a);});
   el.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>openRecEditor(b.dataset.hist,a.id));
+  const ba=document.getElementById('gdByAt');if(ba)ba.onclick=()=>{GRID.byAt=!GRID.byAt;renderGrid();};
   gridDirtyLabel();
 }
 function gridMark(tr,a){
@@ -2454,16 +2465,62 @@ function gridSave(){
   save();op('bulkSetScores',{items});GRID.dirty={};toast(`บันทึก ${items.length} คนแล้ว`);renderGrid();
 }
 
+/* ---------- เวลาส่งงาน ---------- */
+function atLabel(at,noDay){if(!at)return '';const d=new Date(String(at).replace(' ','T'));if(isNaN(d))return String(at);
+  return d.toLocaleDateString('th-TH',noDay?{day:'numeric',month:'short'}:{weekday:'short',day:'numeric',month:'short'})+' '+String(at).slice(11,16);}
+function lateTag(a,r){if(!r||r.st!=='late')return '';const n=lateDays(a,r.at);return n?` <span class="lt">ช้า ${n} วัน</span>`:' <span class="lt">ส่งช้า</span>';}
+const GLOG={range:'7',cls:'__all',aid:'__all',lim:300};
+function glogRows(){
+  const A={};DB.assignments.forEach(a=>A[a.id]=a);const S={};DB.allS.forEach(s=>S[s.id]=s);(DB.moved||[]).forEach(s=>{if(!S[s.id])S[s.id]=Object.assign({moved:true},s);});
+  const today=nowStr().slice(0,10);const day=n=>{const d=new Date(today+'T00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);};
+  const from=GLOG.range==='today'?today:GLOG.range==='yday'?day(1):GLOG.range==='7'?day(6):GLOG.range==='30'?day(29):'';const to=GLOG.range==='yday'?day(1):'';
+  const out=[];Object.entries(DB.scores||{}).forEach(([sid,m])=>{const s=S[sid];if(!s)return;
+    if(GLOG.cls!=='__all'&&s.cls!==GLOG.cls)return;
+    Object.entries(m||{}).forEach(([aid,r])=>{const a=A[aid];if(!a||!r||!r.at)return;if(GLOG.aid!=='__all'&&aid!==GLOG.aid)return;
+      const d=String(r.at).slice(0,10);if(from&&d<from)return;if(to&&d>to)return;out.push({s,a,r,d});});});
+  return out.sort((x,y)=>String(y.r.at).localeCompare(String(x.r.at))||thCompare(x.s.cls,y.s.cls)||Number(x.s.no||0)-Number(y.s.no||0));
+}
+function renderGridLog(){
+  const box=document.getElementById('gdLog');const R=glogRows();const cls=classesList();
+  const days={};R.forEach(x=>{days[x.d]=(days[x.d]||0)+1;});
+  const dk=Object.keys(days).sort().reverse();
+  const src=r=>r.note==='ProofQuiz'?'<span class="src pq">🧪 ProofQuiz</span>':'<span class="src">🧑‍🏫 ครู</span>';
+  let html=`<div class="row ga-ctl">
+    <div class="col" style="flex:2 1 260px"><span class="label">ช่วงเวลา</span><div class="chips" id="glRange">${[['today','วันนี้'],['yday','เมื่อวาน'],['7','7 วัน'],['30','30 วัน'],['all','ทั้งหมด']].map(([v,l])=>`<button class="chip ${GLOG.range===v?'active':''}" data-r="${v}">${l}</button>`).join('')}</div></div>
+    <div class="col" style="flex:1 1 130px"><label for="glCls">ห้อง</label><select id="glCls"><option value="__all">ทุกห้อง</option>${cls.map(c=>`<option ${c===GLOG.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="col" style="flex:2 1 200px"><label for="glA">ชิ้นงาน</label><select id="glA"><option value="__all">ทุกชิ้นงาน</option>${DB.assignments.map(a=>`<option value="${a.id}" ${a.id===GLOG.aid?'selected':''}>${esc(a.title)}</option>`).join('')}</select></div>
+    <button class="btn quiet sm" onclick="glogExport()" style="align-self:flex-end">⬇ ดาวน์โหลด Excel</button></div>`;
+  html+=`<div class="gl-days">${dk.length?dk.slice(0,14).map(d=>`<div class="gl-day"><b>${days[d]}</b><span>${esc(dueLabel(d))}</span></div>`).join(''):''}</div>`;
+  if(!R.length){box.innerHTML=html+emptyBox('ไม่มีการส่งงานในช่วงนี้','ลองเลือก "ทั้งหมด" หรือเปลี่ยนห้อง/ชิ้นงาน','🕒');}
+  else{let cur='';const rows=R.slice(0,GLOG.lim).map(x=>{let h='';if(x.d!==cur){cur=x.d;h=`<tr class="gl-h"><td colspan="6">${esc(new Date(x.d+'T00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${days[x.d]} รายการ</td></tr>`;}
+      return h+`<tr data-gs="${esc(x.s.id)}" data-ga="${x.a.id}"><td class="mono">${esc(String(x.r.at).slice(11,16))}</td><td class="name">${esc(x.s.name)}${x.s.moved?' <small class="muted">(ย้ายออก)</small>':''}<small class="muted"> · ${esc(x.s.cls)} #${esc(x.s.no||'-')}</small></td>
+        <td>${esc(x.a.title)}</td><td>${stChip(x.a,x.r)}${lateTag(x.a,x.r)}</td><td class="num mono">${x.r.score!=null&&x.r.st!=='missing'?x.r.score+'<small>/'+x.a.max+'</small>':'—'}</td><td>${src(x.r)}</td></tr>`;}).join('');
+    box.innerHTML=html+`<p class="small muted" style="margin:0">${R.length} รายการ · เวลาคือตอนที่ครูสแกน/กรอก หรือตอนส่งข้อสอบ ProofQuiz · แตะแถวเพื่อแก้</p>
+      <div class="tablewrap"><table class="gl-t"><thead><tr><th>เวลา</th><th>นักเรียน</th><th>ชิ้นงาน</th><th>สถานะ</th><th class="num">คะแนน</th><th>บันทึกโดย</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${R.length>GLOG.lim?`<button class="btn quiet sm" id="glMore">แสดงเพิ่ม (${R.length-GLOG.lim} รายการ)</button>`:''}`;}
+  box.querySelectorAll('#glRange [data-r]').forEach(b=>b.onclick=()=>{GLOG.range=b.dataset.r;GLOG.lim=300;renderGridLog();});
+  document.getElementById('glCls').onchange=e=>{GLOG.cls=e.target.value;renderGridLog();};
+  document.getElementById('glA').onchange=e=>{GLOG.aid=e.target.value;renderGridLog();};
+  const m=document.getElementById('glMore');if(m)m.onclick=()=>{GLOG.lim+=300;renderGridLog();};
+  box.querySelectorAll('tr[data-gs]').forEach(tr=>tr.onclick=()=>{if(DB.allS.some(s=>s.id===tr.dataset.gs))openRecEditor(tr.dataset.gs,tr.dataset.ga);});
+}
+function glogExport(){
+  if(typeof XLSX==='undefined'){toast('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อสร้างไฟล์ Excel');return;}
+  const lab={ok:'ส่งแล้ว',late:'ส่งช้า',missing:'ขาดส่ง',excused:'ยกเว้น'};
+  const rows=[['วันที่','เวลา','ห้อง','เลขที่','เลขประจำตัว','ชื่อ-สกุล','ชิ้นงาน','สถานะ','ช้า (วัน)','คะแนน','เต็ม','บันทึกโดย']].concat(glogRows().map(x=>[x.d,String(x.r.at).slice(11,16),x.s.cls,x.s.no,x.s.id,x.s.name,x.a.title,lab[x.r.st]||x.r.st,x.r.st==='late'?lateDays(x.a,x.r.at):'',x.r.st==='missing'?'':x.r.score,x.a.max,x.r.note==='ProofQuiz'?'ProofQuiz':'ครู']));
+  const sj=subjOf(DB);xlsxDownload(`ประวัติการส่งงาน-${(sj&&sj.name)||'วิชา'}.xlsx`,[['ประวัติการส่งงาน',rows]]);
+}
+
 /* ---------- ตารางคะแนน: โหมดทุกงาน + ปรับคะแนนทั้งห้อง ---------- */
-let GDMODE=lsGet('ssv4s_gd_mode')==='all'?'all':'one', GDALL={cls:'__all',sort:'no',q:''};
+let GDMODE=['all','log'].includes(lsGet('ssv4s_gd_mode'))?lsGet('ssv4s_gd_mode'):'one', GDALL={cls:'__all',sort:'no',q:''};
 const ADJ=[];
 function gdSetMode(m){GDMODE=m;lsSet('ssv4s_gd_mode',m);renderGrid();}
 function gdModeUI(){
   document.querySelectorAll('#gdModeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===GDMODE);b.onclick=()=>gdSetMode(b.dataset.m);});
   const one=GDMODE==='one';
   document.getElementById('gdOne').hidden=!one;document.getElementById('impPanel').hidden=!one;document.getElementById('gdSaveBtn').hidden=!one;
-  document.getElementById('gdAll').hidden=one;
-  document.getElementById('gdHeadP').innerHTML=one?'กรอกคะแนนทั้งห้องในตารางเดียว กด <span class="kbd">Enter</span> เพื่อลงไปคนถัดไป แล้วกดบันทึกครั้งเดียว':'ดูคะแนนทุกชิ้นงานของวิชานี้ในตารางเดียว แตะช่องเพื่อแก้ แตะชื่อเพื่อดูสรุปรายคน';
+  document.getElementById('gdAll').hidden=GDMODE!=='all';document.getElementById('gdLog').hidden=GDMODE!=='log';
+  document.getElementById('gdHeadP').innerHTML=one?'กรอกคะแนนทั้งห้องในตารางเดียว กด <span class="kbd">Enter</span> เพื่อลงไปคนถัดไป แล้วกดบันทึกครั้งเดียว':GDMODE==='log'?'ดูว่านักเรียนคนไหนส่งงานอะไร เมื่อไหร่ เรียงจากล่าสุด':'ดูคะแนนทุกชิ้นงานของวิชานี้ในตารางเดียว แตะช่องเพื่อแก้ แตะชื่อเพื่อดูสรุปรายคน';
   const u=document.getElementById('gdAdjUndo');if(u){const last=ADJ[ADJ.length-1];u.hidden=!last;if(last)u.textContent=`↶ ย้อนการปรับล่าสุด (${last.label})`;}
 }
 // ± ปรับคะแนนทั้งห้อง: เฉพาะคนที่ส่งแล้ว/ส่งช้าและมีคะแนน · ไม่เกินเต็ม ไม่ต่ำกว่า 0
@@ -2546,7 +2603,7 @@ function gaStudent(sid){
   const x=gaRows().find(r=>r.s.id===sid)||(()=>{const o=GDALL.q;GDALL.q='';const r=gaRows().find(r=>r.s.id===sid);GDALL.q=o;return r;})();if(!x)return;
   openModal({title:'สรุปคะแนนรายคน',ok:'ปิด',cancel:'',body:`<div class="stack"><div><b style="font-size:1.1rem">${esc(x.s.name)}</b><div class="small muted">${esc(x.s.cls)} · เลขที่ ${esc(x.s.no||'-')} · ${esc(x.s.id)}</div></div>
     <div class="mini"><div class="tile t-teal"><div class="tn">${x.got}/${x.max}</div><div class="tl">คะแนนรวม</div></div><div class="tile t-orange"><div class="tn">${x.left}</div><div class="tl">งานค้าง</div></div></div>
-    <div class="ga-list">${x.cells.filter(Boolean).map(c=>`<div class="ga-li"><span>${esc(c.a.title)}<small class="muted"> · เต็ม ${c.a.max}</small></span>${stChip(c.a,c.r)}<b class="mono">${c.r&&c.r.score!=null&&c.r.st!=='missing'?c.e.got:'—'}</b></div>`).join('')}</div></div>`});
+    <div class="ga-list">${x.cells.filter(Boolean).map(c=>`<div class="ga-li"><span>${esc(c.a.title)}<small class="muted"> · เต็ม ${c.a.max}</small></span>${stChip(c.a,c.r)}<b class="mono">${c.r&&c.r.score!=null&&c.r.st!=='missing'?c.e.got:'—'}</b>${c.r&&c.r.at?`<small class="muted" style="grid-column:1/-1">ส่งเมื่อ ${esc(atLabel(c.r.at))}${lateTag(c.a,c.r)}</small>`:''}</div>`).join('')}</div></div>`});
   const cb=document.getElementById('mCancel');if(cb)cb.hidden=true;
 }
 function gaExport(){

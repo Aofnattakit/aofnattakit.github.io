@@ -15,6 +15,8 @@
 
   /* ---------- ตัวช่วย ---------- */
   function $(id) { return document.getElementById(id); }
+  function atTH(at) { var d = new Date(String(at).replace(' ', 'T')); if (isNaN(d)) return String(at);
+    try { return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }) + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) + ' น.'; } catch (e) { return String(at); } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function firstName(n) { return String(n || '').replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|นาย|น\.ส\.)\s*/, '').split(/\s+/)[0]; }
@@ -270,7 +272,7 @@
       return '<div class="grp"><i class="dot" style="background:' + COLOR[t] + '"></i>' + esc(SLGrade.TYPE_NAME[t]) + '<span class="sub">' + p.pts + ' / ' + p.w + ' คะแนน</span></div>' + L.map(function (it) {
         var a = it.a, pct = it.got != null && a.max ? Math.min(100, it.got / a.max * 100) : 0;
         var ex = examOf(it), tag = ex && it.r && it.r.st === 'missing' ? '<span class="st missing">ขาดสอบ</span>' : ex && ex.st !== 'done' && !it.r ? '<span class="st no">ยังไม่ได้สอบ</span>' + (ex.st === 'open' ? ' <a class="st go" href="' + esc(examUrl(ex.e)) + '">ไปสอบ ›</a>' : '') : stTag(it, set);
-        return '<div class="hb"><span class="name">' + esc(a.title) + '<small>' + (a.due ? (ex ? 'สอบ ' : 'ส่ง ') + dueLabel(a.due) + ' · ' : '') + tag + '</small></span>' +
+        return '<div class="hb"><span class="name">' + esc(a.title) + '<small>' + (a.due ? (ex ? 'สอบ ' : 'ส่ง ') + dueLabel(a.due) + ' · ' : '') + tag + (it.r && it.r.at && it.r.st !== 'missing' && it.r.st !== 'excused' ? ' <span class="sent">✓ ' + (ex ? 'สอบเมื่อ ' : 'ส่งเมื่อ ') + esc(atTH(it.r.at)) + '</span>' : '') + '</small></span>' +
           '<span class="sc">' + (it.got != null ? it.got : '—') + '<small>/' + esc(a.max) + '</small>' + (it.pen ? '<span class="pen">หักส่งช้า (เดิม ' + esc(it.raw) + ')</span>' : '') + '</span>' +
           '<span class="trk"><i style="width:' + pct + '%;background:' + COLOR[t] + '"></i></span></div>';
       }).join('');

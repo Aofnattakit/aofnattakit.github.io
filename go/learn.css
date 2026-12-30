@@ -211,3 +211,5 @@ html[data-theme="dark"] .demo{background:#3a2b12;color:#f4c06a}
 #scanOk .so-tx{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14.5px}#scanOk .so-tx b{font-size:16px}
 #scanOk .so-tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){#scanOk{transition:none}}
+
+.sent{display:inline-block;margin-left:4px;color:#14a38b;font-weight:600;white-space:nowrap}
