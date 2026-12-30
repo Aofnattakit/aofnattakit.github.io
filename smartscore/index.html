@@ -63,7 +63,7 @@ if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_stude
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="../sc/stumis-import.js"></script>
-<script src="../sc/about.js?v=1798611020"></script>
+<script src="../sc/about.js?v=1798612885"></script>
 <script src="../sc/install.js?v=1798611020" data-app="smartscore"></script>
 <style>
 /* Layout: bright school-portal look — deep-blue hero band with wave and pill nav on top, frosted glass panels on a sky gradient, vivid colour tiles for the numbers */
@@ -615,6 +615,8 @@ table.sf-t td,table.sf-t th{vertical-align:middle}table.sf-t tbody tr{cursor:poi
   body.sf-printing .panel{break-inside:avoid;box-shadow:none}
 }
 .gd-mode{margin:0 0 14px;max-width:520px}
+/* แถบติดตั้งแอป */
+#insHome:empty{display:none}.ins-bar{display:flex;align-items:center;gap:12px;background:var(--surface-solid);border:1px solid var(--line-strong);border-radius:16px;padding:8px 6px 8px 14px;font-size:1.4rem}.ins-bar .grow{font-size:.98rem;line-height:1.35;min-width:0}.ins-bar small{display:block;color:var(--muted);font-size:.86rem}.ins-bar .btn{min-height:44px}.ins-x{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;flex:none}
 /* ตามงาน + ภาระงาน */
 .fu-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface-solid);overflow:hidden}
 .fu-it{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;cursor:pointer;border-top:1px solid var(--line);font-weight:400;color:var(--ink)}.fu-it:first-child{border-top:0}
@@ -976,6 +978,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 
 <!-- ================= HOME ================= -->
 <section class="view active" data-view="home">
+  <div class="t-only" id="insHome"></div>
   <div class="stats" id="overview"></div>
   <div class="panel t-only" id="riskBox"></div>
 
@@ -1826,6 +1829,14 @@ addEventListener('popstate',e=>{const st=e.state||{};const sh=document.getElemen
   if(!mnavOn())return;const v=st.v||'home';if(v!==curView&&!st.sf&&!st.scan&&!st.ptscan){M_POP=true;try{showView(v);}finally{M_POP=false;}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const sh=document.getElementById('mSheet');if(sh&&!sh.hidden)mSheetClose();}});
 addEventListener('resize',()=>{try{mnavSync();}catch(e){}});
+/* แถบชวนติดตั้งแอปในหน้าแรกของครู: ปิดแล้วไม่ขึ้นอีก 14 วัน · เปิดจากแอปที่ติดตั้งแล้วไม่ขึ้น */
+function insHome(){
+  const el=document.getElementById('insHome');if(!el)return;
+  const on=!!TOKEN&&!isPublic()&&window.BJ1Install&&!BJ1Install.installed()&&Date.now()-(Number(lsGet('ssv4_ins'))||0)>14*864e5;
+  el.innerHTML=on?`<div class="ins-bar"><span aria-hidden="true">📲</span><div class="grow"><b>ติดตั้ง Smart Score ลงเครื่อง</b><small>เปิดจากไอคอนได้เลย ไม่ต้องหาลิงก์</small></div><button type="button" class="btn sm" data-bj1-install="one">ติดตั้ง</button><button type="button" class="ins-x" aria-label="ปิด ไม่ต้องชวน">✕</button></div>`:'';
+  const x=el.querySelector('.ins-x');if(x)x.onclick=()=>{lsSet('ssv4_ins',String(Date.now()));el.innerHTML='';};
+}
+addEventListener('appinstalled',()=>{const e=document.getElementById('insHome');if(e)e.innerHTML='';});
 function showView(v){
   if(v==='me'){if(!STU){openStuLogin();return;}if(!isPublic())setPublic(true);}
   else if(v!=='home'&&!TOKEN){openLogin();return;}
@@ -1849,7 +1860,7 @@ function showView(v){
   if(v==='me')renderMe();
   document.getElementById('hero').hidden=v!=='home';
   if(!M_POP&&mnavOn()){try{const cv=(history.state||{}).v||'home';if(cv!==v)history.pushState({v},'');}catch(e){}}
-  if(v==='home'){refreshPill();if(!isPublic())renderRisk();}
+  if(v==='home'){refreshPill();insHome();if(!isPublic())renderRisk();}
   renderSubjBar();
   window.scrollTo(0,0);
 }
@@ -4048,12 +4059,12 @@ function accessModal(st){
   const em=esc(st.email||'');
   const sw=`<p class="small"><a href="#" onclick="switchAccount();return false">ใช้บัญชี Google อื่น</a></p>`;
   if(st.request==='pending')return openModal({title:'⏳ รออนุมัติ',ok:'เช็กอีกครั้ง',cancel:'ปิด',
-    body:`<p>ส่งคำขอของ <b>${em}</b> แล้ว รอหัวหน้ากลุ่มสาระกดอนุมัติ</p><p class="small muted">ได้รับอนุมัติแล้ว กด "เช็กอีกครั้ง" หรือเปิดหน้านี้ใหม่ได้เลย</p>${sw}`,
+    body:`<p>ส่งคำขอของ <b>${em}</b> แล้ว รอหัวหน้ากลุ่มสาระกดอนุมัติ</p><p class="small muted">ได้รับอนุมัติแล้ว กด "เช็กอีกครั้ง" หรือเปิดหน้านี้ใหม่ได้เลย</p><button type="button" class="btn quiet" data-bj1-install="one" style="margin-top:10px">📲 ติดตั้งแอประหว่างรอ</button>${sw}`,
     onOk:()=>{recheck();}});
   if(st.request==='rejected')return openModal({title:'คำขอไม่ได้รับอนุมัติ',ok:'ขออีกครั้ง',cancel:'ปิด',
     body:`<p>คำขอของ <b>${em}</b> ยังไม่ได้รับอนุมัติ</p><p class="small muted">ติดต่อหัวหน้ากลุ่มสาระ หรือกดขออีกครั้ง</p>${sw}`,onOk:()=>{askAccess();}});
   openModal({title:'👋 ขอเข้าใช้ Smart Score',ok:'ขอเข้าใช้',cancel:'ปิด',
-    body:`<p>บัญชี <b>${em}</b> ยังไม่มีสิทธิ์ครูในระบบ</p><p>กด <b>ขอเข้าใช้</b> แล้วรอหัวหน้ากลุ่มสาระกดอนุมัติ (ไม่ต้องกรอกอะไรเพิ่ม)</p>${sw}`,onOk:()=>{askAccess();}});
+    body:`<p>บัญชี <b>${em}</b> ยังไม่มีสิทธิ์ครูในระบบ</p><p>กด <b>ขอเข้าใช้</b> แล้วรอหัวหน้ากลุ่มสาระกดอนุมัติ (ไม่ต้องกรอกอะไรเพิ่ม)</p><button type="button" class="btn quiet" data-bj1-install="one" style="margin-top:10px">📲 ติดตั้งแอปลงเครื่อง</button>${sw}`,onOk:()=>{askAccess();}});
 }
 async function askAccess(){try{ck(await sbc().rpc('cr_request_access'));accessModal({request:'pending',email:(await sbUser()||{}).email});}
   catch(e){toast('ส่งคำขอไม่สำเร็จ: '+errMsg(e));}}
@@ -4400,10 +4411,11 @@ const INVITE_MSG=()=>`สวัสดีครับ ขอชวนลองใ
 ✅ สแกน QR หรือแตะชื่อนักเรียน ให้คะแนนเสร็จในวินาทีเดียว
 ✅ คิดคะแนนเก็บ กลางภาค ปลายภาค และตัดเกรดให้อัตโนมัติ
 ✅ นักเรียนเช็กคะแนนและงานค้างได้เอง (ใช้ PIN)
-✅ ข้อมูลของแต่ละครูแยกกัน คนอื่นมองไม่เห็น
+✅ คะแนนของแต่ละครูแยกกัน คนอื่นมองไม่เห็น
 
-👉 เปิด https://aofnattakit.github.io/smartscore/
-กด "เข้าสู่ระบบ" › ครู › เข้าสู่ระบบด้วย Google › กด "ขอเข้าใช้" แล้วรอผมกดอนุมัติ (ไม่นาน)
+👉 กดลิงก์นี้ แล้วติดตั้งแอปตามที่หน้าจอบอก
+https://aofnattakit.github.io/smartscore/?install=1&openExternalBrowser=1
+จากนั้นเปิดแอป กด "เข้าสู่ระบบ" › ครู › เข้าสู่ระบบด้วย Google › กด "ขอเข้าใช้" แล้วรอผมกดอนุมัติ (ไม่นาน)
 ถ้าขึ้นว่า Google ยังไม่ได้ตรวจแอป ให้กด ขั้นสูง › ไปที่ BJ1 Smart Classroom ได้เลยครับ 🙏`;
 async function copyInvite(){const m=INVITE_MSG();try{await navigator.clipboard.writeText(m);}catch(e){const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e2){}t.remove();}toast('คัดลอกข้อความชวนแล้ว · ไปวางใน LINE ได้เลย');}
 function lineInvite(){window.open('https://line.me/R/share?text='+encodeURIComponent(INVITE_MSG()),'_blank','noopener');}

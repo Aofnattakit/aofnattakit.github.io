@@ -117,6 +117,42 @@ html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a735
 .overlay .qr img,.overlay .qr canvas{width:min(62vh,78vw)!important;height:auto!important;image-rendering:pixelated}
 .overlay .url{font:600 clamp(20px,4vw,34px) Kanit,sans-serif;color:var(--gold);word-break:break-all}
 .overlay button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 18px;font:inherit;cursor:pointer}
+/* ── มือถือแนวตั้ง: เต็มจอพอดี (หัวสีเขียวถึงขอบบน · การ์ดใหญ่ · แถบลอยล่าง) · จอคอม/แนวนอนใช้แบบเดิม ── */
+.m-only{display:none!important}
+@media (max-width:640px) and (orientation:portrait) and (min-height:560px){
+  .m-only{display:flex!important}.d-only{display:none!important}
+  .one{height:100dvh;min-height:0;position:relative;isolation:isolate;overflow:hidden;gap:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .one::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 0;height:44%;border-radius:0 0 34px 34px;background:radial-gradient(circle at 92% 4%,rgba(242,178,27,.34),transparent 42%),radial-gradient(circle at 0 100%,rgba(42,140,98,.6),transparent 58%),linear-gradient(165deg,#0b2f21,#17513a)}
+  .one header h1{color:#fff;font-size:clamp(25px,7.4vw,34px)}.one header h1 span{color:var(--gold)}
+  .one header .eyebrow,.one .clock{color:#e6f1ea}
+  .one .tools{gap:8px}.one .tools button,.one .tools .pg{width:40px;height:40px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22);color:#fff}
+  .one .tools .bd{box-shadow:0 0 0 2px #17513a}
+  .one .focus-name{color:#fff}.one .focus-name small{color:#bcd6c8;font-size:13px}
+  .one .recent-h{margin-bottom:-6px}.one .recent-h .seg{background:rgba(255,255,255,.14)}.one .recent-h .seg button{color:#d5e6dc;padding:7px 13px}.one .recent-h .seg button.on{background:#fffdf7;color:#0f3b2a}
+  .one>.row{-webkit-mask-image:none;mask-image:none;min-height:0}
+  .one>.row .tile{height:100%;aspect-ratio:auto}
+  #recent{flex:1.45 1 0;gap:14px;padding-top:8px;padding-bottom:42px;margin-bottom:-34px}
+  #recent .tile{--tile:clamp(150px,27dvh,250px);flex-basis:calc(100vw - 74px);width:calc(100vw - 74px);border-radius:30px;padding:20px;box-shadow:0 0 0 1px rgba(255,255,255,.16) inset,0 18px 30px -18px rgba(6,30,20,.75)}
+  #recent .tile.sel{outline:0;animation:rise .45s both}
+  #recent .tile b{font-size:clamp(21px,6.4vw,27px)}#recent .tile small{font-size:14.5px}
+  #recent .tile::before{width:62%;right:-14%;bottom:-34%}#recent .tile::after{width:30%;right:-6%;bottom:-12%}
+  #cat{flex:1 1 0;padding-bottom:30px;margin-bottom:-26px}
+  .tabs,.dots,.dock{position:relative;z-index:1}
+  #cat .tile{--tile:clamp(112px,40vw,168px);border-radius:24px;padding:14px}
+  #cat .tile b{font-size:16px}#cat .tile small{font-size:12.5px}
+  .tabs .nav{display:none}.tabs .seg button{padding:9px 14px}.editbtn{width:40px;height:40px;margin-left:auto}
+  .dock{order:9;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:10px 8px 9px;box-shadow:0 14px 30px -16px rgba(15,59,42,.55)}
+  .dock-cap{display:none}.dock-row{width:100%;gap:0}.dock-row>*{flex:1 1 0;font-size:12.5px!important}
+  html[data-theme="dark"] .one::before{background:radial-gradient(circle at 92% 4%,rgba(242,178,27,.2),transparent 42%),linear-gradient(165deg,#0f3b2a,#0f2a1f)}
+  html[data-theme="dark"] .one .recent-h .seg button.on{background:#2f4b3c;color:#fff}
+  html[data-theme="dark"] .dock{box-shadow:0 14px 30px -16px #000}
+}
+@media (max-width:640px) and (orientation:portrait) and (min-height:560px) and (max-height:660px){
+  .one{gap:9px}#recent .tile{padding:15px;border-radius:24px}.dock{padding:7px 8px 6px}.dots{display:none}#cat .tile{padding:11px}}
+.more-l{display:flex;flex-direction:column}
+.more-l button{display:flex;align-items:center;gap:14px;min-height:60px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:600 16px "IBM Plex Sans Thai",sans-serif;color:var(--head);cursor:pointer;padding:8px 4px}
+.more-l button:first-child{border-top:0}.more-l i{font-style:normal;font-size:22px;width:44px;height:44px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+.more-l small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -144,11 +180,12 @@ html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a735
   <div class="dock">
     <div class="dock-row">
       <button class="q" id="qrOpen" type="button"><span class="o">▣</span>ฉาย QR</button>
-      <button id="copyBtn" type="button"><span class="o">⧉</span><span id="copyTxt">คัดลอกลิงก์</span></button>
+      <button id="copyBtn" class="d-only" type="button"><span class="o">⧉</span><span id="copyTxt">คัดลอกลิงก์</span></button>
       <a class="l" id="lineBtn" href="#" target="_blank" rel="noopener"><span class="o">💬</span>ส่ง LINE</a>
-      <button id="peekBtn" type="button"><span class="o">👀</span>ตัวอย่าง</button>
+      <button id="peekBtn" class="d-only" type="button"><span class="o">👀</span>ตัวอย่าง</button>
       <button class="t" id="inviteBtn" type="button"><span class="o">🤝<span class="bd" id="reqBd" hidden></span></span>ชวนครู</button>
-      <button type="button" data-bj1-install="all"><span class="o">📲</span>ติดตั้งแอป</button>
+      <button type="button" id="instBtn" class="d-only" data-bj1-install="all"><span class="o">📲</span>ติดตั้งแอป</button>
+      <button type="button" id="moreBtn" class="m-only"><span class="o">⋯</span>เพิ่มเติม</button>
     </div>
     <div class="dock-cap">ส่งนักเรียนเข้าห้องเรียน · <b id="stuShort"></b></div>
   </div>
@@ -170,12 +207,20 @@ html[data-theme="dark"] .ed-foot .ed-save{background:#2a7351;border-color:#2a735
       <button type="button" class="ed-reset" id="edReset">คืนค่าเริ่มต้น</button><button type="button" class="ed-save" id="edSave">บันทึก</button></div>
   </div>
 </div>
+<div class="sheet" id="moreBox" hidden role="dialog" aria-label="เพิ่มเติม">
+  <div class="sheet-in"><div class="sheet-h"><b>เพิ่มเติม</b><button type="button" id="moreClose">ปิด</button></div>
+    <div class="more-l">
+      <button type="button" data-do="copyBtn"><i>⧉</i><span>คัดลอกลิงก์นักเรียน<small id="moreUrl"></small></span></button>
+      <button type="button" data-do="peekBtn"><i>👀</i><span>ดูหน้าที่นักเรียนเห็น<small>ปุ่มระบบที่นักเรียนใช้ได้</small></span></button>
+      <button type="button" data-do="instBtn"><i>📲</i><span>ติดตั้งแอป<small>SmartApps · Smart Score · Smart Learn</small></span></button>
+    </div></div>
+</div>
 <div class="sheet" id="peekBox" hidden role="dialog" aria-label="หน้าที่นักเรียนเห็น">
   <div class="sheet-in"><div class="sheet-h"><b>👀 หน้าที่นักเรียนเห็น</b><button type="button" id="peekClose">ปิด</button></div><div class="grid" id="student"></div></div>
 </div>
 <div class="sheet" id="invBox" hidden role="dialog" aria-label="ชวนครูมาใช้ BJ1 Smart Classroom">
   <div class="sheet-in"><div class="sheet-h"><b>🤝 ชวนครูมาใช้ BJ1 Smart Score</b><button type="button" id="invClose">ปิด</button></div>
-    <ol class="inv-steps"><li>ส่งข้อความชวนให้ครูท่านนั้นทาง LINE</li><li>ครูท่านนั้นเข้าสู่ระบบด้วย Google แล้วกด <b>ขอเข้าใช้</b></li><li>กด <b>เปิดหน้าอนุมัติ</b> › <b>อนุมัติ</b> (มีคำขอใหม่ ปุ่ม 🤝 จะมีตัวเลขแดง)</li></ol>
+    <ol class="inv-steps"><li>ส่งข้อความชวนให้ครูท่านนั้นทาง LINE</li><li>ครูท่านนั้นกดลิงก์ ติดตั้งแอป แล้วเข้าสู่ระบบด้วย Google แล้วกด <b>ขอเข้าใช้</b></li><li>กด <b>เปิดหน้าอนุมัติ</b> › <b>อนุมัติ</b> (มีคำขอใหม่ ปุ่ม 🤝 จะมีตัวเลขแดง)</li></ol>
     <div class="inv-acts">
       <a class="go" href="https://aofnattakit.github.io/smartscore/#invite" target="_blank" rel="noopener"><span class="big">✅</span>เปิดหน้าอนุมัติ</a>
       <button type="button" class="cp" id="invCopy"><span class="big">⧉</span><span id="invCopyTxt">คัดลอกข้อความ</span></button>
@@ -243,6 +288,7 @@ $("fsBtn").onclick=()=>{
 const tick=()=>{const n=new Date();$("clock").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");};
 tick();setInterval(tick,15000);
 const d=SC.today();if(d)$("today").textContent=d;
+if(innerWidth<=640){try{$("today").textContent=new Date().toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"short"});}catch(e){}}
 
 /* แถวล่าสุด / ใช้บ่อย */
 let sortBy="recent";
@@ -258,6 +304,8 @@ function renderRecent(){
     $("focusName").innerHTML=SC.esc(o.x.name)+`<small>${o.pin?"★ ปักหมุดไว้ · ":""}${sortBy==="often"&&o.n?`เปิดแล้ว ${o.n} ครั้ง`:SC.ago(o.t)}</small>`;};
   tiles.forEach((t,j)=>{t.addEventListener("mouseenter",()=>show(j));t.addEventListener("focus",()=>show(j));});
   show(0);
+  /* มือถือ: ปัดการ์ดใหญ่ ชื่อด้านบนเปลี่ยนตาม */
+  const R=$("recent");R.onscroll=()=>{clearTimeout(R._t);R._t=setTimeout(()=>{const l=R.getBoundingClientRect().left+18;let k=0,m=1e9;tiles.forEach((t,j)=>{const d=Math.abs(t.getBoundingClientRect().left-l);if(d<m){m=d;k=j;}});if(R.scrollLeft+R.clientWidth>=R.scrollWidth-4&&innerWidth<=640)k=tiles.length-1;if(innerWidth<=640)show(k);},80);};
 }
 $("sortSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;sortBy=b.dataset.s;
   [...$("sortSeg").children].forEach(x=>x.classList.toggle("on",x===b));renderRecent();$("recent").scrollLeft=0;};
@@ -328,10 +376,11 @@ const INV=`สวัสดีครับ ขอชวนลองใช้ BJ1 
 ✅ สแกน QR หรือแตะชื่อนักเรียน ให้คะแนนเสร็จในวินาทีเดียว
 ✅ คิดคะแนนเก็บ กลางภาค ปลายภาค และตัดเกรดให้อัตโนมัติ
 ✅ นักเรียนเช็กคะแนนและงานค้างได้เอง (ใช้ PIN)
-✅ ข้อมูลของแต่ละครูแยกกัน คนอื่นมองไม่เห็น
+✅ คะแนนของแต่ละครูแยกกัน คนอื่นมองไม่เห็น
 
-👉 เปิด https://aofnattakit.github.io/smartscore/
-กด "เข้าสู่ระบบ" › ครู › เข้าสู่ระบบด้วย Google › กด "ขอเข้าใช้" แล้วรอผมกดอนุมัติ (ไม่นาน)
+👉 กดลิงก์นี้ แล้วติดตั้งแอปตามที่หน้าจอบอก
+https://aofnattakit.github.io/smartscore/?install=1&openExternalBrowser=1
+จากนั้นเปิดแอป กด "เข้าสู่ระบบ" › ครู › เข้าสู่ระบบด้วย Google › กด "ขอเข้าใช้" แล้วรอผมกดอนุมัติ (ไม่นาน)
 ถ้าขึ้นว่า Google ยังไม่ได้ตรวจแอป ให้กด ขั้นสูง › ไปที่ BJ1 Smart Classroom ได้เลยครับ 🙏`;
 $("inviteBtn").onclick=()=>$("invBox").hidden=false;
 $("invClose").onclick=()=>$("invBox").hidden=true;
@@ -341,13 +390,18 @@ $("invCopy").onclick=async()=>{const t=$("invCopyTxt");
   try{await navigator.clipboard.writeText(INV);}catch(e){const x=document.createElement("textarea");x.value=INV;document.body.appendChild(x);x.select();try{document.execCommand("copy");}catch(e2){}x.remove();}
   t.textContent="คัดลอกแล้ว ✓";setTimeout(()=>t.textContent="คัดลอกข้อความ",2000);};
 
+/* เพิ่มเติม (มือถือ): เรียกปุ่มเดิมที่ซ่อนไว้ */
+$("moreBtn").onclick=()=>$("moreBox").hidden=false;
+$("moreClose").onclick=()=>$("moreBox").hidden=true;
+$("moreBox").onclick=e=>{if(e.target.id==="moreBox"){e.target.hidden=true;return;}const b=e.target.closest("[data-do]");if(!b)return;$("moreBox").hidden=true;$(b.dataset.do).click();if(b.dataset.do==="copyBtn")setTimeout(()=>toast(/✓/.test($("copyTxt").textContent)?"คัดลอกลิงก์แล้ว · ไปวางใน LINE ได้เลย":"คัดลอกไม่ได้ ลองปุ่ม ส่ง LINE"),250);};
+
 /* ส่วนนักเรียน */
 SC.fill("student",L.student);
 $("peekBtn").onclick=()=>$("peekBox").hidden=false;
 $("peekClose").onclick=()=>$("peekBox").hidden=true;
 $("peekBox").onclick=e=>{if(e.target.id==="peekBox")e.target.hidden=true;};
 const su=L.studentUrl||"";const short=su.replace(/^https:\/\//,"").replace(/\/$/,"");
-$("stuShort").textContent=short;
+$("stuShort").textContent=short;$("moreUrl").textContent=short;
 const msg="เข้าห้องเรียนครูนัฎฐกิตติ์ (ดูคะแนน · สอบ) 👉 "+su;
 $("lineBtn").href="https://line.me/R/share?text="+encodeURIComponent(msg);
 const ct=$("copyTxt");
@@ -364,8 +418,8 @@ $("qrOpen").onclick=()=>{
 let qrFs=false;
 function closeQr(){$("qrBox").hidden=true;if(qrFs&&fsOn())fsExit();qrFs=false;}
 $("qrClose").onclick=closeQr;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;$("invBox").hidden=true;$("edBox").hidden=true;}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeQr();$("peekBox").hidden=true;$("moreBox").hidden=true;$("invBox").hidden=true;$("edBox").hidden=true;}});
 </script>
-<script src="../sc/about.js?v=1798611020"></script>
+<script src="../sc/about.js?v=1798612885"></script>
 </body>
 </html>
