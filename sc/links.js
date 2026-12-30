@@ -4,6 +4,7 @@
    เพิ่มระบบใหม่: คัดลอกบรรทัด { ... }, มา 1 บรรทัด แล้วแก้ชื่อ/ลิงก์
    soon:true = ยังไม่เปิดใช้ (ปุ่มเป็นสีจาง)
    pin:true = ปักหมุดไว้หน้าสุดของแถวบนเป็นค่าเริ่มต้น (ครูปักหมุด/จัดหมวดหมู่เองได้ในหน้าทางลัด › ✏️ จัดหมวดหมู่)
+   hero:true = การ์ดใหญ่ใบแรกของหน้าครู (มีได้ 1 ปุ่ม ไม่แสดงซ้ำในแท็บ) · acts = ปุ่มลัดในการ์ดใหญ่
    color = สีปุ่ม: forest gold teal indigo sky rose orange brown plum */
 window.LINKS = {
   studentUrl: "https://aofnattakit.github.io/go/",
@@ -12,12 +13,12 @@ window.LINKS = {
     { color: "plum", emoji: "🤖", name: "MathMentor AI", sub: "ผู้ช่วยเรียน AI", url: "", soon: true }
   ],
   teach: [
-    { color: "teal", emoji: "📷", name: "BJ1 Smart Score", sub: "ตรวจงาน · สมุดคะแนน", url: "https://aofnattakit.github.io/smartscore/", hint: "เข้าสู่ระบบด้วย Google" },
+    { color: "teal", emoji: "📷", name: "BJ1 Smart Score", sub: "ตรวจงาน · สมุดคะแนน", url: "https://aofnattakit.github.io/smartscore/", hint: "ตรวจงาน · สมุดคะแนน", hero: true,
+      acts: [{ emoji: "📷", name: "ตรวจงาน", url: "https://aofnattakit.github.io/smartscore/#scan" }, { emoji: "📣", name: "ตามงาน", url: "https://aofnattakit.github.io/smartscore/#follow" }] },
     { color: "indigo", emoji: "📝", name: "ProofQuiz · หน้าครู", sub: "จัดรอบสอบ · ดูผล", url: "https://aofnattakit.github.io/exam/#teacher" },
     { color: "sky", emoji: "🖥️", name: "ProofQuiz · จอหน้าห้อง", sub: "ฉายรหัสเริ่มสอบ", url: "https://aofnattakit.github.io/exam/#screen" },
     { color: "plum", emoji: "🤖", name: "MathMentor AI", sub: "ผู้ช่วยสอน AI · งานวิจัย", url: "", soon: true },
     { color: "gold", emoji: "💡", name: "ศูนย์ควบคุม", sub: "แผนงาน · ไอเดียทุกระบบ", url: "https://claude.ai/artifact/HMfYcNTZbGn6Mdd1BNjaMQ" },
-    { color: "plum", emoji: "📍", name: "ความคืบหน้า", sub: "ถึงไหนแล้ว · ครูต้องทำ", url: "https://aofnattakit.github.io/kru/progress/" },
   ],
   support: [
     { color: "orange", emoji: "🪑", name: "แบบสำรวจโต๊ะ–เก้าอี้", sub: "ภาคเรียนที่ 2/2569", url: "https://aofnattakit.github.io/desk2569" },

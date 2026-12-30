@@ -7,7 +7,10 @@ window.SC=(function(){
     if(x.soon||!x.url)return `<div class="${cls} soon" style="--i:${i}">${inner('<span class="arr">เร็ว ๆ นี้</span>')}</div>`;
     return `<a class="${cls}${x._pin?' pinned':''}" style="--i:${i}" href="${esc(x.url)}" data-k="${esc(x.url)}">${inner('<span class="arr">'+(x._pin?'★':'↗')+'</span>')}</a>`;
   }
-  function fill(id,arr){const el=document.getElementById(id);if(el)el.innerHTML=(arr||[]).map(tile).join("");
+  /* การ์ดใหญ่: แตะที่การ์ด = เปิดระบบ · ปุ่มลัดด้านล่าง = เปิดหน้านั้นเลย (นับการใช้งานรวมกับระบบเดียวกัน) */
+  function hero(x){return `<div class="tile hero c-${esc(x.color||"forest")}" style="--i:0"><a class="hero-a" href="${esc(x.url)}" data-k="${esc(x.url)}" aria-label="เปิด ${esc(x.name)}"></a><span class="top"><span class="ico">${esc(x.emoji)}</span><span class="arr">↗</span></span><span class="txt"><b>${esc(x.name)}</b><small>${esc(x.hint||x.sub||"")}</small></span>`+
+    `<span class="acts">${(x.acts||[]).map(a=>`<a href="${esc(a.url)}" data-k="${esc(x.url)}"><i>${esc(a.emoji)}</i>${esc(a.name)}</a>`).join("")}</span></div>`;}
+  function fill(id,arr){const el=document.getElementById(id);if(el)el.innerHTML=(arr||[]).map((x,i)=>x._hero?hero(x):tile(x,i)).join("");
     const n=document.querySelector(`[data-count="${id}"]`);if(n)n.textContent=(arr||[]).length;}
   function today(){try{return new Date().toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}catch(e){return "";}}
   /* แถวปัดข้าง: จุดบอกตำแหน่ง + ปุ่มลูกศร (โชว์เมื่อมีปุ่มเกินจอ) */

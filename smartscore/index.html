@@ -4506,7 +4506,7 @@ async function bootV4(){
   const student=APP_MODE==='student';
   // เปิดหน้าครูทันทีจากข้อมูลที่จำไว้ ถ้าเคยเข้าระบบในเครื่องนี้ (ไม่ต้องรอเน็ต/ไม่ต้องกดเข้าสู่ระบบซ้ำ)
   const hadSession=!student&&TOKEN==='sb'&&!!lsGet('ssv4_auth')||(!!window.__SB_TEST&&TOKEN==='sb');
-  if(hadSession){try{const c=lsGet(LS);if(c)DB=normDB(JSON.parse(c));}catch(e){}setPublic(false);showView('home');setSync('saving');}
+  if(hadSession){try{const c=lsGet(LS);if(c)DB=normDB(JSON.parse(c));}catch(e){}setPublic(false);showView('home');goHash();setSync('saving');}
   let u=null;
   if(!student){try{u=await sbUser();}catch(e){}}
   if(!student&&u){
@@ -4527,7 +4527,14 @@ async function bootV4(){
   setPublic(true);showView('home');updateStuBtns();if(STU)refreshMe(true);
   if(student){if(STU)showView('me');else setTimeout(()=>openLogin('student'),500);}
 }
-bootV4().then(()=>{if(/invite/.test(location.hash)&&TOKEN==='sb'){showView('settings');setTimeout(()=>{const p=document.getElementById('adminPanel');if(p&&!p.hidden){p.scrollIntoView({behavior:'smooth',block:'start'});const e=document.getElementById('tEmail');e&&e.focus();}},400);}});
+/* ลิงก์ลัดจาก SmartApps: #scan = หน้าตรวจงาน · #follow = ตามงาน (ใช้แล้วลบออกจากที่อยู่ รีเฟรชจะไม่เด้งซ้ำ) */
+function goHash(){
+  const m=/^#(scan|follow)$/.exec(location.hash);if(!m||TOKEN!=='sb')return;
+  try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}
+  if(m[1]==='scan')showView('checkin');else openFollow();
+}
+addEventListener('hashchange',goHash);
+bootV4().then(()=>{goHash();if(/invite/.test(location.hash)&&TOKEN==='sb'){showView('settings');setTimeout(()=>{const p=document.getElementById('adminPanel');if(p&&!p.hidden){p.scrollIntoView({behavior:'smooth',block:'start'});const e=document.getElementById('tEmail');e&&e.focus();}},400);}});
 
 </script>
 <script>
