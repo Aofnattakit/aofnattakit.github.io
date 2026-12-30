@@ -63,7 +63,7 @@ if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_stude
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="../sc/stumis-import.js"></script>
-<script src="../sc/about.js?v=1798603505"></script>
+<script src="../sc/about.js?v=1798604452"></script>
 <style>
 /* Layout: bright school-portal look — deep-blue hero band with wave and pill nav on top, frosted glass panels on a sky gradient, vivid colour tiles for the numbers */
 :root{
@@ -780,15 +780,74 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 .me-tab.on span{color:var(--accent)}
 .me-one{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;color:var(--accent);margin-bottom:12px;font-size:.9rem}
 @media (max-width:640px){.subjbar{border-radius:14px}.subjbar .btn{width:100%}}
+/* ===== มือถือแบบแอป: แถบเมนูล่าง + หัวเล็ก (เฉพาะครูที่เข้าระบบ จอ ≤ 760px) ===== */
+.m-nav,.m-title,.m-subj,.m-sheet,.m-info{display:none}
+@media (max-width:760px){
+  body.mnav .tabs-wrap,body.mnav .subjbar,body.mnav .side-foot{display:none!important}
+  body.mnav .m-nav:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:200;
+    background:color-mix(in srgb,#fff 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-shadow:0 -6px 20px rgba(15,38,72,.08)}
+  .m-nav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 .72rem var(--f-body,inherit);color:var(--muted);padding:6px 0 4px;min-height:54px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .m-nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .m-nav button.on{color:var(--hero2,#14445f)}
+  .m-nav button.on:not(.m-scan)::before{content:"";position:absolute;top:-4px;width:26px;height:3px;border-radius:3px;background:var(--orange)}
+  .m-nav .m-fab{width:58px;height:58px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#1d6fd6,#14445f);box-shadow:0 8px 20px rgba(20,68,95,.4);border:4px solid #fff}
+  .m-nav .m-fab svg{width:28px;height:28px;stroke-width:2.2}
+  .m-nav .m-scan.on .m-fab{background:linear-gradient(140deg,#f2902a,#e5641b)}
+  .m-bd{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:99px;background:var(--bad);color:#fff;font:600 11px/18px var(--f-body,inherit);padding:0 5px}
+  body.mnav .main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.mnav .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* หัวเล็กนอกหน้าแรก */
+  body.mnav:not(.v-home) .side{padding-block:calc(8px + env(safe-area-inset-top,0px)*0) 22px}
+  body.mnav:not(.v-home) .side::after{height:18px}
+  body.mnav:not(.v-home) .side-in{gap:0}
+  body.mnav:not(.v-home) .brand .logo img{width:32px!important;height:32px!important;border-radius:9px!important}
+  body.mnav:not(.v-home) .brand>span:not(.logo){display:none}
+  body.mnav:not(.v-home) .m-title{display:block;font:700 1.15rem var(--f-display,inherit);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.mnav .m-subj:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;max-width:46%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:5px 10px;font:600 .82rem var(--f-body,inherit);line-height:1.2;cursor:pointer;text-align:right}
+  .m-subj b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:600}.m-subj small{font-size:.68rem;opacity:.8;white-space:nowrap}
+  body.mnav.v-home .m-subj{display:none!important}
+  body.mnav .side-top{flex-wrap:nowrap}
+  /* คำอธิบายใต้หัวข้อ: พับไว้ กด ⓘ */
+  body.mnav section.view>.head>div:first-child>p{display:none}
+  body.mnav section.view>.head.showp>div:first-child>p{display:block}
+  body.mnav .m-info{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--accent);font:700 .9rem var(--f-body,inherit);margin-left:6px;vertical-align:middle;cursor:pointer}
+  body.mnav section.view>.head h1{display:flex;align-items:center}
+  /* แผ่นเมนู */
+  .m-sheet:not([hidden]){display:flex;position:fixed;inset:0;z-index:290;background:rgba(7,18,31,.45);align-items:flex-end;animation:mshIn .18s}
+  @keyframes mshIn{from{opacity:0}}
+  .m-sheet-in{background:var(--surface-solid,#fff);width:100%;border-radius:24px 24px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;animation:mshUp .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes mshUp{from{transform:translateY(40px)}}
+  .m-sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.m-sheet-h b{font:700 1.15rem var(--f-display,inherit);color:var(--ink)}
+  .m-x{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent-soft);cursor:pointer;font-size:16px}
+  .m-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .m-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:88px;border:1px solid var(--line);background:#fff;border-radius:18px;font:600 .84rem var(--f-body,inherit);color:var(--ink);cursor:pointer;padding:8px 4px;text-align:center}
+  .m-grid button svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .m-grid button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .m-grid .m-bd{top:8px;left:auto;right:10px}
+  .m-sj{display:flex;flex-direction:column;gap:8px}
+  .m-sj button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+  .m-sj button b{font-weight:600}.m-sj button small{color:var(--muted);font-size:.8rem}.m-sj button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+}
 </style>
 
+<nav class="m-nav" id="mNav" hidden aria-label="เมนูหลัก (มือถือ)">
+  <button type="button" data-mv="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>หน้าแรก</button>
+  <button type="button" data-mv="grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>คะแนน</button>
+  <button type="button" data-mv="checkin" class="m-scan"><span class="m-fab"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg></span><span id="mScanL">ตรวจงาน</span></button>
+  <button type="button" data-mv="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>นักเรียน</button>
+  <button type="button" data-mv="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>เมนู<span class="m-bd" id="mMenuBd" hidden></span></button>
+</nav>
+<div class="m-sheet" id="mSheet" hidden role="dialog" aria-modal="true" aria-labelledby="mSheetT"><div class="m-sheet-in"><div class="m-sheet-h"><b id="mSheetT">เมนูทั้งหมด</b><button type="button" class="m-x" onclick="mSheetClose()" aria-label="ปิด">✕</button></div><div id="mSheetB"></div></div></div>
 <div class="app">
   <header class="side"><div class="side-in">
     <div class="side-top">
       <div class="brand">
         <span class="logo"><img src="icons/icon.svg" alt="" width="40" height="40" style="width:40px;height:40px;border-radius:11px;display:block"></span>
         <span><b class="wordmark">BJ1 Smart <em>Score</em></b><small id="modeLabel">By KruNattakit · โรงเรียนบรรหารแจ่มใสวิทยา ๑</small></span>
+        <b class="m-title" id="mTitle2"></b>
       </div>
+      <button type="button" class="m-subj" id="mSubj" hidden onclick="mSubjSheet()"></button>
       <div class="side-foot">
         <span class="sync" id="sync">เชื่อมต่อฐานข้อมูล</span>
         <span class="count" id="dataPill">0 คน</span>
@@ -1688,6 +1747,57 @@ function tabsCenter(){const n=document.getElementById('teacherTabs');const a=n&&
   addEventListener('pointerup',()=>{if(!TABDRAG.on)return;TABDRAG.on=false;n.classList.remove('drag');setTimeout(()=>TABDRAG.moved=false,0);});
   setTimeout(tabsArrows,300);})();
 let curView='home';
+const M_NAME={home:'หน้าแรก',checkin:'ตรวจงาน',grid:'ตารางคะแนน',att:'เข้าเรียน',students:'นักเรียน',assign:'ชิ้นงาน',grades:'คะแนนและเกรด',points:'บัตรแต้ม',reports:'รายงาน',qr:'บัตร QR',settings:'ตั้งค่า',me:'ข้อมูลของฉัน'};
+function mnavOn(){return !!TOKEN&&!isPublic()&&matchMedia('(max-width:760px)').matches;}
+function mnavSync(){
+  const on=!!TOKEN&&!isPublic();document.body.classList.toggle('mnav',on);
+  document.body.className=document.body.className.replace(/\bv-\S+/g,'').trim();document.body.classList.add('v-'+curView);
+  const nav=document.getElementById('mNav');if(!nav)return;nav.hidden=!on;
+  const main=['home','grid','checkin','students'];
+  nav.querySelectorAll('[data-mv]').forEach(b=>b.classList.toggle('on',b.dataset.mv===curView||(b.dataset.mv==='menu'&&!main.includes(curView))));
+  const sc=document.getElementById('mScanL');if(sc)sc.textContent=curView==='checkin'?(CAM?'ปิดกล้อง':'เปิดกล้อง'):'ตรวจงาน';
+  const t=document.getElementById('mTitle2');if(t)t.textContent=M_NAME[curView]||'';
+  const sj=document.getElementById('mSubj');
+  if(sj){const show=on&&curView!=='home'&&curView!=='students'&&curView!=='me'&&DB.subjects&&DB.subjects.length;sj.hidden=!show;
+    if(show){const c=subjOf(DB);sj.innerHTML=`<b>${esc(c.code||c.name)}${DB.subjects.length>1?' ▾':''}</b><small>${esc(subjClsLabel(c)||c.name)}</small>`;sj.setAttribute('aria-label','รายวิชา '+subjLabel(c)+' แตะเพื่อเปลี่ยน');}}
+  const n=Object.values(PT||{}).reduce((m,x)=>m+((x.pending||[]).length),0),bd=document.getElementById('mMenuBd');if(bd){bd.hidden=!n;bd.textContent=n;}
+}
+const M_MENU=[['att','เข้าเรียน','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>'],['assign','ชิ้นงาน','<path d="M4 5.5A1.5 1.5 0 015.5 4H19v14H5.5A1.5 1.5 0 004 19.5zM4 19.5A1.5 1.5 0 005.5 21H19v-3M8 8h7M8 11h5"/>'],
+  ['grades','คะแนนและเกรด','<path d="M4 20h16M7 16V10M12 16V5M17 16v-8"/>'],['points','บัตรแต้ม','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>'],
+  ['reports','รายงาน','<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/>'],['qr','บัตร QR','<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>'],
+  ['settings','ตั้งค่า','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'],
+  ['__pub','หน้าสาธารณะ','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'],['__about','เกี่ยวกับระบบ','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+function mSheet(title,html){const s=document.getElementById('mSheet');document.getElementById('mSheetT').textContent=title;document.getElementById('mSheetB').innerHTML=html;s.hidden=false;
+  try{if(!(history.state&&history.state.msheet))history.pushState({msheet:1,v:curView},'');}catch(e){}s.querySelector('.m-x').focus();return s;}
+function mSheetClose(fromPop){const s=document.getElementById('mSheet');if(!s||s.hidden)return;s.hidden=true;if(!fromPop){try{if(history.state&&history.state.msheet)history.back();}catch(e){}}}
+function mMenu(){
+  const n=Object.values(PT||{}).reduce((m,x)=>m+((x.pending||[]).length),0);
+  const s=mSheet('เมนูทั้งหมด',`<div class="m-grid">${M_MENU.filter(x=>x[0]!=='points'||ptOn()).map(([k,l,ic])=>`<button type="button" data-mm="${k}" class="${curView===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}${k==='points'&&n?`<span class="m-bd">${n}</span>`:''}</button>`).join('')}</div>`);
+  s.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;mSheetClose();
+    setTimeout(()=>{if(k==='__pub')switchMode();else if(k==='__about'){try{BJ1About.open('smartscore');}catch(e){}}else showView(k);},60);});
+}
+function mSubjSheet(){
+  const cur=subjOf(DB);
+  const s=mSheet('เลือกรายวิชา',`<div class="m-sj">${DB.subjects.map(x=>`<button type="button" data-ms="${esc(x.id)}" class="${x.id===cur.id?'on':''}"><b>${esc(subjLabel(x))}</b><small>${esc(subjClsLabel(x)||'')}</small></button>`).join('')}</div>
+    <button type="button" class="btn quiet" style="width:100%;margin-top:12px" data-ms="__m">⚙︎ จัดการรายวิชา</button>`);
+  s.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const k=b.dataset.ms;mSheetClose();
+    setTimeout(()=>{if(k==='__m'){openSubjects();return;}if(k===cur.id)return;setCurSid(k);GRID&&(GRID.cls='__all');showView(curView);toast('เปลี่ยนเป็นวิชา '+subjLabel(subjOf(DB)));},60);});
+}
+document.querySelectorAll('#mNav [data-mv]').forEach(b=>b.onclick=()=>{const v=b.dataset.mv;
+  if(v==='menu'){mMenu();return;}
+  if(v==='checkin'&&curView==='checkin'){toggleCam().then?.(()=>mnavSync());setTimeout(mnavSync,400);return;}
+  if(v===curView){window.scrollTo({top:0,behavior:'smooth'});return;}
+  showView(v);});
+/* ⓘ ใต้หัวข้อหน้า: คำอธิบายพับไว้บนมือถือ */
+document.querySelectorAll('section.view>.head>div:first-child').forEach(d=>{const h=d.querySelector('h1'),p=d.querySelector('p');if(!h||!p)return;
+  const b=document.createElement('button');b.type='button';b.className='m-info';b.textContent='i';b.setAttribute('aria-label','คำอธิบายหน้านี้');b.setAttribute('aria-expanded','false');
+  b.onclick=()=>{const hd=d.parentElement;hd.classList.toggle('showp');b.setAttribute('aria-expanded',hd.classList.contains('showp'));};h.appendChild(b);});
+/* ปุ่มย้อนกลับของมือถือ: กลับหน้าก่อนในแอป */
+let M_POP=false;
+addEventListener('popstate',e=>{const st=e.state||{};const sh=document.getElementById('mSheet');if(sh&&!sh.hidden&&!st.msheet)mSheetClose(true);
+  if(!mnavOn())return;const v=st.v||'home';if(v!==curView&&!st.sf&&!st.scan&&!st.ptscan){M_POP=true;try{showView(v);}finally{M_POP=false;}}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const sh=document.getElementById('mSheet');if(sh&&!sh.hidden)mSheetClose();}});
+addEventListener('resize',()=>{try{mnavSync();}catch(e){}});
 function showView(v){
   if(v==='me'){if(!STU){openStuLogin();return;}if(!isPublic())setPublic(true);}
   else if(v!=='home'&&!TOKEN){openLogin();return;}
@@ -1710,13 +1820,14 @@ function showView(v){
   if(v==='settings')renderSettings();
   if(v==='me')renderMe();
   document.getElementById('hero').hidden=v!=='home';
+  if(!M_POP&&mnavOn()){try{const cv=(history.state||{}).v||'home';if(cv!==v)history.pushState({v},'');}catch(e){}}
   if(v==='home'){refreshPill();if(!isPublic())renderRisk();}
   renderSubjBar();
   window.scrollTo(0,0);
 }
 function isPublic(){return document.body.classList.contains('public');}
 function setPublic(on){
-  document.body.classList.toggle('public',on);
+  document.body.classList.toggle('public',on);try{mnavSync();}catch(e){}
   const b=document.getElementById('modeBtn');
   updateStuBtns();
   document.getElementById('modeLabel').textContent=`By ${PROFILE.name} · ${PROFILE.school}`;
@@ -2441,6 +2552,7 @@ function scanOv(on){
     if(ov)ov.hidden=true;document.body.classList.remove('scanning');
     try{if(history.state&&history.state.scan)history.back();}catch(e){}
   }
+  try{mnavSync();}catch(e){}
 }
 function scanTitle(){const el=document.getElementById('sovTitle');if(!el||!CAM&&document.getElementById('scanOv')?.hidden)return;
   let t='';if(multiActive()){const S=ciMSel();t=`<b>ตรวจ ${S.length} งาน</b><small>${S.map(a=>esc(a.title)).join(' · ')} · ${ciMMode==='quick'?'⚡ สแกนทีเดียวจบ':'☑️ สแกนแล้วเลือกงาน'}</small>`;}
@@ -3276,6 +3388,7 @@ function allClasses(){return [...new Set(DB.allS.map(s=>s.cls).filter(Boolean))]
 function subjClsLabel(s){const L=s.classes||[];return !L.length||L.includes('ทุกห้อง')?'ทุกห้อง':L.join(', ');}
 function subjChip(id,label,cur,sub){return `<button class="chip ${cur===id?'active':''}" data-s="${esc(id)}">${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;}
 function renderSubjBar(){
+  try{mnavSync();}catch(e){}
   const bar=document.getElementById('subjBar');if(!bar)return;
   if(curView==='me'||(!isPublic()&&(!TOKEN||curView==='students'))){bar.hidden=true;return;}
   if(isPublic()){
@@ -3492,6 +3605,7 @@ function ptBadge(){
   const tab=document.getElementById('ptTab');if(!tab)return;tab.hidden=!ptOn();
   const n=Object.values(PT||{}).reduce((m,x)=>m+((x.pending||[]).length),0),b=document.getElementById('ptBadge');
   if(b){b.hidden=!n;b.textContent=n;}
+  try{mnavSync();}catch(e){}
 }
 async function ptReload(say){
   try{PT=ck(await sbc().rpc('cr_pt_teacher'))||{};const m=ptMaps(PT);DB.bonus=m.bonus;DB.cpn=m.cpn;if(say)toast('โหลดแต้มล่าสุดแล้ว');}
