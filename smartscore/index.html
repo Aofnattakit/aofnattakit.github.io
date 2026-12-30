@@ -571,6 +571,25 @@ body.scanning{overflow:hidden}
 .sov-res .found{background:#fff}.sov-res .recent{background:rgba(255,255,255,.96);border-radius:14px;padding:8px}
 .sov-res .recent:empty{display:none}
 .sov-bar{display:flex;gap:8px}.sov-bar .btn{flex:1;min-height:48px}.sov-bar .btn.quiet{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-underline-offset:3px}
+#stuFile{position:fixed;inset:0;z-index:250;background:linear-gradient(180deg,#e3f2fd,#f4f9fd);overflow:auto;-webkit-overflow-scrolling:touch}
+#stuFile[hidden]{display:none}body.sf-open{overflow:hidden}
+.sf-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--surface-solid);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.sf-bar .btn{min-width:44px;min-height:44px}.sf-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.sf-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem}.sf-t small{color:var(--muted);font-size:.8rem}
+.sf-in{max-width:1100px;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:14px}
+.sf-id{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;color:var(--muted)}.sf-id b{color:var(--ink)}
+table.sf-t td,table.sf-t th{vertical-align:middle}table.sf-t tbody tr{cursor:pointer}table.sf-t tbody tr:hover{background:var(--accent-soft)}
+.sf-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.sf-tl li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-left:3px solid var(--line);padding-left:10px}
+.sf-print-h,.sf-foot{display:none}.sf-only-n{display:none!important}
+@media (max-width:640px){.sf-hide-n{display:none}.sf-only-n{display:flex!important}.sf-tl li{grid-template-columns:1fr}}
+@media print{
+  body.sf-printing>*:not(#stuFile){display:none!important}
+  body.sf-printing #stuFile{position:static;overflow:visible;background:#fff}
+  body.sf-printing .sf-bar,body.sf-printing .sf-hide-p{display:none!important}
+  body.sf-printing .sf-print-h{display:block;font-weight:700;margin-bottom:4px}
+  body.sf-printing .sf-foot{display:block;text-align:center;color:#666;font-size:11px}
+  body.sf-printing .panel{break-inside:avoid;box-shadow:none}
+}
 .gd-mode{margin:0 0 14px;max-width:520px}
 .lt{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--warn-soft);font-size:.75rem;font-weight:600}
 .src{font-size:.8rem;white-space:nowrap}.src.pq{color:#5163d4;font-weight:600}
@@ -2317,7 +2336,7 @@ function openRecEditor(sid,aid){
     else{if((st==='ok'||st==='late')&&sc===''){toast('ใส่คะแนนก่อน');return false;}
       if(sc!==''&&!isInt(sc)){toast('คะแนนต้องเป็นจำนวนเต็ม');return false;}
       writeRec(sid,aid,{score:st==='missing'?0:st==='excused'?null:Number(sc),st,at:at||nowStr(),note},note);}
-    toast('บันทึกการแก้ไขแล้ว');renderCiRecent();renderLast();if(curView==='grid')renderGrid();if(curView==='grades')renderGrades();
+    toast('บันทึกการแก้ไขแล้ว');renderCiRecent();renderLast();if(curView==='grid')renderGrid();if(curView==='grades')renderGrades();{const sf=document.getElementById('stuFile');if(sf&&!sf.hidden)openStudentFile(SF.sid);}
   }});
   const setSt=v=>{st=v;document.querySelectorAll('#edSt button').forEach(b=>b.classList.toggle('on',b.dataset.st===v));};
   document.querySelectorAll('#edSt button').forEach(b=>b.onclick=()=>setSt(b.dataset.st));setSt(st);
@@ -2417,7 +2436,7 @@ function renderGrid(){
   if(!list.length){el.innerHTML=emptyBox('ไม่มีนักเรียนในขอบเขตงานนี้','','👥');return;}
   el.innerHTML=`<table class="grid-t"><thead><tr><th class="num">เลขที่</th><th>ชื่อ</th><th>ห้อง</th><th style="width:110px">คะแนน / ${a.max}</th><th style="width:150px">สถานะ</th><th><button type="button" class="btn text sm" id="gdByAt" title="เรียงตามเวลาส่ง">ส่งเมื่อ ${GRID.byAt?"▲":"⇅"}</button></th><th></th></tr></thead><tbody>`+
     list.map((s,i)=>{const d=GRID.dirty[s.id];const r=d||recOf(s.id,a.id);const st=r?r.st:'';
-      return `<tr data-sid="${esc(s.id)}" class="${d?'dirty':''}"><td class="num">${esc(s.no||'')}</td><td class="name">${esc(s.name)}</td><td>${esc(s.cls)}</td>
+      return `<tr data-sid="${esc(s.id)}" class="${d?'dirty':''}"><td class="num">${esc(s.no||'')}</td><td class="name"><button type="button" class="lnk" data-sfo="${esc(s.id)}">${esc(s.name)}</button></td><td>${esc(s.cls)}</td>
       <td><input class="gin mono" data-i="${i}" type="number" step="1" min="0" value="${r&&r.score!=null?r.score:''}" ${st==='excused'||st==='missing'?'disabled':''}></td>
       <td><select class="gst">${[['','ยังไม่ส่ง'],['ok','ส่งแล้ว'],['late','ส่งช้า'],['missing','ขาดส่ง'],['excused','ยกเว้น']].map(([v,l])=>`<option value="${v}" ${v===st?'selected':''}>${l}</option>`).join('')}</select></td>
       <td class="small" style="white-space:nowrap">${(()=>{const r0=recOf(s.id,a.id);return r0&&r0.at?esc(atLabel(r0.at))+lateTag(a,r0)+(r0.note==='ProofQuiz'?' <span class="src pq">🧪</span>':''):'<span class="muted">—</span>';})()}</td>
@@ -2432,6 +2451,7 @@ function renderGrid(){
     inp.disabled=sel.value==='missing'||sel.value==='excused';if(inp.disabled)inp.value='';gridMark(tr,a);});
   el.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>openRecEditor(b.dataset.hist,a.id));
   const ba=document.getElementById('gdByAt');if(ba)ba.onclick=()=>{GRID.byAt=!GRID.byAt;renderGrid();};
+  el.querySelectorAll('[data-sfo]').forEach(b=>b.onclick=()=>openStudentFile(b.dataset.sfo));
   gridDirtyLabel();
 }
 function gridMark(tr,a){
@@ -2465,6 +2485,61 @@ function gridSave(){
   save();op('bulkSetScores',{items});GRID.dirty={};toast(`บันทึก ${items.length} คนแล้ว`);renderGrid();
 }
 
+/* ---------- แฟ้มนักเรียนรายคน ---------- */
+let SF={sid:null,list:[]};
+function sfList(s){return DB.students.filter(x=>x.cls===s.cls).sort((a,b)=>Number(a.no||0)-Number(b.no||0)||thCompare(a.id,b.id)).map(x=>x.id);}
+function openStudentFile(sid){
+  const s=DB.students.find(x=>x.id===sid)||DB.allS.find(x=>x.id===sid);if(!s){toast('ไม่พบนักเรียนในวิชานี้');return;}
+  SF={sid:s.id,list:sfList(s)};
+  let el=document.getElementById('stuFile');
+  if(!el){el=document.createElement('div');el.id='stuFile';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','แฟ้มนักเรียนรายคน');document.body.appendChild(el);
+    el.addEventListener('click',e=>{const t=e.target.closest('[data-sf]');if(!t)return;const k=t.dataset.sf;
+      if(k==='x')closeStudentFile();else if(k==='prev'||k==='next'){const i=SF.list.indexOf(SF.sid)+(k==='next'?1:-1);if(i>=0&&i<SF.list.length)openStudentFile(SF.list[i]);}
+      else if(k==='qr')sfQR();else if(k==='print')sfPrint();else if(k==='rec')openRecEditor(SF.sid,t.dataset.a);});
+    try{history.pushState({sf:1},'');}catch(e){}}
+  else if(el.hidden){try{history.pushState({sf:1},'');}catch(e){}}
+  const i=SF.list.indexOf(s.id),A=assignsFor(s).slice().sort((x,y)=>String((recOf(s.id,y.id)||{}).at||'').localeCompare(String((recOf(s.id,x.id)||{}).at||'')));
+  const done=A.filter(a=>{const r=recOf(s.id,a.id);return r&&r.at;}),todo=A.filter(a=>!(recOf(s.id,a.id)||{}).at);
+  const subj=subjOf(DB);
+  const hist=(DB.log||[]).filter(l=>l.sid===s.id).slice(-30).reverse();
+  const aT=id=>{const a=DB.assignments.find(x=>x.id===id);return a?a.title:'';};
+  el.hidden=false;document.body.classList.add('sf-open');
+  el.innerHTML=`<div class="sf-bar">
+      <button type="button" class="btn quiet sm" data-sf="prev" ${i>0?'':'disabled'} aria-label="คนก่อนหน้า">‹</button>
+      <div class="sf-t"><b>${esc(s.name)}</b><small>${esc(s.cls)} · เลขที่ ${esc(s.no||'-')} · ${i+1}/${SF.list.length} คนในห้อง</small></div>
+      <button type="button" class="btn quiet sm" data-sf="next" ${i<SF.list.length-1?'':'disabled'} aria-label="คนถัดไป">›</button>
+      <button type="button" class="btn quiet sm sf-hide-n" data-sf="qr">▦ QR</button>
+      <button type="button" class="btn quiet sm sf-hide-n" data-sf="print">🖨 พิมพ์ / PDF</button>
+      <button type="button" class="btn sm" data-sf="x" aria-label="ปิด">✕</button></div>
+    <div class="sf-in">
+      <div class="sf-print-h">แฟ้มนักเรียนรายคน · ${esc(subj?subj.name:'')} · พิมพ์เมื่อ ${esc(atLabel(nowStr()))}</div>
+      <div class="sf-id"><span>เลขประจำตัว <b class="mono">${esc(s.id)}</b></span>${PROFILE.requirePin?`<span class="sf-hide-p">PIN <b class="mono">${esc(s.pin||'-')}</b></span>`:''}<span>วิชา <b>${esc(subj?subj.name:'-')}</b></span></div>
+      <div class="row sf-only-n sf-hide-p" style="gap:6px"><button type="button" class="btn quiet sm" data-sf="qr">▦ QR</button><button type="button" class="btn quiet sm" data-sf="print">🖨 พิมพ์ / PDF</button></div>
+      ${renderDash(s,{greeting:false})}
+      <div class="panel d-card"><div class="d-h"><h3>วันเวลาที่ส่งงาน</h3><span class="d-sub">ส่งแล้ว ${done.length} · ยังไม่ส่ง ${todo.length}</span></div>
+        <div class="tablewrap"><table class="sf-t"><thead><tr><th>ชิ้นงาน</th><th>สถานะ</th><th class="num">คะแนน</th><th>ส่งเมื่อ</th></tr></thead><tbody>
+        ${done.concat(todo).map(a=>{const r=recOf(s.id,a.id);const e=effScore(a,r);
+          return `<tr data-sf="rec" data-a="${a.id}"><td>${esc(a.title)}<small class="muted"> · ${esc(TYPE_NAME[a.type]||'')}</small></td><td>${stChip(a,r)}${lateTag(a,r)}</td>
+            <td class="num mono">${r&&r.score!=null&&r.st!=='missing'?e.got+'<small>/'+a.max+'</small>':'—'}</td><td class="small">${r&&r.at?esc(atLabel(r.at))+(r.note==='ProofQuiz'?' · 🧪 ProofQuiz':''):a.due?'<span class="muted">กำหนด '+esc(dueLabel(a.due))+'</span>':'—'}</td></tr>`;}).join('')}
+        </tbody></table></div><p class="small muted sf-hide-p" style="margin:6px 0 0">แตะแถวเพื่อแก้คะแนน สถานะ หรือเวลาส่ง</p></div>
+      ${hist.length?`<div class="panel d-card"><div class="d-h"><h3>ประวัติการบันทึก</h3><span class="d-sub">${hist.length} รายการล่าสุด</span></div>
+        <ol class="sf-tl">${hist.map(l=>`<li><span class="small muted">${esc(atLabel(l.time))}</span><div><b>${esc(l.act)}</b> · ${esc(aT(l.aid))}<br><span class="small">${esc(l.from||'')} → ${esc(l.to||'')}${l.note?' · '+esc(l.note):''}</span></div></li>`).join('')}</ol></div>`:''}
+      <div class="sf-foot">BJ1 Smart Score · ${esc(PROFILE.name||'')}</div>
+    </div>`;
+  el.scrollTop=0;
+}
+function closeStudentFile(fromPop){const el=document.getElementById('stuFile');if(!el||el.hidden)return;el.hidden=true;document.body.classList.remove('sf-open');
+  if(!fromPop&&history.state&&history.state.sf)try{history.back();}catch(e){}
+  try{if(curView==='grid')renderGrid();if(curView==='students')renderStudents();if(curView==='checkin')renderCiRecent();}catch(e){}}
+addEventListener('popstate',()=>{const el=document.getElementById('stuFile');if(el&&!el.hidden&&!(history.state&&history.state.sf))closeStudentFile(true);});
+addEventListener('keydown',e=>{const el=document.getElementById('stuFile');if(!el||el.hidden||!document.getElementById('modal').hidden)return;
+  if(e.key==='Escape')closeStudentFile();else if(e.key==='ArrowRight')el.querySelector('[data-sf="next"]:not([disabled])')?.click();else if(e.key==='ArrowLeft')el.querySelector('[data-sf="prev"]:not([disabled])')?.click();});
+function sfQR(){const s=DB.students.find(x=>x.id===SF.sid)||DB.allS.find(x=>x.id===SF.sid);if(!s)return;
+  openModal({title:'QR ของ '+s.name,ok:'ปิด',body:`<div class="pgqr"><div id="sfQrBox"></div><b class="mono">${esc(s.id)}</b><span class="small muted">ให้นักเรียนสแกนแทนบัตร หรือครูสแกนส่งงาน</span></div>`});
+  const c=document.getElementById('mCancel');if(c)c.hidden=true;
+  try{new QRCode(document.getElementById('sfQrBox'),{text:String(s.id),width:320,height:320,correctLevel:QRCode.CorrectLevel.M});}catch(e){}}
+function sfPrint(){document.body.classList.add('sf-printing');setTimeout(()=>{try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove('sf-printing'),500);},50);}
+
 /* ---------- เวลาส่งงาน ---------- */
 function atLabel(at,noDay){if(!at)return '';const d=new Date(String(at).replace(' ','T'));if(isNaN(d))return String(at);
   return d.toLocaleDateString('th-TH',noDay?{day:'numeric',month:'short'}:{weekday:'short',day:'numeric',month:'short'})+' '+String(at).slice(11,16);}
@@ -2493,7 +2568,7 @@ function renderGridLog(){
   html+=`<div class="gl-days">${dk.length?dk.slice(0,14).map(d=>`<div class="gl-day"><b>${days[d]}</b><span>${esc(dueLabel(d))}</span></div>`).join(''):''}</div>`;
   if(!R.length){box.innerHTML=html+emptyBox('ไม่มีการส่งงานในช่วงนี้','ลองเลือก "ทั้งหมด" หรือเปลี่ยนห้อง/ชิ้นงาน','🕒');}
   else{let cur='';const rows=R.slice(0,GLOG.lim).map(x=>{let h='';if(x.d!==cur){cur=x.d;h=`<tr class="gl-h"><td colspan="6">${esc(new Date(x.d+'T00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${days[x.d]} รายการ</td></tr>`;}
-      return h+`<tr data-gs="${esc(x.s.id)}" data-ga="${x.a.id}"><td class="mono">${esc(String(x.r.at).slice(11,16))}</td><td class="name">${esc(x.s.name)}${x.s.moved?' <small class="muted">(ย้ายออก)</small>':''}<small class="muted"> · ${esc(x.s.cls)} #${esc(x.s.no||'-')}</small></td>
+      return h+`<tr data-gs="${esc(x.s.id)}" data-ga="${x.a.id}"><td class="mono">${esc(String(x.r.at).slice(11,16))}</td><td class="name"><button type="button" class="lnk" data-sfo="${esc(x.s.id)}">${esc(x.s.name)}</button>${x.s.moved?' <small class="muted">(ย้ายออก)</small>':''}<small class="muted"> · ${esc(x.s.cls)} #${esc(x.s.no||'-')}</small></td>
         <td>${esc(x.a.title)}</td><td>${stChip(x.a,x.r)}${lateTag(x.a,x.r)}</td><td class="num mono">${x.r.score!=null&&x.r.st!=='missing'?x.r.score+'<small>/'+x.a.max+'</small>':'—'}</td><td>${src(x.r)}</td></tr>`;}).join('');
     box.innerHTML=html+`<p class="small muted" style="margin:0">${R.length} รายการ · เวลาคือตอนที่ครูสแกน/กรอก หรือตอนส่งข้อสอบ ProofQuiz · แตะแถวเพื่อแก้</p>
       <div class="tablewrap"><table class="gl-t"><thead><tr><th>เวลา</th><th>นักเรียน</th><th>ชิ้นงาน</th><th>สถานะ</th><th class="num">คะแนน</th><th>บันทึกโดย</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -2502,7 +2577,7 @@ function renderGridLog(){
   document.getElementById('glCls').onchange=e=>{GLOG.cls=e.target.value;renderGridLog();};
   document.getElementById('glA').onchange=e=>{GLOG.aid=e.target.value;renderGridLog();};
   const m=document.getElementById('glMore');if(m)m.onclick=()=>{GLOG.lim+=300;renderGridLog();};
-  box.querySelectorAll('tr[data-gs]').forEach(tr=>tr.onclick=()=>{if(DB.allS.some(s=>s.id===tr.dataset.gs))openRecEditor(tr.dataset.gs,tr.dataset.ga);});
+  box.querySelectorAll('tr[data-gs]').forEach(tr=>tr.onclick=e=>{const o=e.target.closest('[data-sfo]');if(o){openStudentFile(o.dataset.sfo);return;}if(DB.allS.some(s=>s.id===tr.dataset.gs))openRecEditor(tr.dataset.gs,tr.dataset.ga);});
 }
 function glogExport(){
   if(typeof XLSX==='undefined'){toast('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อสร้างไฟล์ Excel');return;}
@@ -2597,7 +2672,7 @@ function renderGridAll(){
   document.getElementById('gaSort').onchange=e=>{GDALL.sort=e.target.value;renderGridAll();};
   const q=document.getElementById('gaQ');q.oninput=()=>{GDALL.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{const p=q.selectionStart;renderGridAll();const n=document.getElementById('gaQ');n.focus();try{n.setSelectionRange(p,p);}catch(e){}},250);};
   box.querySelectorAll('td[data-ga]').forEach(td=>td.onclick=()=>openRecEditor(td.closest('tr').dataset.gs,td.dataset.ga));
-  box.querySelectorAll('.ga-name').forEach(b=>b.onclick=()=>gaStudent(b.closest('tr').dataset.gs));
+  box.querySelectorAll('.ga-name').forEach(b=>b.onclick=()=>openStudentFile(b.closest('tr').dataset.gs));
 }
 function gaStudent(sid){
   const x=gaRows().find(r=>r.s.id===sid)||(()=>{const o=GDALL.q;GDALL.q='';const r=gaRows().find(r=>r.s.id===sid);GDALL.q=o;return r;})();if(!x)return;
@@ -3715,11 +3790,12 @@ function renderStudents(){
   if(!list.length){el.innerHTML=emptyBox(DB.allS.length?'ไม่พบนักเรียนที่ค้นหา':'ยังไม่มีรายชื่อนักเรียน',DB.allS.length?'':'กด "＋ เพิ่มนักเรียน" หรือนำเข้าไฟล์ด้านบน');return;}
   el.innerHTML=`<table><thead><tr><th class="num">เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-สกุล</th><th>ชั้น</th>${PROFILE.requirePin?'<th>PIN</th>':''}<th></th></tr></thead><tbody>`+
     list.map(s=>{const p=pendingOf(s.id);return `<tr>
-      <td class="num">${esc(s.no||'')}</td><td class="mono">${esc(s.id)}</td><td class="name">${esc(s.name)}${p.length?` <span class="pill wait" title="รอแอดมินอนุมัติ">⏳ รออนุมัติ: ${p.map(e=>KIND_TXT[e.kind]).join(", ")}</span>`:''}</td><td>${esc(s.cls)}</td>${PROFILE.requirePin?`<td class="pin">${esc(s.pin||'…')}</td>`:''}
+      <td class="num">${esc(s.no||'')}</td><td class="mono">${esc(s.id)}</td><td class="name"><button type="button" class="lnk" data-sfo="${esc(s.id)}">${esc(s.name)}</button>${p.length?` <span class="pill wait" title="รอแอดมินอนุมัติ">⏳ รออนุมัติ: ${p.map(e=>KIND_TXT[e.kind]).join(", ")}</span>`:''}</td><td>${esc(s.cls)}</td>${PROFILE.requirePin?`<td class="pin">${esc(s.pin||'…')}</td>`:''}
       <td class="act"><button class="btn text sm" data-edit="${esc(s.id)}">แก้ไข</button><button class="btn text sm" data-mv="${esc(s.id)}">🚪 ย้ายออก</button></td>
     </tr>`;}).join('')+`</tbody></table>`;
   el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editStudent(b.dataset.edit));
   el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>moveOut(b.dataset.mv));
+  el.querySelectorAll('[data-sfo]').forEach(b=>b.onclick=()=>openStudentFile(b.dataset.sfo));
 }
 // แอดมิน: คำขอแก้รายชื่อจากครูท่านอื่น
 function editReqText(e){const s=e.student,n=s?`${s.name} (${s.cls} เลขที่ ${s.no==null?'-':s.no})`:(e.code||'');const P=e.payload||{};
