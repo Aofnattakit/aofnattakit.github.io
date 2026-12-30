@@ -11,7 +11,7 @@
     '#slin .ts{transform-box:view-box;transform-origin:384px 222px}' +
     '#slin .sh{width:calc(var(--s)*.5);height:calc(var(--s)*.07);border-radius:50%;background:#7a2604;opacity:0;transform:scale(.3);margin-top:calc(var(--s)*.02)}' +
     '#slin .sp{position:absolute;width:calc(var(--s)*.2);height:calc(var(--s)*.2);opacity:0;transform:scale(0) rotate(-60deg)}' +
-    '#slin .s1{right:calc(var(--s)*-.02);top:calc(var(--s)*-.1)}#slin .s2{left:calc(var(--s)*-.06);top:calc(var(--s)*.1);width:calc(var(--s)*.11);height:calc(var(--s)*.11)}#slin .s3{right:calc(var(--s)*-.12);top:calc(var(--s)*.42);width:calc(var(--s)*.09);height:calc(var(--s)*.09)}' +
+    '#slin .s1{left:calc(50% + var(--s)*.4);top:calc(var(--s)*-.1)}#slin .s2{left:calc(50% - var(--s)*.6);top:calc(var(--s)*.1);width:calc(var(--s)*.11);height:calc(var(--s)*.11)}#slin .s3{left:calc(50% + var(--s)*.55);top:calc(var(--s)*.42);width:calc(var(--s)*.09);height:calc(var(--s)*.09)}' +
     '#slin .wd{margin-top:22px;text-align:center;opacity:0;transform:translateY(26px);padding:0 20px}' +
     '#slin .w1{font:700 clamp(30px,9vmin,54px)/1.12 Kanit,"IBM Plex Sans Thai",sans-serif;color:#fff}#slin .w1 span{color:#431300}' +
     '#slin .w2{font:600 clamp(14px,3.6vmin,19px)/1.5 "IBM Plex Sans Thai",sans-serif;color:#431300;margin-top:4px}' +
