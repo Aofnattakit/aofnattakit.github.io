@@ -48,7 +48,9 @@ function normDB(d){
   return o;
 }
 function assignsFor(stu,type){return DB.assignments.filter(a=>(!type||a.type===type)&&(a.scope==='all'||a.scope===stu.cls||a.scope===stu.grade));}
-function recOf(sid,aid){const s=DB.scores[sid];const r=s&&s[aid];if(r==null)return null;return typeof r==='number'?{score:r,st:'ok'}:r;}
+function recOf(sid,aid){const s=DB.scores[sid];let r=s&&s[aid];if(r==null)return null;if(typeof r==='number')r={score:r,st:'ok'};
+  if(DB.cpn){const c=!!DB.cpn[sid+'|'+aid];if(c!==!!r.cp){if(c)r.cp=1;else delete r.cp;}}   // คูปองส่งช้าไม่หักคะแนน (บัตรสะสมแต้ม)
+  return r;}
 function scoreOf(sid,aid){const r=recOf(sid,aid);return r&&r.score!=null?r.score:null;}
 function isDone(r){return !!r&&(r.st==='ok'||r.st==='late');}
 function dueDate(a){return a.due?new Date(a.due+'T'+(a.dueTime||'23:59')+':59'):null;}
@@ -56,7 +58,7 @@ function isPastDue(a){const d=dueDate(a);return !!d&&new Date()>d;}
 function daysLeft(a){if(!a.due)return null;const t0=new Date();t0.setHours(0,0,0,0);return Math.round((new Date(a.due+'T00:00')-t0)/864e5);}
 function lateDays(a,at){const d=dueDate(a);if(!d||!at)return 0;const s=new Date(String(at).replace(' ','T'));const ms=s-d;return ms>0?Math.ceil(ms/864e5):0;}
 function latePct(a,r){
-  if(!r||r.st!=='late'||a.latePolicy==='none')return 0;
+  if(!r||r.st!=='late'||a.latePolicy==='none'||r.cp)return 0;
   const L=DB.settings.late||{};const days=Math.max(1,lateDays(a,r.at));
   if(L.mode==='percent')return Math.min(Number(L.cap)||100,(Number(L.perDay)||0)*days);
   return 0;
@@ -67,7 +69,7 @@ function effScore(a,r){
   if(r.st==='missing')return {got:0,counted:true};
   if(r.score==null)return {got:0,counted:false};
   let sc=Number(r.score)||0;
-  if(r.st==='late'&&a.latePolicy!=='none'){
+  if(r.st==='late'&&a.latePolicy!=='none'&&!r.cp){
     const L=DB.settings.late||{};
     if(L.mode==='percent')sc=sc*(1-latePct(a,r)/100);
     else if(L.mode==='fixed')sc=Math.max(0,sc-(Number(L.fixed)||0));
@@ -92,6 +94,10 @@ function attStats(stu){
   (DB.sessions||[]).forEach(x=>{if(x.cls!==stu.cls)return;const m=marks[x.key];if(!m)return;c[m]++;c.n++;});
   const den=c.p+c.l+c.a;c.pct=den?(c.p+c.l*0.5)/den*100:null;return c;
 }
+function bonusOf(stu){   // คะแนนเสริมที่ครูอนุมัติแล้ว (แลกจากแต้ม) ไม่เกินเพดานของวิชา
+  const b=DB.bonus&&DB.bonus[stu.id];const n=b?Number(b[subjOf(DB).id])||0:0;if(n<=0)return 0;
+  const c=(DB.settings.pts||{}).bonusCap;return Math.min(n,c==null||c===''?5:Math.max(0,Number(c)||0));
+}
 function computeGrade(stu){
   const st=DB.settings;const raw=st.calc!=='scale';const parts={};let total=0,wsum=0,sofar=0;
   TYPES.forEach(t=>{
@@ -102,6 +108,7 @@ function computeGrade(stu){
   });
   const b=behavior(stu);const aw=Number(st.pAtt)||0;
   parts.att={w:aw,pts:Math.round(b.ratio*aw),beh:b};total+=parts.att.pts;wsum+=aw;if(b.n)sofar+=aw;
+  const bo=bonusOf(stu);parts.bonus={pts:bo};if(bo>0)total=Math.max(total,Math.min(total+bo,wsum));   // คะแนนเสริมจากบัตรสะสมแต้ม รวมแล้วไม่เกินเต็ม
   const pct=wsum>0?total/wsum*100:0;
   let grade='0';
   for(const c of [...st.cutoffs].sort((a,b)=>b.min-a.min)){if(pct>=c.min){grade=c.g;break;}}
@@ -112,14 +119,15 @@ function nextGrade(g){
   if(!cuts.length)return null;const c=cuts[0];return {g:c.g,need:Math.ceil(c.min/100*g.wsum-g.total-1e-9)};
 }
 function stuView(v){   // มุมนักเรียน: ทุกวิชาจากครูทุกคน
-  const s=v.student;const subjects=[],assignments=[],att={},ses={};const scores={};scores[s.code]={};att[s.code]={};
+  const s=v.student;const subjects=[],assignments=[],att={},ses={};const scores={};scores[s.code]={};att[s.code]={};const bonus={},cpn={};
   (v.subjects||[]).forEach(x=>{
+    if(Number(x.bonus)>0)(bonus[s.code]=bonus[s.code]||{})[x.id]=Number(x.bonus);(x.cp||[]).forEach(aid=>{cpn[s.code+'|'+aid]=1;});
     subjects.push({id:x.id,code:x.code,name:x.name+(x.teacher?' · '+x.teacher:''),term:x.term,classes:[s.cls],settings:x.settings&&Object.keys(x.settings).length?x.settings:null});
     (x.assignments||[]).forEach(a=>assignments.push({id:a.id,title:a.title,type:a.type,max:a.max,scope:a.scope||'all',due:a.due||'',dueTime:a.dueTime||'',latePolicy:a.latePolicy||'',subj:x.id}));
     Object.entries(x.scores||{}).forEach(([aid,r])=>{scores[s.code][aid]={score:r.score==null?null:Number(r.score),st:r.st||'ok',at:r.at?String(r.at).replace('T',' ').slice(0,16):'',note:r.note||''};});
     (x.att||[]).forEach(r=>{const k=[r.date,s.cls,r.period].join('|');att[s.code][k]=r.st;ses[k+'#'+x.id]={key:k,date:r.date,cls:s.cls,period:r.period,subj:x.id};});
   });
-  return {students:[{id:s.code,name:s.name,cls:s.cls,grade:gradeOf(s.cls),no:s.no==null?'':String(s.no)}],subjects,assignments,scores,att,sessions:Object.values(ses)};
+  return {students:[{id:s.code,name:s.name,cls:s.cls,grade:gradeOf(s.cls),no:s.no==null?'':String(s.no)}],subjects,assignments,scores,att,sessions:Object.values(ses),bonus,cpn};
 }
 let DB = normDB(null);
 /* view = ผลจาก cr_student_view → คืนข้อมูลพร้อมแสดงผลแยกรายวิชา */

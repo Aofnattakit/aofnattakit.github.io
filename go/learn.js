@@ -11,7 +11,8 @@
   var PARTS = ['pre', 'mid', 'post', 'final', 'att'];
   var T = (new URLSearchParams(location.search).get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 
-  var ME = null, VIEW = null, B = null, AT = 0, ERR = '', LOADING = false, TAB = 'home', SUBJ = '';
+  var ME = null, VIEW = null, B = null, AT = 0, ERR = '', LOADING = false, TAB = 'home', SUBJ = '', PTS = '';
+  var LS_TIER = 'bj1learn.tier', LS_PTS = 'bj1learn.pts';
 
   /* ---------- ตัวช่วย ---------- */
   function $(id) { return document.getElementById(id); }
@@ -31,7 +32,8 @@
     score: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
     bell: svg('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
     me: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
-    sync: svg('<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M21 4v5h-5M3 20v-5h5"/>')
+    sync: svg('<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M21 4v5h-5M3 20v-5h5"/>'),
+    card: svg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>')
   };
 
   /* ---------- เรียกฐานข้อมูล ---------- */
@@ -40,17 +42,31 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || 'HTTP ' + r.status); return j; }); });
   }
   function getView(code, pin) {
-    if (DEMO) return new Promise(function (ok, no) { setTimeout(function () { (code === window.SL_DEMO.code && pin === window.SL_DEMO.pin) ? ok(window.SL_DEMO.view()) : ok({ error: 'PIN ไม่ถูกต้อง' }); }, 350); });
-    return rpc('cr_student_view', { p_code: code, p_pin: pin });
+    if (DEMO) return new Promise(function (ok, no) { setTimeout(function () { (code === window.SL_DEMO.code && pin === window.SL_DEMO.pin) ? ok(mergePts(window.SL_DEMO.view(), window.SL_DEMO.pts ? window.SL_DEMO.pts() : null)) : ok({ error: 'PIN ไม่ถูกต้อง' }); }, 350); });
+    return rpc('cr_student_view', { p_code: code, p_pin: pin }).then(function (v) {
+      if (!v || v.error) return v;
+      /* บัตรสะสมแต้ม: ยอดแต้ม + คะแนนเสริม/คูปองที่ครูอนุมัติแล้ว (สูตรเกรดใช้ร่วมกับ Smart Score) · โหลดไม่ได้ก็ยังเห็นคะแนนปกติ */
+      return rpc('cr_pt_me', { p_code: code, p_pin: pin }).then(function (p) { return mergePts(v, p); }, function () { return mergePts(v, VIEW && VIEW.pt ? { subjects: VIEW.pt } : null); });
+    });
+  }
+  function mergePts(v, p) {
+    if (!v || v.error) return v;
+    v.pt = p && !p.error && p.subjects ? p.subjects : [];
+    var m = {}; v.pt.forEach(function (x) { m[x.id] = x; });
+    (v.subjects || []).forEach(function (x) { var q = m[x.id]; x.bonus = q ? q.bonus : 0; x.cp = q ? q.cp : []; });
+    return v;
   }
   function setView(v, at) {
     VIEW = v; AT = at || Date.now();
     try { B = SLGrade.build(v); } catch (e) { B = null; ERR = 'แสดงคะแนนไม่ได้ กรุณาแจ้งครู'; console.error(e); }
     if (B && !B.subjects.some(function (s) { return s.id === SUBJ; })) SUBJ = B.subjects[0] ? B.subjects[0].id : '';
   }
+  var AGAIN = false, GEN = 0;   // GEN: เพิ่มทุกครั้งที่แลก/ยกเลิก กันข้อมูลเก่าที่โหลดค้างอยู่มาทับ
   function refresh(silent) {
-    if (!ME || LOADING) return; LOADING = true; ERR = ''; paintSync();
+    if (!ME) return; if (LOADING) { AGAIN = true; return; } LOADING = true; AGAIN = false; ERR = ''; paintSync();
+    var g0 = GEN;
     getView(ME.code, ME.pin).then(function (v) {
+      if (g0 !== GEN) { AGAIN = true; return; }
       if (v && v.error) {
         if (/ไม่พบเลขประจำตัว|PIN ไม่ถูกต้อง/.test(v.error)) { logout(); toast('กรุณาเข้าสู่ระบบใหม่: ' + v.error); return; }
         throw new Error(v.error);
@@ -60,7 +76,7 @@
     }).catch(function (e) {
       ERR = navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต แสดงข้อมูลที่จำไว้' : 'โหลดข้อมูลใหม่ไม่ได้ แสดงข้อมูลที่จำไว้';
       if (!silent) toast(ERR);
-    }).then(function () { LOADING = false; render(); });
+    }).then(function () { LOADING = false; render(); if (AGAIN) refresh(true); });
   }
 
   /* ---------- ส่วนแสดงผลที่ใช้ซ้ำ ---------- */
@@ -190,7 +206,8 @@
       '<button class="ib" id="bell" aria-label="ประกาศ ' + n + ' รายการใหม่">' + IC.bell + (n ? '<span class="bd">' + n + '</span>' : '') + '</button></div>' +
       (DEMO ? '<div class="demo">เดโม · ข้อมูลตัวอย่าง ไม่ใช่คะแนนจริง</div>' : '') +
       ((ERR || Date.now() - AT > 5 * 60e3) ? '<div class="stamp' + (ERR ? ' off' : '') + '">ข้อมูลเมื่อ ' + hhmm(AT) + (ERR ? ' · ' + esc(ERR) : '') + '</div>' : '');
-    var body = TAB === 'score' ? pScore() : TAB === 'news' ? pNews() : TAB === 'me' ? pMe() : pHome();
+    if (TAB === 'card' && !ptSubs().length) TAB = 'home';
+    var body = TAB === 'score' ? pScore() : TAB === 'news' ? pNews() : TAB === 'me' ? pMe() : TAB === 'card' ? pCard() : pHome();
     $('app').innerHTML = head + body;
     $('sync').onclick = function () { refresh(false); };
     $('bell').onclick = function () { go('news'); };
@@ -201,7 +218,8 @@
   function paintNav() {
     var n = ME && VIEW ? unread() : 0;
     var ex = ME && VIEW && B ? splitTodos().exam.filter(function (x) { return x.ex.st === 'open'; }).length : 0;
-    $('nav').innerHTML = '<div class="in">' + [['home', 'หน้าแรก', IC.home], ['score', 'คะแนน', IC.score], ['news', 'ประกาศ', IC.bell], ['me', 'ฉัน', IC.me]].map(function (x) {
+    var tabs = [['home', 'หน้าแรก', IC.home], ['score', 'คะแนน', IC.score]].concat(ME && VIEW && ptSubs().length ? [['card', 'บัตรแต้ม', IC.card]] : []).concat([['news', 'ประกาศ', IC.bell], ['me', 'ฉัน', IC.me]]);
+    $('nav').innerHTML = '<div class="in" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(function (x) {
       return '<button data-tab="' + x[0] + '" class="' + (TAB === x[0] ? 'on' : '') + '"' + (TAB === x[0] ? ' aria-current="page"' : '') + '>' + x[2] + x[1] + (x[0] === 'news' && n && TAB !== 'news' ? '<span class="bd">' + n + '</span>' : '') + (x[0] === 'home' && ex ? '<span class="bd" aria-label="ข้อสอบที่ยังไม่ได้สอบ ' + ex + ' รอบ">' + ex + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     $('nav').querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
@@ -211,6 +229,7 @@
     document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go, b.dataset.s); }; });
     document.querySelectorAll('[data-subj]').forEach(function (b) { b.onclick = function () { SUBJ = b.dataset.subj; ls(LS_SUBJ, SUBJ); render(); }; });
     var q = $('qrb'); if (q) q.onclick = showQR;
+    bindCard();
     document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { FILTER = b.dataset.f; render(); }; });
     document.querySelectorAll('[data-jump]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = $(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     var o = $('out'); if (o) o.onclick = function () { logout(); toast('ออกจากระบบแล้ว'); };
@@ -240,7 +259,7 @@
     }).join('') + '</div></section>';
     var a = anns()[0];
     var news = a ? '<section class="card" style="margin-top:14px"><h2>ประกาศล่าสุด <button class="pill o" data-go="news">ดูทั้งหมด</button></h2>' + annHtml(a) + '</section>' : '';
-    return hero + list + subs + news;
+    return hero + ptTeaser() + list + subs + news;
   }
   function examPill() { return '<a class="pill w" href="../exam/' + (B && B.student && (/(\d+)/.exec(B.student.cls) || [])[1] ? '#m' + /(\d+)/.exec(B.student.cls)[1] : '') + '">📝 ทำข้อสอบ</a>'; }
   function quick() { return '<div class="row"><button class="pill o" id="qrb">▦ QR ของฉัน</button></div>'; }
@@ -261,7 +280,7 @@
     var parts = '<section class="card"><h2>คะแนนแต่ละส่วน <small>รวม ' + g.total + '/' + g.wsum + '</small></h2>' + PARTS.map(function (t) {
       var p = g.parts[t]; if (!p.w) return '';
       return '<div class="part"><div class="h"><i class="dot" style="background:' + COLOR[t] + '"></i><b>' + esc(SLGrade.TYPE_NAME[t]) + '</b><span class="v"><b>' + p.pts + '</b> / ' + p.w + '</span></div><div class="bar"><i style="width:' + (p.w ? p.pts / p.w * 100 : 0) + '%;background:' + COLOR[t] + '"></i></div></div>';
-    }).join('') + '</section>';
+    }).join('') + (g.parts.bonus && g.parts.bonus.pts ? '<div class="part pbonus"><div class="h"><i class="dot" style="background:var(--gold)"></i><b>คะแนนเสริม · บัตรสะสมแต้ม</b><span class="v"><b>+' + g.parts.bonus.pts + '</b></span></div></div>' : '') + '</section>';
     var pend = function (it) { return !it.done && !(it.r && it.r.st === 'excused'); };
     var nW = s.items.filter(function (it) { return pend(it) && !examOf(it); }).length, nE = s.items.filter(function (it) { var x = examOf(it); return x && x.st !== 'done'; }).length;
     var keep = function (it) { if (FILTER === 'work') return pend(it) && !examOf(it); if (FILTER === 'exam') { var x = examOf(it); return !!x && x.st !== 'done'; } return true; };
@@ -273,7 +292,7 @@
         var a = it.a, pct = it.got != null && a.max ? Math.min(100, it.got / a.max * 100) : 0;
         var ex = examOf(it), tag = ex && it.r && it.r.st === 'missing' ? '<span class="st missing">ขาดสอบ</span>' : ex && ex.st !== 'done' && !it.r ? '<span class="st no">ยังไม่ได้สอบ</span>' + (ex.st === 'open' ? ' <a class="st go" href="' + esc(examUrl(ex.e)) + '">ไปสอบ ›</a>' : '') : stTag(it, set);
         return '<div class="hb"><span class="name">' + esc(a.title) + '<small>' + (a.due ? (ex ? 'สอบ ' : 'ส่ง ') + dueLabel(a.due) + ' · ' : '') + tag + (it.r && it.r.at && it.r.st !== 'missing' && it.r.st !== 'excused' ? ' <span class="sent">✓ ' + (ex ? 'สอบเมื่อ ' : 'ส่งเมื่อ ') + esc(atTH(it.r.at)) + '</span>' : '') + '</small></span>' +
-          '<span class="sc">' + (it.got != null ? it.got : '—') + '<small>/' + esc(a.max) + '</small>' + (it.pen ? '<span class="pen">หักส่งช้า (เดิม ' + esc(it.raw) + ')</span>' : '') + '</span>' +
+          '<span class="sc">' + (it.got != null ? it.got : '—') + '<small>/' + esc(a.max) + '</small>' + (it.pen ? '<span class="pen">หักส่งช้า (เดิม ' + esc(it.raw) + ')</span>' : it.r && it.r.cp && it.r.st === 'late' ? '<span class="pen cp">🎟 ใช้คูปอง ไม่หักคะแนน</span>' : '') + '</span>' +
           '<span class="trk"><i style="width:' + pct + '%;background:' + COLOR[t] + '"></i></span></div>';
       }).join('');
     }).join('') : '<div class="empty">' + (FILTER === 'all' ? 'ยังไม่มีชิ้นงาน' : 'ไม่มีรายการค้าง เยี่ยมมาก 🎉') + '</div>') + '</section>';
@@ -292,6 +311,103 @@
       : '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="var(--ring)" stroke-width="16"/>';
     return '<svg viewBox="0 0 120 120" role="img" aria-label="จิตพิสัย ' + pts + ' จาก ' + w + '">' + arcs + '<text x="60" y="64" text-anchor="middle">' + pts + '</text><text x="60" y="82" text-anchor="middle" class="s">จาก ' + w + '</text></svg>';
   }
+
+  /* ---------- บัตรสะสมแต้ม Smart Learn ---------- */
+  var TIERS = [{ k: 'silver', en: 'SILVER', th: 'ระดับเงิน' }, { k: 'gold', en: 'GOLD', th: 'ระดับทอง' }, { k: 'plat', en: 'PLATINUM', th: 'ระดับแพลทินัม' }];
+  var RW = { bonus: { ic: '⭐', t: 'คะแนนเสริม 1 คะแนน', d: 'บวกเข้าคะแนนรวมของวิชานี้' }, late: { ic: '🎟', t: 'คูปองส่งช้าไม่หักคะแนน', d: 'เลือกงานที่ส่งช้า 1 ชิ้น' }, retake: { ic: '🔁', t: 'คูปองสอบซ่อม ProofQuiz', d: 'ทำข้อสอบเพิ่มได้อีก 1 ครั้ง' } };
+  function ptSubs() { return (VIEW && VIEW.pt) || []; }
+  function ptCur() { var L = ptSubs(); if (!PTS) PTS = ls(LS_PTS) || ''; return L.filter(function (x) { return x.id === PTS; })[0] || L[0]; }
+  function tierOf(p) {
+    var c = p.cfg || {}, g = +c.gold || 300, pl = +c.plat || 700, i = p.earned >= pl ? 2 : p.earned >= g ? 1 : 0;
+    return { i: i, t: TIERS[i], lo: [0, g, pl][i], hi: i < 2 ? [g, pl][i] : null, nx: i < 2 ? TIERS[i + 1] : null };
+  }
+  function subLabel(p) { return (p.code ? p.code + ' ' : '') + p.name; }
+  function cardHtml(p, mini) {
+    var T = tierOf(p), s = B.student, last4 = String(s.id).slice(-4).padStart(4, '0');
+    var front = '<div class="pc-f"><i class="pc-r1"></i><i class="pc-r2"></i>' +
+      '<div class="pc-top"><div><b class="pc-br">BJ1 Smart Learn</b><small>บัตรสะสมแต้ม</small></div><div class="pc-tier"><b>' + T.t.en + '</b><small>' + T.t.th + '</small></div></div>' +
+      '<div class="pc-mid"><span class="pc-chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pc-nfc" aria-hidden="true">)))</span>' +
+        '<div class="pc-bal"><small>แต้มคงเหลือ</small><b>' + p.bal.toLocaleString('th-TH') + '</b></div></div>' +
+      '<div class="pc-bot"><div class="pc-no">BJ1 •••• •••• ' + esc(last4) + '</div><div class="pc-row"><div><b>' + esc(s.name) + '</b><small>' + esc(s.cls) + ' · ' + esc(subLabel(p)) + '</small></div>' +
+        '<div class="pc-tot"><small>สะสมทั้งหมด</small><b>' + p.earned.toLocaleString('th-TH') + '</b></div></div></div></div>';
+    if (mini) return '<div class="pcard mini t-' + T.t.k + '"><div class="pc-in">' + front + '</div></div>';
+    var back = '<div class="pc-b"><i class="pc-stripe"></i><div class="pc-qrw"><div id="pcQR" class="pc-qr"></div><div><b>สแกนรับแต้ม</b><small>ยื่นด้านนี้ให้ครูสแกน<br>เพื่อรับแต้มพิเศษ</small><span class="mono">' + esc(s.id) + '</span></div></div></div>';
+    return '<button class="pcard t-' + T.t.k + '" id="pcard" aria-label="บัตรสะสมแต้ม ' + T.t.th + ' แต้มคงเหลือ ' + p.bal + ' แตะเพื่อพลิกดู QR"><div class="pc-in">' + front + back + '</div></button>';
+  }
+  function ptTeaser() {
+    var p = ptCur(); if (!p) return '';
+    var T = tierOf(p);
+    return '<button class="ptea" data-go="card">' + cardHtml(p, true) + '<span class="t"><b>บัตรสะสมแต้ม · ' + T.t.th + '</b><span class="sub">' + esc(subLabel(p)) + '</span><span class="v">' + p.bal.toLocaleString('th-TH') + ' <small>แต้ม</small></span></span><span class="go">›</span></button>';
+  }
+  function pCard() {
+    var L = ptSubs(), p = ptCur(); if (!p) return '<div class="card empty"><b>ยังไม่มีบัตรสะสมแต้ม</b>เมื่อครูเปิดระบบแต้มในวิชาใด บัตรจะขึ้นที่นี่</div>';
+    PTS = p.id;
+    var T = tierOf(p), c = p.cfg || {}, chips = L.length > 1 ? '<div class="chips" role="tablist">' + L.map(function (x) { return '<button class="chip' + (x.id === p.id ? ' on' : '') + '" role="tab" aria-selected="' + (x.id === p.id) + '" data-pts="' + esc(x.id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '';
+    var prev = (ls(LS_TIER) || {})[p.id], up = prev != null && T.i > prev;
+    var pct = T.hi ? Math.max(0, Math.min(100, Math.round((p.earned - T.lo) / (T.hi - T.lo) * 100))) : 100;
+    var prog = '<div class="pc-prog"><div class="h"><span>' + (T.hi ? 'อีก <b>' + (T.hi - p.earned).toLocaleString('th-TH') + '</b> แต้ม เลื่อนเป็น' + T.nx.th.replace('ระดับ', '') : 'ระดับสูงสุดแล้ว สุดยอด! 🏆') + '</span><span>' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    var pend = p.log.filter(function (x) { return x.kind === 'redeem' && x.st === 'pending'; });
+    var act = '<div class="pc-act"><button class="btn" id="pcRedeem"' + (p.on ? '' : ' disabled') + '>🎁 แลกแต้ม</button><button class="pill o" id="pcFlip">▦ QR รับแต้ม</button></div>' + (p.on ? '' : '<p class="sub" style="margin:8px 2px 0">ครูปิดการแลกแต้มของวิชานี้ไว้ชั่วคราว</p>');
+    var pendH = pend.length ? '<section class="card"><h2>รอครูอนุมัติ <small>' + pend.length + ' รายการ</small></h2>' + pend.map(function (x) {
+      return '<div class="plog"><span class="t"><b>' + esc(x.label) + '</b><span class="sub">ขอเมื่อ ' + esc(atTH(x.at)) + '</span></span><span class="v m">' + x.pts + '</span><button class="pill o sm" data-pcan="' + esc(x.id) + '">ยกเลิก</button></div>'; }).join('') + '</section>' : '';
+    var rule = function (ic, t, v) { return v ? '<li><span>' + ic + '</span>' + t + '<b>+' + v + '</b></li>' : ''; };
+    var rules = '<section class="card"><h2>ได้แต้มจากอะไรบ้าง</h2><ul class="prules">' + rule('✅', 'ส่งงานตรงเวลา', c.ontime) + rule('⚡', 'ส่งก่อนกำหนดอย่างน้อย 1 วัน', c.early) + rule('🔥', 'ส่งตรงเวลาติดกันครบ ' + (c.streakN || 5) + ' งาน', c.streak) +
+      rule('🧪', 'ProofQuiz คะแนนเต็ม', c.qFull) + rule('🎯', 'ProofQuiz ได้ตั้งแต่ 80%', c.q80) + '<li><span>👩‍🏫</span>ครูให้แต้มพิเศษ (ตอบคำถาม ช่วยเพื่อน จิตอาสา)<b>✓</b></li></ul>' +
+      '<p class="sub" style="margin:8px 0 0">ส่งช้าหรือขาดส่งไม่ได้แต้ม · ระดับบัตรนับจากแต้มสะสมทั้งหมด แลกแต้มแล้วระดับไม่ลด</p></section>';
+    var hist = p.log.filter(function (x) { return x.st !== 'pending'; });
+    var histH = '<section class="card"><h2>ประวัติแต้ม <small>' + hist.length + ' รายการ</small></h2>' + (hist.length ? hist.slice(0, 40).map(function (x) {
+      var rj = x.st === 'rejected';
+      return '<div class="plog' + (rj ? ' rj' : '') + '"><span class="t"><b>' + esc(x.label) + '</b><span class="sub">' + esc(atTH(x.at)) + (rj ? ' · ครูไม่อนุมัติ คืนแต้มแล้ว' : '') + '</span></span><span class="v ' + (x.pts < 0 ? 'm' : 'p') + '">' + (x.pts > 0 ? '+' : '') + x.pts + '</span></div>';
+    }).join('') : '<div class="empty">ยังไม่มีแต้ม ส่งงานให้ตรงเวลาเพื่อเริ่มสะสม</div>') + '</section>';
+    var o = {}; o[p.id] = T.i; ls(LS_TIER, Object.assign(ls(LS_TIER) || {}, o));
+    if (up) setTimeout(function () { toast('🎉 ยินดีด้วย! เลื่อนเป็นบัตร' + T.t.th.replace('ระดับ', '') + ' แล้ว'); }, 400);
+    return chips + '<div class="pcw' + (up ? ' up' : '') + '">' + cardHtml(p) + (up ? '<div class="conf" aria-hidden="true">' + new Array(18).join('<i></i>') + '</div>' : '') + '</div>' + prog + act + pendH + rules + histH;
+  }
+  function bindCard() {
+    document.querySelectorAll('[data-pts]').forEach(function (b) { b.onclick = function () { PTS = b.dataset.pts; ls(LS_PTS, PTS); render(); }; });
+    var c = $('pcard'), flip = function () { c.classList.toggle('flip'); var q = $('pcQR'); if (q && !q.firstChild) { try { new QRCode(q, { text: String(B.student.id), width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { q.textContent = 'QR'; } } };
+    if (c) c.onclick = flip;
+    var f = $('pcFlip'); if (f) f.onclick = function () { if (!c.classList.contains('flip')) flip(); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    var r = $('pcRedeem'); if (r) r.onclick = redeemSheet;
+    document.querySelectorAll('[data-pcan]').forEach(function (b) { b.onclick = function () {
+      if (!confirm('ยกเลิกคำขอนี้? แต้มจะคืนทันที')) return; b.disabled = true;
+      ptCall('cr_pt_cancel', { p_id: +b.dataset.pcan }).then(function () { toast('ยกเลิกแล้ว คืนแต้มแล้ว'); refresh(true); }, function (e) { b.disabled = false; toast(e.message); });
+    }; });
+  }
+  function ptCall(fn, args) {
+    if (DEMO) return (window.SL_DEMO.ptCall ? window.SL_DEMO.ptCall(fn, args) : Promise.reject(new Error('เดโมแลกจริงไม่ได้')));
+    return rpc(fn, Object.assign({ p_code: ME.code, p_pin: ME.pin }, args)).then(function (r) { if (r && r.error) throw new Error(r.error); GEN++; return r; });
+  }
+  function redeemSheet() {
+    var p = ptCur(); if (!p) return; var c = p.cfg || {}, cap = +c.bonusCap, used = (p.bonus || 0) + (p.pendingBonus || 0);
+    if (isNaN(cap) || c.bonusCap === '' || c.bonusCap == null) cap = 5;
+    var opt = function (k, cost, extra, why) {
+      var no = !cost || cost <= 0 ? 'ครูยังไม่เปิด' : why || (p.bal < cost ? 'แต้มไม่พอ (ขาดอีก ' + (cost - p.bal) + ')' : '');
+      return '<label class="rw' + (no ? ' off' : '') + '"><input type="radio" name="rw" value="' + k + '"' + (no ? ' disabled' : '') + '><span class="ic">' + RW[k].ic + '</span><span class="t"><b>' + RW[k].t + '</b><small>' + (no ? esc(no) : RW[k].d) + '</small>' + (extra || '') + '</span><span class="c">' + (cost > 0 ? cost : '—') + '<small>แต้ม</small></span></label>';
+    };
+    var sel = function (k, L) { return L.length ? '<select class="rws" data-for="' + k + '" aria-label="เลือกงาน">' + L.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.title) + '</option>'; }).join('') + '</select>' : ''; };
+    var d = document.createElement('div'); d.className = 'sheet'; d.id = 'rwSheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'แลกแต้ม');
+    d.innerHTML = '<div class="sh-in"><div class="sh-h"><b>แลกแต้ม</b><span class="sub">คงเหลือ ' + p.bal.toLocaleString('th-TH') + ' แต้ม · ' + esc(subLabel(p)) + '</span><button class="x" aria-label="ปิด">✕</button></div>' +
+      opt('bonus', +c.bonusCost, '<small>แลกแล้ว ' + used + ' / ' + cap + ' คะแนน (เทอมนี้)</small>', used >= cap ? 'แลกครบ ' + cap + ' คะแนนแล้ว' : '') +
+      opt('late', +c.lateCost, sel('late', p.lateList || []), (p.lateList || []).length ? '' : 'ไม่มีงานที่ส่งช้า') +
+      opt('retake', +c.retakeCost, sel('retake', p.quizList || []), (p.quizList || []).length ? '' : 'วิชานี้ยังไม่มีชุดสอบ ProofQuiz') +
+      '<p class="sub" style="margin:10px 2px">ส่งคำขอแล้วรอครูอนุมัติ · ถ้าครูไม่อนุมัติ แต้มคืนอัตโนมัติ</p><div class="err" id="rwErr" aria-live="polite"></div><button class="btn" id="rwOk">ส่งคำขอแลก</button></div>';
+    document.body.appendChild(d);
+    var close = function () { d.remove(); };
+    d.querySelector('.x').onclick = close; d.onclick = function (e) { if (e.target === d) close(); };
+    d.querySelectorAll('select').forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); var r = d.querySelector('input[value="' + x.dataset.for + '"]'); if (r && !r.disabled) r.checked = true; }; });
+    var first = d.querySelector('input:not([disabled])'); if (first) { first.checked = true; first.focus(); }
+    $('rwOk').onclick = function () {
+      var r = d.querySelector('input[name="rw"]:checked'), er = $('rwErr');
+      if (!r) { er.textContent = 'เลือกของรางวัลก่อน'; return; }
+      var k = r.value, s = d.querySelector('select[data-for="' + k + '"]'), b = $('rwOk');
+      b.disabled = true; b.textContent = 'กำลังส่ง…'; er.textContent = '';
+      ptCall('cr_pt_redeem', { p_subject: p.id, p_reward: k, p_assignment: s ? s.value : null }).then(function () {
+        close(); toast('ส่งคำขอแล้ว รอครูอนุมัติ ✓'); refresh(true);
+      }, function (e) { er.textContent = e.message || 'ส่งไม่ได้ ลองใหม่'; b.disabled = false; b.textContent = 'ส่งคำขอแลก'; });
+    };
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var d = $('rwSheet'); if (d) d.remove(); } });
 
   /* ประกาศ */
   function annHtml(a, isNew) {
@@ -360,14 +476,17 @@
       Object.keys(sj.scores || {}).forEach(function (id) { var r = sj.scores[id]; m[id] = { r: r, a: A[id] || { title: 'งาน', max: '' }, subj: sj.name }; });
     }); return m;
   }
-  function scanOk(items) {
+  function ptBal(v) { return ((v && v.pt) || []).reduce(function (n, x) { return n + (x.earned || 0); }, 0); }
+  function ptNewest(v) { var L = []; ((v && v.pt) || []).forEach(function (x) { (x.log || []).forEach(function (y) { if (y.pts > 0) L.push(y); }); }); L.sort(function (a, b) { return a.at < b.at ? 1 : -1; }); return L[0] ? L[0].label : ''; }
+  function scanOk(items, pt) {
     var el = $('scanOk'); if (!el) { el = document.createElement('div'); el.id = 'scanOk'; el.setAttribute('role', 'status'); el.onclick = function () { el.hidden = true; }; document.body.appendChild(el); }
     var ST = { missing: 'ขาดส่ง', excused: 'ยกเว้น', late: 'ส่งช้า' };
-    el.innerHTML = '<div class="so-ic" aria-hidden="true">✓</div><div class="so-tx"><b>ครูบันทึกงานของคุณแล้ว</b>' +
+    el.innerHTML = '<div class="so-ic" aria-hidden="true">' + (items.length ? '✓' : '★') + '</div><div class="so-tx"><b>' + (items.length ? 'ครูบันทึกงานของคุณแล้ว' : 'ได้รับแต้มพิเศษ!') + '</b>' +
       items.slice(0, 4).map(function (x) {
         var r = x.r, sc = r.st === 'missing' || r.st === 'excused' ? ST[r.st] : (r.score == null ? 'ส่งแล้ว' : r.score + (x.a.max !== '' ? '/' + x.a.max : '') + ' คะแนน' + (r.st === 'late' ? ' (ส่งช้า)' : ''));
         return '<span>' + esc(x.a.title) + ' · ' + esc(sc) + '</span>';
-      }).join('') + (items.length > 4 ? '<span>และอีก ' + (items.length - 4) + ' งาน</span>' : '') + '</div>';
+      }).join('') + (items.length > 4 ? '<span>และอีก ' + (items.length - 4) + ' งาน</span>' : '') +
+      (pt ? '<span class="so-pt">+' + pt.gain + ' แต้ม' + (!items.length && pt.label ? ' · ' + esc(pt.label) : '') + ' 🎉</span>' : '') + '</div>';
     el.className = items.some(function (x) { return x.r.st === 'missing'; }) && items.every(function (x) { return x.r.st === 'missing' || x.r.st === 'excused'; }) ? 'warn' : '';
     el.hidden = false; void el.offsetWidth; el.classList.add('show');
     try { if (navigator.vibrate) navigator.vibrate([140, 80, 140]); } catch (e) {}
@@ -382,18 +501,19 @@
     PING.busy = true;
     rpc('cr_student_stamp', { p_code: ME.code, p_pin: ME.pin }).then(function (r) {
       if (!r || r.error) return;
-      var sig = r.t + ':' + r.n;
+      var sig = r.t + ':' + r.n + ':' + (r.pt || 0) + ':' + (r.pn || 0);
       if (PING.sig === null) { PING.sig = sig; return; }
       if (sig === PING.sig) return;
       PING.sig = sig; PING.active = Date.now();
-      var before = scoreMap(VIEW), fresh = r.last && r.now - r.last.at < 120000;
+      var before = scoreMap(VIEW), fresh = r.last && r.now - r.last.at < 120000, freshP = r.pt && r.now - r.pt < 120000, b0 = ptBal(VIEW);
+      var g0 = GEN;
       return getView(ME.code, ME.pin).then(function (v) {
-        if (!v || v.error) return;
+        if (!v || v.error || g0 !== GEN || LOADING) return;
         setView(v); saveView(); render();
-        if (!fresh) return;
+        var gain = ptBal(v) - b0, pt = gain > 0 && (fresh || freshP) ? { gain: gain, label: ptNewest(v) } : null;
         var after = scoreMap(v), ch = [];
-        Object.keys(after).forEach(function (id) { var o = before[id], n = after[id]; if (!o || o.r.score !== n.r.score || o.r.st !== n.r.st) ch.push(n); });
-        if (ch.length) scanOk(ch);
+        if (fresh) Object.keys(after).forEach(function (id) { var o = before[id], n = after[id]; if (!o || o.r.score !== n.r.score || o.r.st !== n.r.st) ch.push(n); });
+        if (ch.length || pt) scanOk(ch, pt);
       });
     }).catch(function () {}).then(function () { PING.busy = false; });
   }

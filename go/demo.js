@@ -69,5 +69,43 @@
       };
     }
   };
+  /* บัตรสะสมแต้ม (เดโม: เก็บในหน่วยความจำ ไม่บันทึกจริง) — รูปแบบเดียวกับผลของ cr_pt_me */
+  var CFG = { ontime: 10, early: 15, streakN: 5, streak: 30, qFull: 20, q80: 10, bonusCost: 100, bonusCap: 5, lateCost: 150, retakeCost: 200, gold: 300, plat: 700 };
+  function ts(n, h) { return day(n) + ' ' + (h || '10:00'); }
+  var LOG = [
+    { id: 9, at: ts(-2, '13:20'), pts: 20, label: 'ครูให้แต้ม: ตอบคำถามในห้อง', st: 'ok', kind: 'award' },
+    { id: 8, at: ts(-5, '09:00'), pts: -100, label: 'แลกคะแนนเสริม 1 คะแนน', st: 'ok', kind: 'redeem' },
+    { id: null, at: ts(-14), pts: 10, label: 'ส่ง สอบกลางภาค ตรงเวลา', st: 'ok', kind: 'auto' },
+    { id: null, at: ts(-20, '09:10'), pts: 10, label: 'ProofQuiz ProofQuiz ลำดับเลขคณิต ได้ตั้งแต่ 80%', st: 'ok', kind: 'auto' },
+    { id: null, at: ts(-20, '09:10'), pts: 10, label: 'ส่ง ProofQuiz ลำดับเลขคณิต ตรงเวลา', st: 'ok', kind: 'auto' },
+    { id: 5, at: ts(-21, '14:00'), pts: 50, label: 'ครูให้แต้ม: ช่วยเพื่อนทำโจทย์', st: 'ok', kind: 'award' },
+    { id: null, at: ts(-25), pts: 30, label: 'ส่งตรงเวลาติดกันครบ 5 งาน', st: 'ok', kind: 'auto' },
+    { id: null, at: ts(-31), pts: 15, label: 'ส่ง แบบฝึกหัด 1.1 ลำดับเลขคณิต ก่อนกำหนด', st: 'ok', kind: 'auto' },
+    { id: 2, at: ts(-35, '11:00'), pts: 275, label: 'ครูให้แต้ม: แต้มสะสมจากภาคเรียนที่แล้ว', st: 'ok', kind: 'award' }
+  ];
+  var PT = { id: 'S-MATH', code: 'ค32201', name: 'คณิตศาสตร์เพิ่มเติม 3', on: true, cfg: CFG, bonus: 1, pendingBonus: 0, cp: [],
+    lateList: [{ id: 'm2', title: 'แบบฝึกหัด 1.2 ลำดับเรขาคณิต' }], quizList: [{ id: 'm8', title: 'ProofQuiz อนุกรมเลขคณิต' }, { id: 'm9', title: 'ProofQuiz อนุกรมเรขาคณิต' }] };
+  var NEXT = 100;
+  function sums() {
+    PT.earned = LOG.reduce(function (n, x) { return n + (x.pts > 0 && x.st === 'ok' ? x.pts : 0); }, 0);
+    PT.spent = LOG.reduce(function (n, x) { return n + (x.kind === 'redeem' && x.st !== 'rejected' ? -x.pts : 0); }, 0);
+    PT.bal = PT.earned - PT.spent; PT.log = LOG.slice();
+  }
+  window.SL_DEMO.pts = function () { sums(); return JSON.parse(JSON.stringify({ subjects: [PT] })); };
+  window.SL_DEMO.ptCall = function (fn, a) {
+    return new Promise(function (ok, no) { setTimeout(function () {
+      sums();
+      if (fn === 'cr_pt_cancel') { LOG = LOG.filter(function (x) { if (x.id === a.p_id && x.st === 'pending') { if (/คะแนนเสริม/.test(x.label)) PT.pendingBonus--; return false; } return true; }); return ok({ ok: true }); }
+      var cost = CFG[a.p_reward + 'Cost'];
+      if (PT.bal < cost) return no(new Error('แต้มไม่พอ (ต้องใช้ ' + cost + ' แต้ม)'));
+      var t = { bonus: 'แลกคะแนนเสริม 1 คะแนน', late: 'แลกคูปองส่งช้าไม่หักคะแนน', retake: 'แลกคูปองสอบซ่อม ProofQuiz' }[a.p_reward];
+      var it = [].concat(PT.lateList, PT.quizList).filter(function (x) { return x.id === a.p_assignment; })[0];
+      if (a.p_reward === 'bonus') PT.pendingBonus++;
+      if (a.p_reward === 'late') PT.lateList = PT.lateList.filter(function (x) { return x.id !== a.p_assignment; });
+      var d = new Date(), p2 = function (x) { return String(x).padStart(2, '0'); };
+      LOG.unshift({ id: NEXT++, at: day(0) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()), pts: -cost, label: t + (it && a.p_reward !== 'bonus' ? ' · ' + it.title : ''), st: 'pending', kind: 'redeem' });
+      ok({ ok: true });
+    }, 300); });
+  };
   window.SL_DEMO_ON = false;
 })();

@@ -1164,11 +1164,13 @@ var Core = (function () {
   function whole(r) { return !!(r.sids && r.sids.length) || !r.rooms.length; }
   /* มุมมองของรอบสำหรับนักเรียน/ห้องหนึ่ง: เวลาปิดและสถานะของห้องนั้นจริง ๆ */
   function forStu(r, st) {
-    if (!r.ext && !r.roomOff && !r.roomClose) return r;
+    var xa = st && st.xa && r.maxAttempts ? (+st.xa[r.examId] || 0) : 0;   // คูปองสอบซ่อมจากบัตรสะสมแต้ม Smart Learn = ทำเพิ่มได้
+    if (!r.ext && !r.roomOff && !r.roomClose && !xa) return r;
     var o = {}, k; for (k in r) if (k !== 'roomOff' && k !== 'roomClose' && k !== 'ext') o[k] = r[k];
     if (r.setGrade) tagGrade(o, r.setGrade);
     if (!whole(r)) { if ((r.roomOff || []).indexOf(String(st.room)) >= 0) o.status = 'closed'; if ((r.roomClose || {})[st.room]) o.closeAt = r.roomClose[st.room]; }
     if (o.closeAt && st.sid) (r.ext || []).forEach(function (e) { if (e.sid && e.sid === String(st.sid)) o.closeAt += e.min * 60000; });
+    if (xa) o.maxAttempts = r.maxAttempts + xa;
     return o;
   }
   /* เวลาปิดช้าที่สุดของรอบ (รวมห้อง/คนที่ต่อเวลา) */
@@ -1440,9 +1442,10 @@ var Core = (function () {
   }
   function result(store, s, round, set, att, now) {
     var g = grade(att, s, round, set), list = store.getAttempts(round.examId, att.sid), b = best(list), done = list.filter(function (a) { return a.status === 'done'; });
-    var stt = state(forStu(round, { sid: att.sid, room: att.room || (findStudent(store, att.sid) || {}).room }), now), left = round.maxAttempts ? Math.max(0, round.maxAttempts - done.length) : -1;
+    var stx = findStudent(store, att.sid) || {}, rv = forStu(round, { sid: att.sid, room: att.room || stx.room, xa: stx.xa });
+    var stt = state(rv, now), left = rv.maxAttempts ? Math.max(0, rv.maxAttempts - done.length) : -1;
     var out = { ok: true, done: true, examId: round.examId, setId: set.engine === 'bank' && !set.practice ? '' : set.id, passMark: s.passMark, title: round.title, chapter: set.chapter, no: att.no, score: att.score, full: s.fullScore, correct: att.correct, total: att.total, timeMs: att.timeMs, auto: att.auto || '',
-      best: b ? b.score : att.score, bestNo: b ? b.no : att.no, used: done.length, maxAttempts: round.maxAttempts, left: left, canRetry: stt === 'open' && left !== 0,
+      best: b ? b.score : att.score, bestNo: b ? b.no : att.no, used: done.length, maxAttempts: rv.maxAttempts, left: left, canRetry: stt === 'open' && left !== 0,
       attempts: done.map(function (a) { return { no: a.no, score: a.score, correct: a.correct, total: a.total, timeMs: a.timeMs, at: a.submittedAt }; }) };
     if (s.showAnswers) out.review = g.exam.map(function (q, i) { var an = (att.answers || [])[i] || {}; return { no: q.no, label: q.label, lines: q.lines, options: q.options, answer: q.answer, choice: an.choice, explain: q.explain, img: q.img, sol: q.sol }; });
     return out;
@@ -3755,6 +3758,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
 </script>
 
-<script src="../sc/about.js?v=1798596152"></script>
+<script src="../sc/about.js?v=1798603505"></script>
 </body>
 </html>

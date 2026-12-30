@@ -10,7 +10,7 @@ OUT = ROOT / "sc/grade-core.js"
 CONSTS = ["defaults", "TYPES", "TYPE_W", "TYPE_NAME", "ST_LABEL"]
 FUNCS = ["clone", "gradeOf", "thCompare", "fmt", "normType", "normSettings", "curSid", "setCurSid", "splitCls", "normSubj",
          "inSubj", "subjOf", "subjLabel", "normDB", "assignsFor", "recOf", "scoreOf", "isDone", "dueDate", "isPastDue",
-         "daysLeft", "lateDays", "latePct", "effScore", "behavior", "attStats", "computeGrade", "nextGrade", "stuView"]
+         "daysLeft", "lateDays", "latePct", "effScore", "behavior", "attStats", "bonusOf", "computeGrade", "nextGrade", "stuView"]
 
 def grab(start):
     """ตัดข้อความตั้งแต่ start จนปิดวงเล็บปีกกา/บรรทัดคำสั่งครบ"""
