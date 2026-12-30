@@ -8,7 +8,7 @@
   var APPS = {
     smartapps: { name: 'KruAof SmartApps', sub: 'หน้าทางลัดของครู รวมทุกระบบ', path: '/kru/', icon: '/kru/icon-192.png' },
     smartscore: { name: 'BJ1 Smart Score', sub: 'ตรวจงาน สแกน เก็บคะแนน (ครู)', path: '/smartscore/', icon: '/smartscore/icons/icon-192.png' },
-    smartlearn: { name: 'BJ1 Smart Learn', sub: 'แอปนักเรียน คะแนน งานค้าง ข้อสอบ', path: '/go/', icon: '/go/icon-192.png?v=2' }
+    smartlearn: { name: 'BJ1 Smart Learn', sub: 'แอปนักเรียน คะแนน งานค้าง ข้อสอบ', path: '/go/', icon: '/go/icon-192.png?v=3' }
   };
   var me = document.currentScript, KEY = (me && me.getAttribute('data-app')) || 'smartapps', APP = APPS[KEY];
   var ua = navigator.userAgent || '', evt = null, done = false;
