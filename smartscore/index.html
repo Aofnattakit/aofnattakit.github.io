@@ -63,7 +63,7 @@ if(APP_MODE==='student'){try{const s=JSON.parse(localStorage.getItem('ssv4_stude
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="../sc/stumis-import.js"></script>
-<script src="../sc/about.js?v=1798614014"></script>
+<script src="../sc/about.js?v=1798695593"></script>
 <script src="../sc/install.js?v=1798614014" data-app="smartscore"></script>
 <style>
 /* Layout: bright school-portal look — deep-blue hero band with wave and pill nav on top, frosted glass panels on a sky gradient, vivid colour tiles for the numbers */
@@ -615,6 +615,28 @@ table.sf-t td,table.sf-t th{vertical-align:middle}table.sf-t tbody tr{cursor:poi
   body.sf-printing .panel{break-inside:avoid;box-shadow:none}
 }
 .gd-mode{margin:0 0 14px;max-width:520px}
+/* ตรวจรูปงาน */
+.ph-set{display:flex;flex-direction:column;gap:8px}.ph-bd{display:inline-block;background:#d3451a;color:#fff;border-radius:99px;font-size:.76rem;min-width:20px;padding:0 6px;margin-left:6px}.ph-bd[hidden]{display:none}#phHome:empty{display:none}
+#asModeSeg{max-width:640px}
+.ph-sum{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}.ph-sum>div>b{font:700 2.3rem/1 var(--f-display)}.ph-sum .grow{flex:1 1 200px}.ph-bar{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--line);margin-top:6px}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.ph-grid>.empty{grid-column:1/-1}.ph-grid>button{border:1px solid var(--line);background:var(--surface-solid);border-radius:16px;padding:8px 8px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit}.ph-grid b{display:block;font-size:.93rem;line-height:1.35;margin:8px 4px 4px;font-weight:600}.ph-grid b+span{padding:0 4px}
+.ph-th{display:block;position:relative;height:150px;border-radius:11px;overflow:hidden;background:var(--accent-soft)}.ph-th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.ph-th em{position:absolute;right:6px;bottom:6px;font-style:normal;background:#0b2447dd;color:#fff;border-radius:8px;padding:0 8px;font-size:.8rem}
+.ph-t{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.82rem;font-weight:600}.ph-t.wait{background:#ffe9b8;color:#6b4300}.ph-t.done{background:#cfeedd;color:#075634}.ph-t.back{background:#ffd9d2;color:#8c1d14}
+#phRv{position:fixed;inset:0;z-index:280;background:#071629;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto}#phRv[hidden],#phUn[hidden]{display:none}
+.ph-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}.ph-top .grow{flex:1;min-width:0;line-height:1.3}.ph-top b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ph-top small{color:#b9cce4}
+.ph-ib{width:46px;height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem;flex:none;cursor:pointer}.ph-ib:disabled{opacity:.3}
+.ph-vw{position:relative;overflow:hidden;min-height:0}.ph-sc{position:absolute;inset:0;overflow:auto;display:flex}.ph-pg{margin:auto;flex:none;position:relative}.ph-pg img{position:absolute;left:50%;top:50%;max-width:none;border-radius:6px}.ph-ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;text-align:center}
+.ph-zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}.ph-zm .ph-ib,.ph-pn{background:#0b2447e6}.ph-pn{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;border-radius:14px;padding:4px}.ph-pn button{min-width:46px;min-height:42px;border:0;border-radius:10px;background:none;color:#fff;font-weight:700;cursor:pointer}.ph-pn .on{background:#fff;color:#0b2447}
+.ph-ct{background:#fff;color:#0d2138;border-radius:22px 22px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));max-height:52vh;overflow:auto}
+.ph-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}.ph-hd button{border:0;background:none;color:#1257c0;font:inherit;font-weight:700;min-height:44px;text-decoration:underline;cursor:pointer}
+.ph-num{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.ph-num button,.ph-it button{min-height:52px;border:1.5px solid #cfdbe8;background:#f3f8fd;color:#0d2138;border-radius:14px;font:700 1.3rem var(--f-display);cursor:pointer}.ph-num .mx{border-color:#0b7a4b;color:#0b7a4b}.ph-num .on,.ph-it .on{background:#1257c0;border-color:#1257c0;color:#fff}
+.ph-it{display:flex;align-items:center;gap:6px;padding:4px 0}.ph-it span{flex:1;font-weight:600;white-space:nowrap}.ph-it button{min-height:44px;width:46px;font-size:1.1rem}.ph-it select{width:90px}
+.ph-big{display:flex;gap:10px}.ph-big input{font-size:1.5rem;text-align:center;flex:1;min-width:0}
+.ph-two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.ph-two .btn{min-height:52px}.ph-ok{background:#0b7a4b}.btn.ph-no{background:#fff;border:2px solid #b3261e;color:#b3261e;box-shadow:none}
+.ph-why{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph-why button{min-height:54px;border:1.5px solid #cfdbe8;background:#fff;color:#0d2138;border-radius:14px;font:600 1rem var(--f-body);cursor:pointer;line-height:1.25}.ph-why small{display:block;font-weight:400;color:#51647a}
+.ph-end{grid-row:1/-1;grid-column:1/-1;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px}
+#phUn{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:290;background:#0b2447;color:#fff;border:1px solid #ffffff44;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 90px)}#phUn button{border:0;background:#ffc53d;color:#3d2900;border-radius:10px;min-height:44px;padding:0 14px;font:700 1rem var(--f-body);cursor:pointer;white-space:nowrap}#phUn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:860px){#phRv{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}.ph-top{grid-column:1/3}.ph-ct{border-radius:0;max-height:none;padding:20px}.ph-num{grid-template-columns:repeat(4,1fr)}}
 /* แถบติดตั้งแอป */
 #insHome:empty{display:none}.ins-bar{display:flex;align-items:center;gap:12px;background:var(--surface-solid);border:1px solid var(--line-strong);border-radius:16px;padding:8px 6px 8px 14px;font-size:1.4rem}.ins-bar .grow{font-size:.98rem;line-height:1.35;min-width:0}.ins-bar small{display:block;color:var(--muted);font-size:.86rem}.ins-bar .btn{min-height:44px}.ins-x{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;flex:none}
 /* ตามงาน + ภาระงาน */
@@ -979,6 +1001,7 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
 <!-- ================= HOME ================= -->
 <section class="view active" data-view="home">
   <div class="t-only" id="insHome"></div>
+  <div class="t-only" id="phHome"></div>
   <div class="stats" id="overview"></div>
   <div class="panel t-only" id="riskBox"></div>
 
@@ -1216,7 +1239,8 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
   <div class="head">
     <div><h1>ชิ้นงาน</h1><p>งานที่สร้างที่นี่จะปรากฏในหน้าตรวจงาน และนำไปคิดคะแนนตามประเภท</p></div>
   </div>
-  <div class="seg gd-mode" id="asModeSeg"><button type="button" data-m="list">📚 ชิ้นงาน</button><button type="button" data-m="follow">📣 ตามงาน</button><button type="button" data-m="load">🗓 ภาระงาน</button></div>
+  <div class="seg gd-mode" id="asModeSeg"><button type="button" data-m="list">📚 ชิ้นงาน</button><button type="button" data-m="photo">📷 ตรวจรูป<span class="ph-bd" data-phn hidden></span></button><button type="button" data-m="follow">📣 ตามงาน</button><button type="button" data-m="load">🗓 ภาระงาน</button></div>
+  <div class="panel stack" id="phPane" hidden></div>
   <div class="panel stack" id="fuPane" hidden></div>
   <div class="panel stack" id="wlPane" hidden></div>
   <div class="panel stack" data-as="list">
@@ -1241,9 +1265,12 @@ tr.imp-bad td{color:var(--muted);text-decoration:line-through} tr.imp-bad td:las
       <div class="col" style="flex:0 1 120px"><label for="asDueTime">ภายในเวลา</label><input id="asDueTime" type="time" value="23:59"></div>
       <div class="col" style="flex:1 1 170px"><label for="asLate">ส่งช้า</label>
         <select id="asLate"><option value="">หักตามกติกาในตั้งค่า</option><option value="none">ไม่หักคะแนน</option></select></div>
-      <button class="btn" onclick="addAssign()">สร้างชิ้นงาน</button>
     </div>
+    <div class="ph-set"><label class="fu-up"><input type="checkbox" id="asP"> 📷 ให้นักเรียนถ่ายรูปส่งใน Smart Learn</label>
+      <div class="row" id="asPX" hidden><div class="col" style="flex:1 1 190px"><label for="asG">วิธีให้คะแนน</label><select id="asG"><option value="fast">กดคะแนนเร็ว</option><option value="item">รายข้อ</option><option value="pass">ผ่าน / ให้แก้ (ผ่าน = เต็ม)</option></select></div>
+      <div class="col" style="flex:2 1 220px"><label for="asI">คะแนนแต่ละข้อ (คั่นด้วยเครื่องหมาย ,)</label><input id="asI" class="mono" inputmode="text" placeholder="เช่น 2,2,3,3" autocomplete="off"><small class="muted" id="asH"></small></div></div></div>
     <div class="wl-hint" id="asLoadHint" aria-live="polite" hidden></div>
+    <div><button class="btn" onclick="addAssign()">สร้างชิ้นงาน</button></div>
   </div>
   <div class="panel" data-as="list">
     <div class="panel-h"><div class="ptitle"><span class="ico">📚</span><h2>ชิ้นงานทั้งหมด</h2></div></div>
@@ -1797,15 +1824,15 @@ const M_MENU=[['att','เข้าเรียน','<rect x="4" y="5" width="16"
   ['grades','คะแนนและเกรด','<path d="M4 20h16M7 16V10M12 16V5M17 16v-8"/>'],['points','บัตรแต้ม','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>'],
   ['reports','รายงาน','<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/>'],['qr','บัตร QR','<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>'],
   ['settings','ตั้งค่า','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'],
-  ['__follow','ตามงาน','<path d="M4 10v4h3l7 4V6l-7 4zM17.5 9a4 4 0 010 6M7 14v5h3v-3.5"/>'],['__inst','ติดตั้งแอป','<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/>'],['__pub','หน้าสาธารณะ','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'],['__about','เกี่ยวกับระบบ','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+  ['__photo','ตรวจรูปงาน','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>'],['__follow','ตามงาน','<path d="M4 10v4h3l7 4V6l-7 4zM17.5 9a4 4 0 010 6M7 14v5h3v-3.5"/>'],['__inst','ติดตั้งแอป','<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/>'],['__pub','หน้าสาธารณะ','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'],['__about','เกี่ยวกับระบบ','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
 function mSheet(title,html){const s=document.getElementById('mSheet');document.getElementById('mSheetT').textContent=title;document.getElementById('mSheetB').innerHTML=html;s.hidden=false;
   try{if(!(history.state&&history.state.msheet))history.pushState({msheet:1,v:curView},'');}catch(e){}s.querySelector('.m-x').focus();return s;}
 function mSheetClose(fromPop){const s=document.getElementById('mSheet');if(!s||s.hidden)return;s.hidden=true;if(!fromPop){try{if(history.state&&history.state.msheet)history.back();}catch(e){}}}
 function mMenu(){
   const n=Object.values(PT||{}).reduce((m,x)=>m+((x.pending||[]).length),0);
-  const s=mSheet('เมนูทั้งหมด',`<div class="m-grid">${M_MENU.filter(x=>(x[0]!=='points'||ptOn())&&(x[0]!=='__inst'||(window.BJ1Install&&!BJ1Install.installed()))).map(([k,l,ic])=>`<button type="button" data-mm="${k}" class="${curView===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}${k==='points'&&n?`<span class="m-bd">${n}</span>`:''}</button>`).join('')}</div>`);
+  const s=mSheet('เมนูทั้งหมด',`<div class="m-grid">${M_MENU.filter(x=>(x[0]!=='points'||ptOn())&&(x[0]!=='__inst'||(window.BJ1Install&&!BJ1Install.installed()))).map(([k,l,ic])=>`<button type="button" data-mm="${k}" class="${curView===k?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${l}${k==='points'&&n?`<span class="m-bd">${n}</span>`:''}${k==='__photo'&&phCount()?`<span class="m-bd">${phCount()}</span>`:''}</button>`).join('')}</div>`);
   s.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;mSheetClose();
-    setTimeout(()=>{if(k==='__pub')switchMode();else if(k==='__follow')openFollow();else if(k==='__inst')BJ1Install.open();else if(k==='__about'){try{BJ1About.open('smartscore');}catch(e){}}else showView(k);},60);});
+    setTimeout(()=>{if(k==='__pub')switchMode();else if(k==='__photo')openPhoto();else if(k==='__follow')openFollow();else if(k==='__inst')BJ1Install.open();else if(k==='__about'){try{BJ1About.open('smartscore');}catch(e){}}else showView(k);},60);});
 }
 function mSubjSheet(){
   const cur=subjOf(DB);
@@ -1860,7 +1887,7 @@ function showView(v){
   if(v==='me')renderMe();
   document.getElementById('hero').hidden=v!=='home';
   if(!M_POP&&mnavOn()){try{const cv=(history.state||{}).v||'home';if(cv!==v)history.pushState({v},'');}catch(e){}}
-  if(v==='home'){refreshPill();insHome();if(!isPublic())renderRisk();}
+  if(v==='home'){refreshPill();insHome();phHome();if(!isPublic())renderRisk();}
   renderSubjBar();
   window.scrollTo(0,0);
 }
@@ -2127,7 +2154,8 @@ function addAssign(){
   const a={id:uid(),title,type:document.getElementById('asType').value||'pre',max:mx,
     scope:document.getElementById('asScope').value,due:document.getElementById('asDue').value,
     dueTime:document.getElementById('asDue').value?document.getElementById('asDueTime').value||'23:59':'',latePolicy:document.getElementById('asLate').value};
-  a.subj=subjOf(DB).id;DB.allA.push(a);save();op('addAssign',{a});document.getElementById('asTitle').value='';document.getElementById('asDue').value='';document.getElementById('asDueTime').value='23:59';asLoadHint();
+  const pf=phFormRead('as',mx);if(!pf)return;if(pf.photo)Object.assign(a,pf);
+  a.subj=subjOf(DB).id;DB.allA.push(a);save();op('addAssign',{a});document.getElementById('asTitle').value='';document.getElementById('asDue').value='';document.getElementById('asDueTime').value='23:59';document.getElementById('asP').checked=false;document.getElementById('asI').value='';phFormUI('as');asLoadHint();
   renderAssignTable();renderQuota();toast(`สร้าง "${title}" (${typeLabel[a.type]}) แล้ว`);
 }
 function editAssign(id){
@@ -2139,12 +2167,17 @@ function editAssign(id){
       <div class="col grow"><label for="eaD">กำหนดส่ง</label><input id="eaD" type="date" value="${esc(a.due||'')}"></div>
       <div class="col grow"><label for="eaH">เวลา</label><input id="eaH" type="time" value="${esc(a.dueTime||'23:59')}"></div></div>
     <div class="col"><label for="eaL">ส่งช้า</label><select id="eaL"><option value="">หักตามกติกาในตั้งค่า</option><option value="none" ${a.latePolicy==='none'?'selected':''}>ไม่หักคะแนน</option></select></div>
+    <div class="ph-set"><label class="fu-up"><input type="checkbox" id="eaP"> 📷 ให้นักเรียนถ่ายรูปส่งใน Smart Learn</label>
+      <div class="row" id="eaPX" hidden><div class="col" style="flex:1 1 190px"><label for="eaG">วิธีให้คะแนน</label><select id="eaG"><option value="fast">กดคะแนนเร็ว</option><option value="item">รายข้อ</option><option value="pass">ผ่าน / ให้แก้ (ผ่าน = เต็ม)</option></select></div>
+      <div class="col" style="flex:2 1 220px"><label for="eaI">คะแนนแต่ละข้อ (คั่นด้วยเครื่องหมาย ,)</label><input id="eaI" class="mono" inputmode="text" placeholder="เช่น 2,2,3,3" autocomplete="off"><small class="muted" id="eaH"></small></div></div></div>
     <p class="small">กลุ่มที่มอบหมายแก้ไม่ได้ ถ้าต้องเปลี่ยนให้สร้างงานใหม่</p></div>`,
     onOk:()=>{const t=document.getElementById('eaT').value.trim();if(!t){toast('ใส่ชื่อชิ้นงาน');return false;}
       const mx=Number(document.getElementById('eaM').value);if(!Number.isInteger(mx)||mx<1){toast('คะแนนเต็มต้องเป็นจำนวนเต็ม');return false;}
+      const pf=phFormRead('ea',mx);if(!pf)return false;if(a.photo!=null||pf.photo)Object.assign(a,pf);
       a.title=t;a.type=document.getElementById('eaY').value;a.max=mx;a.due=document.getElementById('eaD').value;
       a.dueTime=a.due?document.getElementById('eaH').value||'23:59':'';a.latePolicy=document.getElementById('eaL').value;
       save();op('updateAssign',{a});renderAssignTable();toast('แก้ไขชิ้นงานแล้ว');}});
+  document.getElementById('eaP').checked=!!a.photo;document.getElementById('eaG').value=a.gradeMode||'fast';document.getElementById('eaI').value=(a.items||[]).join(',');phFormUI('ea');
 }
 function scopeLabel(sc){return sc==='all'?'ทุกคน':sc;}
 function dueLabel(d){if(!d)return '—';try{return new Date(d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});}catch(e){return d;}}
@@ -2157,11 +2190,12 @@ function renderAssignTable(){
       const done=t.filter(s=>isDone(recOf(s.id,a.id))).length,late=t.filter(s=>{const r=recOf(s.id,a.id);return r&&r.st==='late';}).length;
       const pct=t.length?done/t.length*100:0;
       return `<tr>
-        <td class="name">${esc(a.title)}${a.latePolicy==='none'?' <span class="small muted">· ไม่หักส่งช้า</span>':''}</td><td>${typeChip(a.type)}</td>
+        <td class="name">${esc(a.title)}${a.latePolicy==='none'?' <span class="small muted">· ไม่หักส่งช้า</span>':''}${a.photo?` <button type="button" class="btn text sm" data-phgo="${a.id}">📷 ${phCount(a.id)?'รอตรวจ '+phCount(a.id):'ดูรูป'}</button>`:''}</td><td>${typeChip(a.type)}</td>
         <td class="num">${a.max}</td><td>${esc(scopeLabel(a.scope))}</td><td>${a.due?dueLabel(a.due)+' '+esc(a.dueTime||''):'—'}</td>
         <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1;min-width:60px"><i style="width:${pct}%"></i></div><span class="mono small">${done}/${t.length}${late?` <span style="color:var(--warn)">ช้า ${late}</span>`:''}</span></div></td>
         <td class="act"><button class="btn text sm" data-ed="${a.id}">แก้ไข</button><button class="btn text sm danger" data-del="${a.id}">ลบ</button></td>
       </tr>`;}).join('')+`</tbody></table>`;
+  el.querySelectorAll('[data-phgo]').forEach(b=>b.onclick=()=>openPhoto(b.dataset.phgo));
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delAssign(b.dataset.del));
   el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editAssign(b.dataset.ed));
 }
@@ -2171,7 +2205,7 @@ let ASMODE='list';
 function asModeUI(){
   document.querySelectorAll('#asModeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===ASMODE);b.setAttribute('aria-pressed',b.dataset.m===ASMODE);b.onclick=()=>{ASMODE=b.dataset.m;asModeUI();};});
   document.querySelectorAll('[data-as="list"]').forEach(p=>p.hidden=ASMODE!=='list');
-  document.getElementById('fuPane').hidden=ASMODE!=='follow';document.getElementById('wlPane').hidden=ASMODE!=='load';
+  document.getElementById('fuPane').hidden=ASMODE!=='follow';document.getElementById('phPane').hidden=ASMODE!=='photo';phFormUI('as');if(ASMODE==='photo'){renderPhoto();phLoad();}document.getElementById('wlPane').hidden=ASMODE!=='load';
   if(ASMODE==='follow')renderFollow();else if(ASMODE==='load')renderLoad();else asLoadHint();
 }
 function openFollow(cls){ASMODE='follow';if(cls)FU.cls=cls;showView('assign');}
@@ -2192,7 +2226,7 @@ function fuText(L){
   const who=x=>FU.mode==='no'?': เลขที่ '+x.owe.map(s=>s.no||'?').join(', '):FU.mode==='name'?'\n'+x.owe.map(s=>`   • ${s.no?'เลขที่ '+s.no+' ':''}${s.name}`).join('\n'):'';
   let link='https://aofnattakit.github.io/go/';try{if(PG&&PG.slug)link=pgUrl();}catch(e){}
   return `📌 ตามงาน ${FU.cls}\nวิชา ${subjLabel(sj)}\n(ข้อมูลถึง ${d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})} ${hhmm(d).replace(/^.* (?=\d\d:)/,'')})\n\n`+
-    L.map((x,i)=>`${i+1}. ${x.a.title}${x.a.due?` (${x.exam?'สอบ':'กำหนดส่ง'} ${dueLabel(x.a.due)})`:''}\n   ${x.exam?'ยังไม่ได้สอบ':'ยังไม่ส่ง'} ${x.owe.length} คน${who(x)}`).join('\n\n')+
+    L.map((x,i)=>`${i+1}. ${x.a.title}${x.a.due?` (${x.exam?'สอบ':'กำหนดส่ง'} ${dueLabel(x.a.due)})`:''}\n   ${x.exam?'ยังไม่ได้สอบ':'ยังไม่ส่ง'} ${x.owe.length} คน${phBackN(x)?` (รวมที่ครูให้แก้ ${phBackN(x)} คน)`:''}${who(x)}`).join('\n\n')+
     `\n\nเช็กงานค้างของตัวเองได้ที่ Smart Learn\n${link}\nถ้าส่งแล้วแต่ยังขึ้นว่าค้าง ให้แจ้งครู`;
 }
 function renderFollow(){
@@ -2202,7 +2236,7 @@ function renderFollow(){
   const items=fuItems(FU.cls),on=items.filter(fuOn),ppl=new Set(on.flatMap(x=>x.owe.map(s=>s.id))).size;
   el.innerHTML=`<div class="ptitle"><span class="ico">📣</span><div><h2>ตามงานค้าง</h2><p class="small muted">${esc(subjLabel(subjOf(DB)))}</p></div></div>
     <div class="col"><span class="label">ห้อง</span><div class="chips" id="fuCls">${cl.map(c=>chip(c,c,FU.cls)).join('')}</div></div>
-    <div class="col"><span class="label">งานที่จะตาม</span><div class="fu-list">${items.map(x=>`<label class="fu-it"><input type="checkbox" data-fu="${esc(x.a.id)}" ${fuOn(x)?'checked':''}><span class="grow"><b>${esc(x.a.title)}</b><small>${x.a.due?(x.exam?'สอบ ':'ส่ง ')+dueLabel(x.a.due):'ไม่มีกำหนดส่ง'}${x.later?' · ยังไม่ถึงกำหนด':''}${x.fresh?' · <span class="fu-w">ยังไม่ได้บันทึกใครเลย</span>':''}</small></span><span class="fu-n">${x.owe.length}<small>/${x.all} คน</small></span></label>`).join('')||emptyBox('ห้องนี้ไม่มีงานค้าง','','🎉')}</div>
+    <div class="col"><span class="label">งานที่จะตาม</span><div class="fu-list">${items.map(x=>`<label class="fu-it"><input type="checkbox" data-fu="${esc(x.a.id)}" ${fuOn(x)?'checked':''}><span class="grow"><b>${esc(x.a.title)}</b><small>${x.a.due?(x.exam?'สอบ ':'ส่ง ')+dueLabel(x.a.due):'ไม่มีกำหนดส่ง'}${x.later?' · ยังไม่ถึงกำหนด':''}${phBackN(x)?` · <span class="fu-w">รอแก้ ${phBackN(x)} คน</span>`:''}${x.fresh?' · <span class="fu-w">ยังไม่ได้บันทึกใครเลย</span>':''}</small></span><span class="fu-n">${x.owe.length}<small>/${x.all} คน</small></span></label>`).join('')||emptyBox('ห้องนี้ไม่มีงานค้าง','','🎉')}</div>
       <label class="fu-up"><input type="checkbox" id="fuUp" ${FU.up?'checked':''}> แสดงงานที่ยังไม่ถึงกำหนดด้วย</label></div>
     ${items.length?`<div class="col"><span class="label">ในข้อความให้บอก</span><div class="seg fu-seg" id="fuMode">${[['count','จำนวนคน'],['no','เลขที่'],['name','ชื่อ']].map(([k,l])=>`<button type="button" data-m="${k}" class="${FU.mode===k?'on':''}" aria-pressed="${FU.mode===k}">${l}</button>`).join('')}</div>
       ${FU.mode==='count'?'':`<p class="fu-warn">ข้อความนี้ระบุตัวนักเรียน ส่งเฉพาะในกลุ่ม LINE ของห้อง ${esc(FU.cls)}</p>`}</div>
@@ -2269,6 +2303,149 @@ function asLoadHint(){
   put();Promise.all(cl.map(c=>wlFetch(c,m))).then(r=>{if(r.some(Boolean)&&document.getElementById('asDue').value===due)put();});
 }
 ['asDue','asScope'].forEach(id=>document.getElementById(id).addEventListener('change',asLoadHint));
+
+/* ============ ตรวจรูปงาน (นักเรียนถ่ายส่งใน Smart Learn) ============
+   PHS = รายการส่งจาก cr_ph_list · ให้คะแนน/ส่งกลับ/เลิกทำ ผ่าน cr_ph_mark ครั้งเดียวได้ทั้งคะแนนและสถานะ · รูปเปิดด้วยลิงก์ชั่วคราวจาก Edge Function */
+const PH_FN=(window.__SB_TEST?window.__SB_TEST.url:'https://owwrfnqrvjxpaidphwcp.supabase.co')+'/functions/v1/proofquiz';
+const PH_WHY=['รูปไม่ชัด','ทำไม่ครบ','ไม่แสดงวิธีทำ','ส่งผิดงาน','รูปเปล่า/ไม่ได้ทำ'],PH_MODE={fast:'กดคะแนนเร็ว',item:'รายข้อ',pass:'ผ่าน / ให้แก้'};
+let PHS=[],PHERR='',PHBUSY=false,PHV={a:'',cls:''},PHU={},PHT={},PHR=null,PHQ=Promise.resolve(),PHPEND=0;
+function phFormUI(p){const c=document.getElementById(p+'P');if(!c)return;const g=document.getElementById(p+'G'),i=document.getElementById(p+'I'),h=document.getElementById(p+'H'),m=document.getElementById(p==='as'?'asMax':'eaM');
+  const up=()=>{document.getElementById(p+'PX').hidden=!c.checked;const L=phItems(i.value),s=(L||[]).reduce((a,b)=>a+b,0);
+    h.textContent=!i.value.trim()?(g.value==='item'?'ต้องใส่ให้รวมเท่าคะแนนเต็ม':'ไม่บังคับ ใส่ไว้จะสลับให้รายข้อเฉพาะบางคนได้'):!L?'ใส่ตัวเลขจำนวนเต็ม คั่นด้วย ,':`${L.length} ข้อ รวม ${s} จากเต็ม ${m.value}`;};
+  [c,g].forEach(e=>e.onchange=up);i.oninput=up;m.addEventListener('input',up);up();}
+function phItems(t){const L=String(t||'').split(/[\s,+，]+/).filter(Boolean).map(Number);return L.length&&L.every(n=>Number.isInteger(n)&&n>0)?L:null;}
+function phFormRead(p,mx){const on=document.getElementById(p+'P').checked,g=document.getElementById(p+'G').value,t=document.getElementById(p+'I').value.trim(),L=t?phItems(t):[];
+  if(on&&(g==='item'||t)&&(!L||!L.length||L.reduce((a,b)=>a+b,0)!==mx)){toast(`คะแนนแต่ละข้อต้องรวมได้ ${mx}`);document.getElementById(p+'I').focus();return null;}
+  return {photo:on,gradeMode:g,items:on?L||[]:[]};}
+function phOfA(aid){return PHS.filter(x=>x.a===aid);}
+function phCount(aid){return PHS.filter(x=>x.st==='wait'&&(!aid||x.a===aid)&&DB.allA.some(a=>a.id===x.a)).length;}
+function phBackN(x){return x.owe.filter(s=>PHS.some(p=>p.a===x.a.id&&p.s===s.id&&p.st==='back')).length;}
+async function phLoad(){
+  if(PHBUSY||TOKEN!=='sb'||isPublic())return;PHBUSY=true;
+  try{await PHQ;const n0=PHPEND,L=ck(await sbc().rpc('cr_ph_list'))||[];if(PHPEND===n0){PHS=L;PHERR='';
+      L.forEach(x=>{if(x.st!=='wait')return;const o=DB.scores[x.s]=DB.scores[x.s]||{};if(!o[x.a]){const a=DB.allA.find(q=>q.id===x.a),at=phAt(x.first);o[x.a]={score:null,st:a&&lateDays(a,at)>0?'late':'ok',at,note:''};}});}}
+  catch(e){PHERR=isNet(errMsg(e))?'เชื่อมต่อไม่ได้ แสดงรายการล่าสุด':'โหลดรายการรูปไม่ได้';}
+  PHBUSY=false;phPaint();
+}
+function phAt(t){const d=new Date(t);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function phPaint(){
+  const n=phCount();document.querySelectorAll('[data-phn]').forEach(b=>{b.textContent=n;b.hidden=!n;});
+  if(PHR)return;if(curView==='home')phHome();if(curView==='assign'){if(ASMODE==='photo')renderPhoto();else if(ASMODE==='list')renderAssignTable();else if(ASMODE==='follow'&&document.activeElement?.id!=='fuTxt')renderFollow();}
+}
+function phHome(){const el=document.getElementById('phHome');if(!el)return;const n=isPublic()?0:phCount();
+  el.innerHTML=n?`<div class="ins-bar"><span aria-hidden="true">📷</span><div class="grow"><b>มีรูปงานรอตรวจ ${n} ชิ้น</b><small>นักเรียนส่งจาก Smart Learn</small></div><button type="button" class="btn sm" onclick="openPhoto()">ตรวจงาน</button></div>`:'';}
+function openPhoto(aid){
+  const w=PHS.find(x=>x.st==='wait'),a=DB.allA.find(x=>x.id===(aid||(DB.assignments.some(q=>phCount(q.id))?'':w&&w.a)));
+  if(a&&a.subj!==subjOf(DB).id)setCurSid(a.subj);if(a){PHV.a=a.id;PHV.cls='';}
+  ASMODE='photo';showView('assign');
+}
+async function phSign(ids,thumb){
+  const C=thumb?PHT:PHU,now=Date.now(),key=id=>{const x=PHS.find(q=>q.id===id);return x?x.at:'';},need=ids.filter(id=>!(C[id]&&C[id].k===key(id)&&C[id].t>now));
+  if(!need.length)return;
+  const s=window.__SB_TEST?window.__SB_TEST.jwt:((await sbc().auth.getSession()).data.session||{}).access_token;
+  const r=await fetch(PH_FN,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'photo.sign',payload:{jwt:s,ids:need,thumb:!!thumb}})}),j=await r.json();
+  if(!j.ok)throw new Error(j.error||'เปิดรูปไม่ได้');
+  need.forEach(id=>{C[id]={u:j.urls[id]||[],k:key(id),t:now+50*60e3};});
+}
+function phStu(x){return DB.allS.find(s=>s.id===x.s)||{id:x.s,name:x.s,no:'',cls:''};}
+function phList(){const a=DB.assignments.find(x=>x.id===PHV.a);if(!a)return [];return phOfA(a.id).map(x=>({x,s:phStu(x)})).filter(o=>!PHV.cls||o.s.cls===PHV.cls).sort((p,q)=>thCompare(p.s.cls,q.s.cls)||(Number(p.s.no)||999)-(Number(q.s.no)||999));}
+function phTagH(x,a){const r=recOf(x.s,a.id);return x.st==='done'?`<span class="ph-t done">${r&&r.score!=null?r.score:'–'}/${a.max}</span>`:x.st==='back'?'<span class="ph-t back">ให้แก้</span>':'<span class="ph-t wait">รอตรวจ</span>';}
+function renderPhoto(){
+  const el=document.getElementById('phPane'),A=DB.assignments.filter(a=>a.photo||phOfA(a.id).length);
+  if(!A.length){el.innerHTML=emptyBox('ยังไม่มีงานที่ให้ส่งรูป','สร้างหรือแก้ไขชิ้นงาน แล้วติ๊ก "ให้นักเรียนถ่ายรูปส่งใน Smart Learn"','📷');return;}
+  if(!A.some(a=>a.id===PHV.a))PHV.a=(A.find(a=>phCount(a.id))||A[A.length-1]).id;
+  const a=A.find(x=>x.id===PHV.a),cl=[...new Set(targetsOf(a).map(s=>s.cls))].sort(thCompare);if(PHV.cls&&!cl.includes(PHV.cls))PHV.cls='';
+  const T=targetsOf(a).filter(s=>!PHV.cls||s.cls===PHV.cls),L=phList(),c=k=>L.filter(o=>o.x.st===k).length,w=c('wait'),d=c('done'),b=c('back'),none=T.filter(s=>!L.some(o=>o.s.id===s.id)&&!recOf(s.id,a.id)).length,tt=Math.max(1,T.length);
+  el.innerHTML=`<div class="ptitle"><span class="ico">📷</span><div><h2>ตรวจรูปงาน</h2><p class="small muted">${esc(subjLabel(subjOf(DB)))}${PHERR?' · '+esc(PHERR):''}</p></div></div>
+    <div class="col"><label for="phA">งาน</label><select id="phA">${A.slice().reverse().map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?'selected':''}>${esc(x.title)} · เต็ม ${x.max}${phCount(x.id)?` · รอตรวจ ${phCount(x.id)}`:''}</option>`).join('')}</select></div>
+    ${cl.length>1?`<div class="chips" id="phC">${chip('','ทุกห้อง',PHV.cls)}${cl.map(x=>chip(x,x,PHV.cls)).join('')}</div>`:''}
+    <div class="ph-sum"><div><b>${w}</b> รอตรวจ</div><div class="grow"><span class="small">ตรวจแล้ว ${d} · ให้แก้ ${b} · ยังไม่ส่ง ${none}</span><div class="ph-bar"><i style="width:${d/tt*100}%;background:var(--ok,#17a368)"></i><i style="width:${w/tt*100}%;background:#ffc53d"></i><i style="width:${b/tt*100}%;background:#e4604f"></i></div></div><button type="button" class="btn" id="phGo" ${w?'':'disabled'}>${w?'เริ่มตรวจ':'ไม่มีงานรอตรวจ'}</button></div>
+    <p class="small muted">ให้คะแนนแบบ ${PH_MODE[a.gradeMode||'fast']} · เปลี่ยนได้ที่ ชิ้นงาน › แก้ไข</p>
+    <div class="ph-grid">${L.map(o=>`<button type="button" data-id="${o.x.id}"><span class="ph-th" data-t="${o.x.id}">${o.x.n>1?`<em>${o.x.n} รูป</em>`:''}</span><b>${esc(o.s.no?o.s.no+'. ':'')}${esc(o.s.name)}</b><span>${phTagH(o.x,a)}${(recOf(o.s.id,a.id)||{}).st==='late'?' <span class="ph-t back">ส่งช้า</span>':''}</span></button>`).join('')||emptyBox('ยังไม่มีใครส่งรูป','','📷')}</div>`;
+  document.getElementById('phA').onchange=e=>{PHV.a=e.target.value;PHV.cls='';renderPhoto();};
+  el.querySelectorAll('#phC .chip').forEach(q=>q.onclick=()=>{PHV.cls=q.dataset.v;renderPhoto();});
+  el.querySelectorAll('[data-id]').forEach(q=>q.onclick=()=>phOpenRv(q.dataset.id));
+  document.getElementById('phGo').onclick=()=>phOpenRv(L.find(o=>o.x.st==='wait').x.id);
+  const ids=L.map(o=>o.x.id);(async()=>{for(let i=0;i<ids.length;i+=60){try{await phSign(ids.slice(i,i+60),true);}catch(e){break;}}
+    el.querySelectorAll('[data-t]').forEach(q=>{const u=PHT[q.dataset.t];if(u&&u.u[0]&&!q.querySelector('img')){const m=new Image();m.alt='';m.loading='lazy';m.onerror=()=>m.remove();m.src=u.u[0];q.prepend(m);}});})();
+}
+/* ---- จอตรวจเต็มจอ ---- */
+function phOpenRv(id){
+  const x=PHS.find(q=>q.id===id),a=x&&DB.allA.find(q=>q.id===x.a);if(!x||!a)return;
+  const first=!PHR;PHR={id,a,p:0,z:1,r:0,m:a.gradeMode==='item'&&!(a.items||[]).length?'fast':a.gradeMode||'fast',why:false,it:(x.items||[]).slice(),order:first?phList().map(o=>o.x.id):PHR.order};
+  let ov=document.getElementById('phRv');if(!ov){ov=document.createElement('div');ov.id='phRv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','ตรวจรูปงาน');document.body.appendChild(ov);}
+  ov.hidden=false;document.body.style.overflow='hidden';
+  if(first){try{history.pushState({phrv:1,v:curView},'');}catch(e){}}
+  phDraw();
+  const i=PHR.order.indexOf(id),nx=PHR.order.slice(i+1).filter(q=>{const y=PHS.find(k=>k.id===q);return y&&y.st==='wait';}).slice(0,3);
+  phSign([id].concat(nx)).then(()=>{if(PHR&&PHR.id===id)phImg();nx.forEach(q=>((PHU[q]||{}).u||[]).slice(0,1).forEach(u=>{new Image().src=u;}));},e=>{if(PHR&&PHR.id===id)phImg(errMsg(e));});
+}
+function phCloseRv(fromPop){if(!PHR)return;PHR=null;const o=document.getElementById('phRv');o.hidden=true;o.innerHTML='';document.body.style.overflow='';phUndoHide();
+  if(!fromPop){try{if(history.state&&history.state.phrv)history.back();}catch(e){}}phPaint();}
+addEventListener('popstate',e=>{if(PHR&&!(e.state&&e.state.phrv)){e.stopImmediatePropagation();phCloseRv(true);}},true);
+addEventListener('beforeunload',e=>{if(PHPEND){e.preventDefault();e.returnValue='';}});
+function phStep(k){const i=PHR.order.indexOf(PHR.id)+k;if(PHR.order[i])phOpenRv(PHR.order[i]);}
+function phNext(){
+  const O=PHR.order,i=O.indexOf(PHR.id);for(let k=1;k<=O.length;k++){const q=O[(i+k)%O.length],y=PHS.find(z=>z.id===q);if(y&&y.st==='wait')return phOpenRv(q);}
+  const L=O.map(q=>PHS.find(z=>z.id===q)).filter(Boolean);PHR.end=true;
+  document.getElementById('phRv').innerHTML=`<div class="ph-end"><h2>ตรวจครบแล้ว</h2><p>ให้คะแนน ${L.filter(q=>q.st==='done').length} คน · ส่งกลับแก้ ${L.filter(q=>q.st==='back').length} คน</p><button type="button" class="btn" id="phFin">กลับหน้ารายชื่อ</button></div>`;
+  const f=document.getElementById('phFin');f.onclick=()=>phCloseRv();f.focus();
+}
+/* บันทึกเบื้องหลังตามลำดับ เลื่อนไปคนถัดไปได้ทันที · ไม่สำเร็จ = คืนค่าเดิมและแจ้งชื่อ */
+function phSave(act,o){
+  const x=PHS.find(q=>q.id===PHR.id),a=PHR.a,s=phStu(x),old={x:{...x},r:recOf(x.s,a.id)?JSON.parse(JSON.stringify(recOf(x.s,a.id))):null};
+  DB.scores[x.s]=DB.scores[x.s]||{};
+  if(act==='score'){Object.assign(x,{st:'done',items:o.items||null,why:''});const at=phAt(x.first||x.at);DB.scores[x.s][a.id]={score:o.score,st:lateDays(a,at)>0?'late':'ok',at,note:''};}
+  else{Object.assign(x,{st:'back',why:o.why,items:null});delete DB.scores[x.s][a.id];}
+  save();phSend(x,a,s,old,{p_id:x.id,p_act:act,p_score:o.score==null?null:o.score,p_items:o.items||null,p_why:o.why||''});
+  phNext();phUndo(`${act==='score'?o.score+'/'+a.max:'ส่งกลับแก้'} · ${s.no?s.no+'. ':''}${s.name}`,()=>{
+    const keep={x:{...x},r:recOf(x.s,a.id)};phRestore(x,a,old);if(PHR)PHR.end=false;
+    phSend(x,a,s,{x:keep.x,r:keep.r?JSON.parse(JSON.stringify(keep.r)):null},{p_id:x.id,p_act:'undo'});if(PHR)phOpenRv(x.id);});
+}
+function phRestore(x,a,old){Object.assign(x,old.x);DB.scores[x.s]=DB.scores[x.s]||{};if(old.r)DB.scores[x.s][a.id]=old.r;else delete DB.scores[x.s][a.id];save();}
+function phSend(x,a,s,old,args){
+  PHPEND++;
+  PHQ=PHQ.then(async()=>{let last;for(let i=0;i<3;i++){try{return ck(await sbc().rpc('cr_ph_mark',args));}catch(e){last=e;if(!isNet(errMsg(e)))break;await sleep(700*(i+1));}}throw last;})
+    .then(r=>{Object.assign(x,{st:r.st,why:r.why,items:r.items,first:r.first});if(r.score)DB.scores[x.s][a.id]={score:r.score.score==null?null:Number(r.score.score),st:r.score.st,at:r.score.at||'',note:r.score.note||''};else if(DB.scores[x.s])delete DB.scores[x.s][a.id];save();},
+      e=>{phRestore(x,a,old);phUndoHide();ask('บันทึกไม่สำเร็จ',`คะแนนของ ${esc(s.name)} ยังไม่ถูกบันทึก (${esc(isNet(errMsg(e))?'ไม่มีอินเทอร์เน็ต':errMsg(e))}) ให้ตรวจคนนี้อีกครั้ง`,'ตกลง');})
+    .then(()=>{PHPEND--;if(!PHPEND)phPaint();});
+}
+let phUT;function phUndoHide(){clearTimeout(phUT);const t=document.getElementById('phUn');if(t)t.hidden=true;}
+function phUndo(m,f){let t=document.getElementById('phUn');if(!t){t=document.createElement('div');t.id='phUn';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.innerHTML=`<span>${esc(m)}</span><button type="button">เลิกทำ</button>`;t.hidden=false;t.querySelector('button').onclick=()=>{phUndoHide();f();};clearTimeout(phUT);phUT=setTimeout(phUndoHide,5000);}
+function phDraw(){
+  const R=PHR,a=R.a,x=PHS.find(q=>q.id===R.id),s=phStu(x),r=recOf(x.s,a.id),I=a.items||[],m=R.m,sum=I.reduce((n,_,k)=>n+(R.it[k]||0),0),full=I.every((_,k)=>R.it[k]!=null),i=R.order.indexOf(R.id),has=r&&r.score!=null;
+  const num=(k,c,at)=>`<button type="button" ${at} class="${c}">${k}</button>`;
+  const ctl=R.why?`<div class="ph-hd"><span>ส่งกลับแก้เพราะ</span><button type="button" id="phWx">ยกเลิก</button></div><div class="ph-why">${PH_WHY.map(w=>`<button type="button" data-w="${esc(w)}">${esc(w)}${/ผิดงาน|รูปเปล่า/.test(w)?'<small>นับเวลาส่งใหม่</small>':''}</button>`).join('')}</div>`:
+    `<div class="ph-hd"><span>${m==='pass'?'งานนี้ผ่านไหม':m==='item'?`รวม ${sum}/${a.max}`:`คะแนนเต็ม ${a.max}`}${has?` · ให้ไว้ ${r.score}`:''}${x.st==='back'?` · ให้แก้: ${esc(x.why)}`:''}</span>${m==='item'?'<button type="button" data-m="fast">ให้คะแนนรวม</button>':I.length?'<button type="button" data-m="item">คนนี้ให้รายข้อ</button>':m==='pass'?'<button type="button" data-m="fast">ให้คะแนนเอง</button>':''}</div>`+
+    (m==='fast'?(a.max<=20?`<div class="ph-num">${Array.from({length:a.max+1},(_,k)=>num(k,(k===a.max?'mx ':'')+(has&&r.score===k?'on':''),`data-n="${k}"`)).join('')}</div>`:`<div class="ph-big"><input type="number" id="phN" inputmode="numeric" min="0" max="${a.max}" step="1" value="${has?r.score:''}" aria-label="คะแนน"><button type="button" class="btn" id="phNs">บันทึก</button></div>`):
+     m==='item'?I.map((q,k)=>`<div class="ph-it"><span>ข้อ ${k+1} <small>(${q})</small></span>${q<=5?Array.from({length:q+1},(_,v)=>num(v,R.it[k]===v?'on':'',`data-k="${k}" data-v="${v}" aria-label="ข้อ ${k+1} ได้ ${v}"`)).join(''):`<select data-ks="${k}" aria-label="ข้อ ${k+1}"><option value="">–</option>${Array.from({length:q+1},(_,v)=>`<option ${R.it[k]===v?'selected':''}>${v}</option>`).join('')}</select>`}</div>`).join(''):
+     `<div class="ph-two"><button type="button" class="btn ph-ok" data-n="${a.max}">ผ่าน (${a.max})</button><button type="button" class="btn ph-no" data-back>ให้แก้</button></div>`)+
+    (m==='pass'?'':`<div class="ph-two" style="margin-top:10px"><button type="button" class="btn ph-no" data-back>ส่งกลับแก้</button>${m==='item'?`<button type="button" class="btn" id="phSv" ${full?'':'disabled'}>บันทึก ${sum}</button>`:''}</div>`);
+  const ov=document.getElementById('phRv');
+  ov.innerHTML=`<div class="ph-top"><button type="button" class="ph-ib" id="phX" aria-label="ปิด">✕</button><div class="grow"><b>${esc(s.no?s.no+'. ':'')}${esc(s.name)}</b><small>ส่ง ${esc(x.first||x.at?hhmm(new Date(x.first||x.at)):'')}${r&&r.st==='late'?' · ส่งช้า':''} · รอ ${R.order.filter(q=>(PHS.find(z=>z.id===q)||{}).st==='wait').length}</small></div><button type="button" class="ph-ib" id="phP" aria-label="คนก่อนหน้า" ${i>0?'':'disabled'}>‹</button><button type="button" class="ph-ib" id="phN2" aria-label="คนถัดไป" ${i<R.order.length-1?'':'disabled'}>›</button></div>
+    <div class="ph-vw"><div class="ph-sc" id="phSc"><div class="ph-pg" id="phPg"><span class="ph-ld">กำลังเปิดรูป…</span></div></div><div class="ph-zm"><button type="button" class="ph-ib" id="phZi" aria-label="ซูมเข้า">＋</button><button type="button" class="ph-ib" id="phZo" aria-label="ซูมออก">－</button><button type="button" class="ph-ib" id="phRo" aria-label="หมุนรูป">⟳</button></div>${x.n>1?`<div class="ph-pn">${Array.from({length:x.n},(_,k)=>`<button type="button" data-p="${k}" class="${k===R.p?'on':''}" aria-label="รูปที่ ${k+1}">${k+1}</button>`).join('')}</div>`:''}</div><div class="ph-ct">${ctl}</div>`;
+  phImg();const g=k=>document.getElementById(k),q=(k,f)=>ov.querySelectorAll(k).forEach(b=>b.onclick=()=>f(b));
+  g('phX').onclick=()=>phCloseRv();g('phP').onclick=()=>phStep(-1);g('phN2').onclick=()=>phStep(1);
+  g('phZi').onclick=()=>{R.z=Math.min(5,R.z+.5);phFit();};g('phZo').onclick=()=>{R.z=Math.max(1,R.z-.5);phFit();};g('phRo').onclick=()=>{R.r=(R.r+90)%360;phFit();};
+  g('phPg').ondblclick=()=>{R.z=R.z>1?1:2;phFit();};
+  q('[data-p]',b=>{R.p=+b.dataset.p;R.z=1;R.r=0;phDraw();});q('[data-m]',b=>{R.m=b.dataset.m;phDraw();});
+  q('[data-n]',b=>phSave('score',{score:+b.dataset.n}));q('[data-v]',b=>{R.it[+b.dataset.k]=+b.dataset.v;phDraw();});
+  ov.querySelectorAll('[data-ks]').forEach(b=>b.onchange=()=>{R.it[+b.dataset.ks]=b.value===''?null:+b.value;phDraw();});
+  q('[data-back]',()=>{R.why=true;phDraw();});q('#phWx',()=>{R.why=false;phDraw();});q('[data-w]',b=>phSave('back',{why:b.dataset.w}));
+  q('#phSv',()=>phSave('score',{score:sum,items:R.it.slice(0,I.length)}));
+  const sv=()=>{const v=g('phN').value,n=Number(v);if(v===''||!Number.isInteger(n)||n<0||n>a.max){toast(`คะแนน 0–${a.max} จำนวนเต็ม`);return;}phSave('score',{score:n});};
+  q('#phNs',sv);if(g('phN'))g('phN').onkeydown=e=>{if(e.key==='Enter')sv();};
+}
+function phImg(err){const p=document.getElementById('phPg');if(!p||!PHR)return;const c=PHU[PHR.id],x=PHS.find(q=>q.id===PHR.id),u=c&&c.k===x.at?c.u[PHR.p]:'';
+  if(err){p.innerHTML=`<span class="ph-ld">เปิดรูปไม่ได้: ${esc(isNet(err)?'ไม่มีอินเทอร์เน็ต':err)} <button type="button" class="btn sm">ลองใหม่</button></span>`;p.querySelector('button').onclick=()=>{delete PHU[PHR.id];phOpenRv(PHR.id);};return;}
+  if(!u)return;const m=new Image();m.alt='รูปงาน';m.onload=()=>{if(PHR){PHR.ar=m.naturalWidth/m.naturalHeight;phFit();}};m.onerror=()=>{if(m.isConnected)phImg('ลิงก์หมดอายุหรือไฟล์เสีย');};m.src=u;p.replaceChildren(m);phFit();}
+function phFit(){const v=document.getElementById('phSc'),p=document.getElementById('phPg');if(!v||!p||!PHR)return;const R=PHR,ar=R.ar||.75,t=R.r%180!==0,W=v.clientWidth-16,H=v.clientHeight-16,w=(t?Math.min(H,W*ar):Math.min(W,H*ar))*R.z,h=w/ar;
+  p.style.width=(t?h:w)+'px';p.style.height=(t?w:h)+'px';const m=p.querySelector('img');if(m){m.style.width=w+'px';m.style.height=h+'px';m.style.transform=`translate(-50%,-50%) rotate(${R.r}deg)`;}}
+addEventListener('resize',()=>{if(PHR)phFit();});
+addEventListener('keydown',e=>{if(!PHR||PHR.end||!document.getElementById('modal').hidden)return;if(e.key==='Escape'){e.stopPropagation();return phCloseRv();}if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowRight')phStep(1);else if(e.key==='ArrowLeft')phStep(-1);else if(PHR.m==='fast'&&!PHR.why&&PHR.a.max<=9&&/^\d$/.test(e.key)&&+e.key<=PHR.a.max)phSave('score',{score:+e.key});},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOKEN==='sb'&&curView==='assign'&&ASMODE==='photo'&&!PHR)phLoad();});
 
 async function delAssign(id){const a=DB.assignments.find(x=>x.id===id);if(!a)return;
   if(!await ask('ลบชิ้นงาน',`ลบ "${esc(a.title)}" และคะแนนของชิ้นนี้ทั้งหมด`,'ลบ',true))return;
@@ -3462,7 +3639,7 @@ async function openSheet(){try{const u=await run('apiSheetUrl',TOKEN);showLink('
 async function reloadAll(){
   if(QUEUE.length){toast('กำลังส่งข้อมูลที่ค้างก่อน…');await flush();if(QUEUE.length)return;}
   setSync('saving');
-  try{const r=await run('apiGetAll',TOKEN);setProfile(r.profile);applyData(r.data);setSync('ok');showView(curView);toast('โหลดข้อมูลล่าสุดแล้ว');}
+  try{const r=await run('apiGetAll',TOKEN);setProfile(r.profile);applyData(r.data);setSync('ok');showView(curView);phLoad();toast('โหลดข้อมูลล่าสุดแล้ว');}
   catch(e){const m=errMsg(e);if(/AUTH/.test(m))logout('กรุณาเข้าสู่ระบบอีกครั้ง');else{setSync('offline');toast('เชื่อมต่อไม่ได้: '+m);}}
 }
 async function exportGrades(){
@@ -3710,7 +3887,7 @@ function buildDB(raw){
   const moved=(raw.moved||[]).map(s=>{SID[s.code]=s.id;SCODE[s.id]=s.code;return {id:s.code,name:s.name,cls:s.cls,no:s.no==null?'':String(s.no),moved:s.moved||''};});
   const edits=(raw.edits||[]).map(e=>({id:e.id,kind:e.kind,code:e.code||'',payload:e.payload||{}}));
   const subjects=(raw.subjects||[]).map(s=>({id:s.id,code:s.code,name:s.name,term:s.term,classes:(s.classes||[]).slice(),settings:s.settings&&Object.keys(s.settings).length?s.settings:null}));
-  const assignments=(raw.assignments||[]).map(a=>{ASUBJ[a.id]=a.subject_id;return {id:a.id,title:a.title,type:a.type,max:a.max,scope:a.scope||'all',due:a.due||'',dueTime:a.due_time||'',latePolicy:a.late_policy||'',subj:a.subject_id};});
+  const assignments=(raw.assignments||[]).map(a=>{ASUBJ[a.id]=a.subject_id;return {id:a.id,title:a.title,type:a.type,max:a.max,scope:a.scope||'all',due:a.due||'',dueTime:a.due_time||'',latePolicy:a.late_policy||'',photo:a.photo==null?undefined:!!a.photo,gradeMode:a.grade_mode||'fast',items:(a.items||[]).slice(),subj:a.subject_id};});
   const scores={};
   (raw.scores||[]).forEach(r=>{const c=SCODE[r.s];if(!c)return;(scores[c]=scores[c]||{})[r.a]={score:r.score==null?null:Number(r.score),st:r.st||'ok',at:r.at||'',note:r.note||''};});
   const att={},ses={};
@@ -3980,7 +4157,7 @@ async function apiOpV4(name,p){
     case 'clearStudents':return {};
     case 'addAssign':case 'updateAssign':{const x=p.a;ASUBJ[x.id]=x.subj;
       ck(await db.from('cr_assignments').upsert({id:x.id,subject_id:x.subj,title:x.title||'',type:normType(x.type),max:Math.round(Number(x.max)||10),
-        scope:x.scope||'all',due:x.due||null,due_time:x.dueTime||'',late_policy:x.latePolicy||''}));return {};}
+        scope:x.scope||'all',due:x.due||null,due_time:x.dueTime||'',late_policy:x.latePolicy||'',...(x.photo!=null?{photo:!!x.photo,grade_mode:x.gradeMode||'fast',items:x.items||[]}:{})}));return {};}
     case 'deleteAssign':ck(await db.from('cr_assignments').delete().eq('id',p.id));return {};
     case 'setScore':return saveScores([p]);
     case 'bulkSetScores':return saveScores(p.items||[]);
@@ -4517,7 +4694,7 @@ async function bootV4(){
       if(!QUEUE.length){applyData(r.data);}
       showView(hadSession?curView:'home');setSync(QUEUE.length?'offline':'ok');
       if(isAdmin())setTimeout(checkRequests,1500);
-      setTimeout(()=>{if(!PG)pgLoad();},900);
+      setTimeout(()=>{if(!PG)pgLoad();},900);phLoad();
       return;
     }catch(e){const m=errMsg(e);
       if(isNet(m)||isBusy(m)){if(hadSession){setSync('offline');toast('เชื่อมต่อไม่ได้ ใช้ข้อมูลล่าสุดในเครื่อง');return;}}

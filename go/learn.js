@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   var SB = 'https://owwrfnqrvjxpaidphwcp.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_H0qDyh4MvQf264xqQj6Mvw_szNdH2vv';
+  var FN = 'https://owwrfnqrvjxpaidphwcp.supabase.co/functions/v1/proofquiz';
   var LS_ME = 'bj1learn.me', LS_VIEW = 'bj1learn.view', LS_SEEN = 'bj1learn.seen', LS_SUBJ = 'bj1learn.subj';
   var DEMO = !!window.SL_DEMO;
   var COLOR = { pre: '#2b86ea', mid: '#f3771d', post: '#8047ba', final: '#e0457b', att: '#12a58f' };
@@ -46,7 +47,10 @@
     return rpc('cr_student_view', { p_code: code, p_pin: pin }).then(function (v) {
       if (!v || v.error) return v;
       /* บัตรสะสมแต้ม: ยอดแต้ม + คะแนนเสริม/คูปองที่ครูอนุมัติแล้ว (สูตรเกรดใช้ร่วมกับ Smart Score) · โหลดไม่ได้ก็ยังเห็นคะแนนปกติ */
-      return rpc('cr_pt_me', { p_code: code, p_pin: pin }).then(function (p) { return mergePts(v, p); }, function () { return mergePts(v, VIEW && VIEW.pt ? { subjects: VIEW.pt } : null); });
+      /* ถ่ายรูปส่งงาน: สถานะรูปของแต่ละงาน · โหลดไม่ได้ใช้ของเดิม */
+      var ph = rpc('cr_ph_me', { p_code: code, p_pin: pin }).then(function (p) { v.ph = p && p.items || {}; }, function () { v.ph = VIEW && VIEW.ph || {}; });
+      return rpc('cr_pt_me', { p_code: code, p_pin: pin }).then(function (p) { return mergePts(v, p); }, function () { return mergePts(v, VIEW && VIEW.pt ? { subjects: VIEW.pt } : null); })
+        .then(function (r) { return ph.then(function () { return r; }); });
     });
   }
   function mergePts(v, p) {
@@ -71,7 +75,7 @@
         if (/ไม่พบเลขประจำตัว|PIN ไม่ถูกต้อง/.test(v.error)) { logout(); toast('กรุณาเข้าสู่ระบบใหม่: ' + v.error); return; }
         throw new Error(v.error);
       }
-      setView(v); saveView();
+      phNews(VIEW && VIEW.ph, v.ph); setView(v); saveView();
       if (!silent) toast('อัปเดตข้อมูลล่าสุดแล้ว');
     }).catch(function (e) {
       ERR = navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต แสดงข้อมูลที่จำไว้' : 'โหลดข้อมูลใหม่ไม่ได้ แสดงข้อมูลที่จำไว้';
@@ -99,6 +103,7 @@
   }
   /* นับถอยหลัง: เงื่อนไขเดียวกับ dCountdown ใน Smart Score */
   function countdown(it) {
+    var ph = phOf(it); if (ph && phCan(it)) return '<button type="button" class="cd go" data-ph="' + esc(it.a.id) + '">' + (ph.st === 'back' ? 'ครูให้แก้ · ส่งใหม่' : '📷 ส่งรูป' + (it.past ? ' (เลยกำหนด)' : it.days != null && it.days <= 3 ? ' · ' + (it.days ? 'อีก ' + it.days + ' วัน' : 'วันนี้') : '')) + '</button>';
     if (it.r && it.r.st === 'missing') return '<span class="cd bad">ขาดส่ง</span>';
     var d = it.days;
     if (d == null) return '<span class="cd">ไม่มีกำหนดส่ง</span>';
@@ -231,6 +236,7 @@
     document.querySelectorAll('[data-subj]').forEach(function (b) { b.onclick = function () { SUBJ = b.dataset.subj; ls(LS_SUBJ, SUBJ); render(); }; });
     var q = $('qrb'); if (q) q.onclick = showQR;
     bindCard();
+    document.querySelectorAll('[data-ph]').forEach(function (b) { b.onclick = function () { phOpen(b.dataset.ph); }; });
     document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { FILTER = b.dataset.f; render(); }; });
     document.querySelectorAll('[data-jump]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = $(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     var ix = $('insX'); if (ix) ix.onclick = function (e) { e.stopPropagation(); e.preventDefault(); ls(LS_INS, Date.now()); ix.parentElement.remove(); };
@@ -303,7 +309,7 @@
       var L = items.filter(function (it) { return it.a.type === t; }); if (!L.length) return ''; var p = g.parts[t];
       return '<div class="grp"><i class="dot" style="background:' + COLOR[t] + '"></i>' + esc(SLGrade.TYPE_NAME[t]) + '<span class="sub">' + p.pts + ' / ' + p.w + ' คะแนน</span></div>' + L.map(function (it) {
         var a = it.a, pct = it.got != null && a.max ? Math.min(100, it.got / a.max * 100) : 0;
-        var ex = examOf(it), tag = ex && it.r && it.r.st === 'missing' ? '<span class="st missing">ขาดสอบ</span>' : ex && ex.st !== 'done' && !it.r ? '<span class="st no">ยังไม่ได้สอบ</span>' + (ex.st === 'open' ? ' <a class="st go" href="' + esc(examUrl(ex.e)) + '">ไปสอบ ›</a>' : '') : stTag(it, set);
+        var ex = examOf(it), tag = ex && it.r && it.r.st === 'missing' ? '<span class="st missing">ขาดสอบ</span>' : ex && ex.st !== 'done' && !it.r ? '<span class="st no">ยังไม่ได้สอบ</span>' + (ex.st === 'open' ? ' <a class="st go" href="' + esc(examUrl(ex.e)) + '">ไปสอบ ›</a>' : '') : phTag(it) || stTag(it, set);
         return '<div class="hb"><span class="name">' + esc(a.title) + '<small>' + (a.due ? (ex ? 'สอบ ' : 'ส่ง ') + dueLabel(a.due) + ' · ' : '') + tag + (it.r && it.r.at && it.r.st !== 'missing' && it.r.st !== 'excused' ? ' <span class="sent">✓ ' + (ex ? 'สอบเมื่อ ' : 'ส่งเมื่อ ') + esc(atTH(it.r.at)) + '</span>' : '') + '</small></span>' +
           '<span class="sc">' + (it.got != null ? it.got : '—') + '<small>/' + esc(a.max) + '</small>' + (it.pen ? '<span class="pen">หักส่งช้า (เดิม ' + esc(it.raw) + ')</span>' : it.r && it.r.cp && it.r.st === 'late' ? '<span class="pen cp">🎟 ใช้คูปอง ไม่หักคะแนน</span>' : '') + '</span>' +
           '<span class="trk"><i style="width:' + pct + '%;background:' + COLOR[t] + '"></i></span></div>';
@@ -319,6 +325,85 @@
     var wif = nW + nE ? '<button type="button" class="wifb" id="wif"><span aria-hidden="true">🧮</span><span class="t"><b>ลองคิดคะแนน</b><small>ถ้าส่งงานที่เหลือ คะแนนจะเป็นเท่าไร</small></span><span class="go" aria-hidden="true">›</span></button>' : '';
     return chips + sum + wif + parts + chart + beh + att;
   }
+  /* ---------- ถ่ายรูปส่งงาน ----------
+     รูปถูกย่อในเครื่องก่อนส่ง · ส่งตรงเข้าที่เก็บส่วนตัวด้วยลิงก์ใช้ครั้งเดียว · กติกาทั้งหมดบังคับที่ฐานข้อมูล (cr_ph_*) */
+  function phOf(it) { return VIEW && VIEW.ph && VIEW.ph[it.a.id] || null; }
+  function phCan(it) { var p = phOf(it), r = it.r; return !!p && p.st !== 'wait' && p.st !== 'done' && !(r && (r.score != null || r.st === 'excused')); }
+  function phTag(it) {
+    var p = phOf(it); if (!p) return '';
+    var b = function (c, t) { return '<button type="button" class="st ' + c + '" data-ph="' + esc(it.a.id) + '">' + t + '</button>'; };
+    if (phCan(it)) return p.st === 'back' ? b('go', 'ครูให้แก้ · ส่งใหม่ ›') : (it.r ? '' : '<span class="st no">ยังไม่ส่ง</span> ') + b('go', '📷 ส่งรูป ›');
+    if (p.st === 'wait') return b('wait', 'รอครูตรวจ · ดูรูป') + (it.r && it.r.st === 'late' ? ' <span class="st late">ส่งช้า</span>' : '');
+    return p.st === 'done' ? b('okp', 'ดูรูปที่ส่ง') : '';
+  }
+  function phNews(a, b) { if (!a || !b) return; var n = Object.keys(b).filter(function (k) { return b[k].st === 'back' && a[k] && a[k].st !== 'back'; }).length; if (n) toast('ครูส่งงานกลับให้แก้ ' + n + ' ชิ้น'); }
+  function phApi(action, payload) {
+    payload.code = ME.code; payload.pin = ME.pin;
+    return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: action, payload: payload }) }).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || !j.ok) { var e = new Error(j && j.error || 'ระบบขัดข้อง ลองใหม่อีกครั้ง'); e.th = 1; throw e; } return j; });
+  }
+  function phBlob(im, side, q) {
+    var k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('ย่อรูปไม่ได้')); }, 'image/jpeg', q); });
+  }
+  function phShrink(f) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('เปิดรูปนี้ไม่ได้')); };
+      im.onload = function () {
+        phBlob(im, 1800, .75).then(function (b) { return b.size > 1.4e6 ? phBlob(im, 1600, .55) : b; }).then(function (b) {
+          return phBlob(im, 320, .6).then(function (t) { URL.revokeObjectURL(u); ok({ b: b, t: t, u: URL.createObjectURL(b) }); }); }).catch(no);
+      };
+      im.src = u;
+    });
+  }
+  function phPut(url, blob) {   // เน็ตสะดุด: ลองซ้ำ 2 ครั้ง
+    var go1 = function (n) { return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob }).then(function (r) { if (!r.ok) throw new Error('up ' + r.status); }).catch(function (e) { if (n >= 2) throw e; return new Promise(function (k) { setTimeout(k, 900 * (n + 1)); }).then(function () { return go1(n + 1); }); }); };
+    return go1(0);
+  }
+  function phOpen(aid) {
+    var it = null, sj = null; B.subjects.forEach(function (s) { s.items.forEach(function (x) { if (x.a.id === aid) { it = x; sj = s; } }); });
+    if (!it || !phOf(it)) return;
+    var p = phOf(it), P = [], busy = false, own = false, d = document.createElement('div');
+    d.className = 'sheet ph'; d.id = 'rwSheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'ส่งรูปงาน ' + it.a.title);
+    document.body.appendChild(d);
+    function shut() { if (busy) { toast('กำลังส่งรูป รอสักครู่'); return; } P.forEach(function (x) { URL.revokeObjectURL(x.u); }); d.remove(); }
+    d.onclick = function (e) { if (e.target === d) shut(); };
+    var head = '<div class="sh-h"><b>' + esc(it.a.title) + '</b><span class="sub">' + esc(sj.label) + ' · เต็ม ' + esc(it.a.max) + (it.a.due ? ' · ส่ง ' + dueLabel(it.a.due) : '') + '</span><button class="x" aria-label="ปิด">✕</button></div>';
+    if (!phCan(it)) {
+      d.innerHTML = '<div class="sh-in">' + head + (it.r && it.r.score != null ? '<div class="phsc">' + it.got + '<small>/' + esc(it.a.max) + '</small></div>' + (p.got && p.items.length ? '<p class="sub">' + p.got.map(function (v, k) { return 'ข้อ ' + (k + 1) + ': ' + v + '/' + p.items[k]; }).join(' · ') + '</p>' : '') : '<p class="phw">ส่งแล้ว รอครูตรวจ ยังไม่มีคะแนน</p>') +
+        (p.first ? '<p class="sub">ส่งเมื่อ ' + esc(atTH(p.first)) + '</p>' : '') + '<div class="phv" id="phv">กำลังเปิดรูป…</div></div>';
+      d.querySelector('.x').onclick = shut;
+      if (!p.n) { $('phv').textContent = ''; return; }
+      phApi('photo.view', { a: aid }).then(function (j) { if ($('phv')) $('phv').innerHTML = j.urls.map(function (u, i) { return '<img src="' + esc(u) + '" alt="รูปที่ ' + (i + 1) + '">'; }).join(''); }, function (e) { if ($('phv')) $('phv').textContent = e.th ? e.message : 'เปิดรูปไม่ได้ ลองใหม่อีกครั้ง'; });
+      return;
+    }
+    function paint(msg) {
+      d.innerHTML = '<div class="sh-in">' + head + (p.st === 'back' ? '<p class="phb">ครูให้แก้: ' + esc(p.why) + '<small>' + (p.first ? 'ส่งใหม่แล้วยังนับเวลาส่งครั้งแรก' : 'ครั้งนี้นับเวลาส่งใหม่') + '</small></p>' : it.past ? '<p class="phb">เลยกำหนดแล้ว ส่งตอนนี้นับเป็นส่งช้า</p>' : '') +
+        (P.length < 3 && !busy ? '<div class="phc"><label class="cam"><span aria-hidden="true">📷</span><b>ถ่ายรูป</b><input type="file" id="phCam" accept="image/*" capture="environment"></label><label class="cam g"><span aria-hidden="true">🖼</span><b>เลือกจากเครื่อง</b><input type="file" id="phPick" accept="image/*" multiple></label></div><p class="sub">ให้เห็นทั้งหน้าและตัวหนังสือชัด สูงสุด 3 รูป</p>' : '') +
+        (P.length ? '<div class="phv s">' + P.map(function (x, i) { return '<div><img src="' + x.u + '" alt="รูปที่ ' + (i + 1) + '">' + (busy ? '' : '<button type="button" data-d="' + i + '" aria-label="ลบรูปที่ ' + (i + 1) + '">✕</button>') + '</div>'; }).join('') + '</div>' : '') +
+        '<label class="pho"><input type="checkbox" id="phOwn"' + (own ? ' checked' : '') + (busy ? ' disabled' : '') + '> งานนี้ฉันทำเอง</label><div class="err" role="alert">' + esc(msg || '') + '</div><button type="button" class="btn" id="phGo"' + (P.length && own && !busy ? '' : ' disabled') + '>' + (busy ? 'กำลังส่ง…' : 'ส่งงาน') + '</button></div>';
+      d.querySelector('.x').onclick = shut;
+      var add = function (e) { var F = [].slice.call(e.target.files).slice(0, 3 - P.length), er = '';
+        F.reduce(function (q, f) { return q.then(function () { return phShrink(f).then(function (x) { P.push(x); }, function (z) { er = z.message; }); }); }, Promise.resolve()).then(function () { if (d.isConnected) paint(er); }); };
+      if ($('phCam')) $('phCam').onchange = add; if ($('phPick')) $('phPick').onchange = add;
+      d.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { URL.revokeObjectURL(P[+b.dataset.d].u); P.splice(+b.dataset.d, 1); paint(); }; });
+      $('phOwn').onchange = function (e) { own = e.target.checked; $('phGo').disabled = !(P.length && own); };
+      $('phGo').onclick = send;
+    }
+    function send() {
+      busy = true; paint();
+      phApi('photo.start', { a: aid, n: P.length }).then(function (j) {
+        return Promise.all(P.map(function (x, i) { return phPut(j.urls[i], x.b); }).concat(phPut(j.thumb, P[0].t).catch(function () {}))).then(function () { return j; });
+      }).then(function (j) { return phApi('photo.finish', { id: j.id }).catch(function (e) { if (e.th) throw e; return phApi('photo.finish', { id: j.id }); }); })
+        .then(function () { busy = false; shut(); toast('ส่งงานแล้ว รอครูตรวจ'); GEN++; refresh(true); },
+          function (e) { busy = false; if (d.isConnected) paint(e.th ? e.message : 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดส่งอีกครั้ง รูปยังอยู่ครบ'); if (e.th && /รอครูตรวจ|ครูให้คะแนน|ครูตรวจ/.test(e.message)) refresh(true); });
+    }
+    paint(); d.querySelector('.x').focus();
+  }
+
   /* ---------- ลองคิดคะแนน: ใส่คะแนนสมมติ แล้วคิดด้วยสูตรเดียวกับ Smart Score (SLGrade.build) บนสำเนาข้อมูล
      ไม่บันทึก ไม่ส่งไปที่ใด · งานเลยกำหนดคิดเป็นส่งช้าตามกติกาครู · ข้อสอบคิดเป็นปกติ (ProofQuiz ลงคะแนนเป็น ok เสมอ) ---------- */
   function wifCalc(sid, vals) {
@@ -563,7 +648,7 @@
       var g0 = GEN;
       return getView(ME.code, ME.pin).then(function (v) {
         if (!v || v.error || g0 !== GEN || LOADING) return;
-        setView(v); saveView(); render();
+        phNews(VIEW && VIEW.ph, v.ph); setView(v); saveView(); render();
         var gain = ptBal(v) - b0, pt = gain > 0 && (fresh || freshP) ? { gain: gain, label: ptNewest(v) } : null;
         var after = scoreMap(v), ch = [];
         if (fresh) Object.keys(after).forEach(function (id) { var o = before[id], n = after[id]; if (!o || o.r.score !== n.r.score || o.r.st !== n.r.st) ch.push(n); });

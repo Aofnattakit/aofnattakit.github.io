@@ -2,6 +2,7 @@
 // deploy: GitHub Actions (supabase.yml) · ไม่ตรวจ JWT ที่ประตู (--no-verify-jwt) เพราะนักเรียนไม่ได้เข้าระบบ Supabase
 // ความปลอดภัย: ตารางทั้งหมดเข้าได้ผ่านฟังก์ชันที่อนุญาตเฉพาะ service_role · นักเรียนตรวจ PIN ทุกคำสั่งสำคัญ · ครูตรวจรหัสครูหรือบัญชี Google
 import { run } from './runner.js';
+import { isPhoto, photo } from './photo.js';
 
 const URL0 = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return new Response(JSON.stringify({ ok: true, service: 'ProofQuiz · BJ1' }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
   let out;
-  try { out = await run(await req.text(), { rpc, userId, upload, sign }); }
+  try { const raw = await req.text(); out = isPhoto(raw) ? await photo(raw, { url: URL0, service: SERVICE, rpc, userId }) : await run(raw, { rpc, userId, upload, sign }); }
   catch (e) { console.error(e); out = { ok: false, error: 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง', code: 'server' }; }
   return new Response(JSON.stringify(out), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
 });
